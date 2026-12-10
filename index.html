@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f3">
+  <title>Falaj · Water allocation</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./model.js"></script>
+  <script defer src="./field-map.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to overview</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="#overview"><img src="./mark.svg" width="37" height="37" alt="">Falaj</a>
+    <nav aria-label="Main navigation">
+      <a class="nav-link active" href="#overview">Overview</a>
+      <a class="nav-link" href="#allocations">Plot allocations</a>
+      <button class="nav-link" id="model-open">Model notes</button>
+    </nav>
+    <div class="demo"><i></i>Demo scenario</div>
+  </div></header>
+  <main id="overview" tabindex="-1">
+    <div class="intro"><div>
+      <div class="location"><span data-icon="pin"></span> LIWA OASIS <span class="slash">/</span> AL DHAFRA</div>
+      <h1>Water allocation</h1>
+      <p>Plan the daily freshwater and brackish water blend across shared farms.</p>
+    </div><div class="actions"><button id="export" class="secondary"><span data-icon="download"></span>Export CSV</button>
+      <button id="edit" class="primary"><span data-icon="sliders"></span>Edit scenario</button></div></div>
+    <div class="metrics" id="metrics" aria-label="Daily allocation summary"></div>
+    <section class="workspace" aria-label="Interactive plot map and details">
+      <div class="map-panel card">
+        <div class="panel-head"><div><h2>Farm plot map</h2><p>Choose a plot to inspect its allocation.</p></div>
+          <span class="map-tag"><span data-icon="layers"></span>Schematic</span>
+        </div>
+        <div id="map" class="map"></div>
+        <div class="map-foot"><span><i class="selected-key"></i>Selected plot</span><span>3 farms <b>·</b> 6 plots</span></div>
+      </div>
+      <section class="details card" aria-label="Selected plot details" id="details" aria-live="polite"></section>
+    </section>
+    <section class="card farm-comparison" aria-labelledby="farm-title">
+      <div class="panel-head table-head"><div><h2 id="farm-title">Brackish water by farm</h2><p>How each farm’s crop mix affects its daily blend.</p></div>
+        <div class="segmented" role="group" aria-label="Allocation method">
+          <button data-method="tailored" aria-pressed="true">Tailored blend</button>
+          <button data-method="uniform" aria-pressed="false">Uniform blend</button>
+        </div>
+      </div>
+      <p id="farm-explanation" aria-live="polite"></p>
+      <div id="farm-cards"></div>
+    </section>
+    <section id="allocations" class="card table-section">
+      <div class="panel-head table-head"><div><h2>Plot allocations</h2><p>Daily volumes and blended salinity for each crop.</p></div></div>
+      <div class="table-wrap" role="region" aria-label="Allocation table" tabindex="0"><table>
+        <thead><tr><th>Plot</th><th>Farm</th><th class="crop-cell">Crop</th><th>Demand <small>m³</small></th><th>Fresh <small>m³</small></th><th>Brackish <small>m³</small></th><th>Blend EC <small>dS/m</small></th><th>Status</th></tr></thead>
+        <tbody id="plot-rows"></tbody>
+      </table></div>
+    </section>
+    <footer>Falaj <span>/</span> Liwa irrigation planner <span class="end">Illustrative daily scenario</span></footer>
+  </main>
+  <dialog id="editor" aria-labelledby="edit-title"><form id="edit-form">
+    <div class="dialog-head"><div><div class="overline">PLANNING INPUTS</div><h2 id="edit-title">Edit scenario</h2></div>
+      <button type="button" class="icon-button" data-close="editor" aria-label="Close scenario editor">×</button></div>
+    <div class="dialog-body"><p class="dialog-intro">Set the shared supply and each plot’s daily needs. Changes are saved in this browser.</p>
+      <h3>Shared water sources</h3><div id="source-inputs"></div>
+      <h3>Farm plots</h3><p class="dialog-intro">Selecting a crop fills in its FAO irrigation-water EC reference. You can adjust the limit for an individual plot.</p><div id="plot-inputs"></div>
+      <p id="input-error" role="alert"></p>
+    </div><div class="dialog-actions"><button type="button" id="reset" class="text-button">Load demo values</button>
+      <button type="button" class="secondary" data-close="editor">Cancel</button><button class="primary" type="submit">Apply changes</button></div>
+  </form></dialog>
+  <dialog id="notes" aria-labelledby="notes-title"><div class="dialog-head"><div><div class="overline">SIMULATOR</div><h2 id="notes-title">Model notes</h2></div><button class="icon-button" data-close="notes" aria-label="Close model notes">×</button></div>
+    <div class="dialog-body prose">
+      <h3>One day, two shared sources</h3><p>Six plots across three example farms share two water sources. The crop mix, layout and volumes illustrate a Liwa planning scenario.</p>
+      <h3>Crop salinity references</h3><p>Crop presets use irrigation-water EC (ECw) at 100% yield potential from FAO Table 4 under its assumed leaching conditions. Barley uses the grain entry. Individual plot limits can be edited to reflect site conditions. <a class="source-link" href="https://www.fao.org/4/T0234e/T0234E03.htm" target="_blank" rel="noopener noreferrer">FAO · Water Quality for Agriculture, Table 4</a></p>
+      <h3>How the blend is chosen</h3><p>Each plot sets a maximum irrigation-water electrical conductivity (EC) in dS/m. The simulator estimates blend EC as the volume-weighted average of the two source readings. A tailored blend uses as much brackish water as the plot limit and available supply allow.</p>
+      <h3>What the comparison means</h3><p>The uniform plan gives every eligible plot the blend required by the most sensitive eligible plot with demand. Both plans use the same inputs. The dashboard reports freshwater savings when they deliver equal volumes. Otherwise it compares how much demand they meet.</p>
+      <h3>When supplies run short</h3><p>Eligible plots receive the same fraction of their requested volume. Extra freshwater can replace unavailable brackish water. A plot whose limit is below both source readings receives no water. A zero-demand plot receives no allocation.</p>
+      <h3>Before field use</h3><p>Use locally measured source EC and supply volumes, and locally validated irrigation-water limits. Long-term soil salinity, drainage, leaching and crop yield are outside this daily blending simulation.</p>
+    </div></dialog>
+  <div id="notification" role="status"></div>
+</body></html>
