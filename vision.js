@@ -1,0 +1,355 @@
+/* All media stays in the browser. Only the selected frames enter the model. */
+window.RoomScan = (() => {
+  let session;
+  function script(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.onload = resolve;
+      el.onerror = () => reject(new Error('Could not load the local scanner. Check the vendor folder.'));
+      el.src = src;
+      document.head.append(el);
+    });
+  }
+  function bytes(data) {
+    const binary = atob(data);
+    const array = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) array[i] = binary.charCodeAt(i);
+    return array;
+  }
+  async function load() {
+    await Promise.all([script('vendor/ort.wasm.min.js'), script('vendor/vision-data.js')]);
+    const wasm = URL.createObjectURL(new Blob([bytes(window.runtimeData)], { type: 'application/wasm' }));
+    const model = bytes(window.segformerData);
+    delete window.runtimeData;
+    delete window.segformerData;
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.simd = true;
+    ort.env.wasm.wasmPaths = { 'ort-wasm-simd.wasm': wasm };
+    try {
+      return await ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
+    } finally {
+      URL.revokeObjectURL(wasm);
+    }
+  }
+  function mediaEvent(el, event, signal) {
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(fail, 18000);
+      function finish(error) {
+        clearTimeout(timeout);
+        el.removeEventListener(event, ready);
+        el.removeEventListener('error', fail);
+        signal.removeEventListener('abort', cancel);
+        if (error) reject(error);
+        else resolve();
+      }
+      function ready() {
+        finish();
+      }
+      function cancel() {
+        finish(new DOMException('Stopped', 'AbortError'));
+      }
+      function fail() {
+        finish(new Error('This browser could not read the file. Try a JPEG image or an MP4 video.'));
+      }
+      el.addEventListener(event, ready);
+      el.addEventListener('error', fail);
+      signal.addEventListener('abort', cancel);
+    });
+  }
+  function capture(el) {
+    const w = el.videoWidth || el.naturalWidth,
+      h = el.videoHeight || el.naturalHeight;
+    const scale = Math.min(1, 960 / Math.max(w, h));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+    canvas.getContext('2d').drawImage(el, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+  // ADE20K labels for visible features, not measurements of physical dimensions.
+  const labels = {
+    7: 'Bed',
+    8: 'Window',
+    14: 'Door',
+    18: 'Curtains',
+    23: 'Sofa',
+    33: 'Desk',
+    50: 'Fridge',
+    63: 'Blind',
+    71: 'Stove',
+    74: 'Computer',
+    89: 'TV',
+    139: 'Fan',
+  };
+
+  // A slim dark vent below a light, wide housing is only a candidate.
+  // Never derive a unit's capacity or efficiency from this visual cue.
+  function possibleAC(canvas, ids, w, h) {
+    const sample = document.createElement('canvas');
+    const width = 240,
+      height = Math.round((width * canvas.height) / canvas.width);
+    if (height < 55 || height > 620) return null;
+    sample.width = width;
+    sample.height = height;
+    const ctx = sample.getContext('2d');
+    ctx.drawImage(canvas, 0, 0, width, height);
+    const rgba = ctx.getImageData(0, 0, width, height).data;
+    const light = new Uint8Array(width * height);
+    for (let i = 0; i < light.length; i++) {
+      light[i] = (rgba[4 * i] + 2 * rgba[4 * i + 1] + rgba[4 * i + 2]) / 4;
+    }
+    let confidence = 0,
+      center = null;
+    for (const length of [27, 40, 60, 90, 120]) {
+      const rise = Math.round(length * 0.19);
+      for (let y = rise + 2; y < height * 0.59; y++) {
+        for (let x = 3; x < width - length - 3; x += 3) {
+          const cls =
+            ids[Math.floor(((y - rise / 2) * h) / height) * w + Math.floor(((x + length / 2) * w) / width)];
+          if ([8, 18, 63, 7, 23, 3, 2].includes(cls)) continue;
+          for (const slope of [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3, -0.4, 0.4]) {
+            let hits = 0,
+              contrast = 0;
+            for (let i = 0; i < 12; i++) {
+              const dx = Math.floor((length * i) / 12);
+              const sy = y + Math.round((dx - length / 2) * slope);
+              const pos = sy * width + x + dx;
+              if (sy < rise + 1) break;
+              const top = light[pos - rise * width],
+                mid = light[pos - 3 * width];
+              const dark = Math.min(light[pos], light[pos + width]);
+              if (
+                top > 141 &&
+                mid > 125 &&
+                Math.abs(top - mid) < 56 &&
+                dark < mid - 38 &&
+                light[pos + 4 * width] > dark + 12
+              ) {
+                hits++;
+                contrast += mid - dark;
+              }
+              if (i - hits > 1) break;
+            }
+            if (hits >= 10 && contrast > confidence) {
+              confidence = contrast;
+              center = [(x + length / 2) / width, (y - rise / 2) / height];
+            }
+          }
+        }
+      }
+    }
+    return center;
+  }
+  function doorScale(ids, w, h, aspect) {
+    let top = h,
+      bottom = 0,
+      left = w,
+      right = 0,
+      area = 0;
+    for (let i = 0; i < ids.length; i++) {
+      if (ids[i] !== 14) continue;
+      const x = i % w,
+        y = Math.floor(i / w);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      area++;
+    }
+    const height = bottom - top;
+    const width = (right - left) * aspect;
+    if (
+      top < 2 ||
+      left < 2 ||
+      bottom >= h - 2 ||
+      right >= w - 2 ||
+      height < h * 0.3 ||
+      width / height < 0.25 ||
+      width / height > 0.64 ||
+      area < height * (right - left) * 0.65
+    )
+      return null;
+    // Width in view at the door plane under a 2.1 m door reference.
+    const metres = (2.1 * aspect * h) / height;
+    return metres >= 2 && metres <= 10 ? Math.round(metres * 10) / 10 : null;
+  }
+
+  async function analyse(canvas, network) {
+    const square = document.createElement('canvas');
+    const size = 512;
+    square.width = square.height = size;
+    const ctx = square.getContext('2d');
+    ctx.drawImage(canvas, 0, 0, size, size);
+    const rgba = ctx.getImageData(0, 0, size, size).data;
+    const plane = size * size,
+      data = new Float32Array(plane * 3);
+    const means = [0.485, 0.456, 0.406],
+      deviations = [0.229, 0.224, 0.225];
+    for (let channel = 0; channel < 3; channel++) {
+      for (let i = 0; i < plane; i++)
+        data[channel * plane + i] = (rgba[i * 4 + channel] / 255 - means[channel]) / deviations[channel];
+    }
+    const input = new ort.Tensor('float32', data, [1, 3, size, size]);
+    const result = await network.run({ [network.inputNames[0]]: input });
+    const logits = result[network.outputNames[0]];
+    const [, count, h, w] = logits.dims;
+    const pixels = w * h,
+      areas = new Float32Array(count);
+    const best = new Float32Array(pixels).fill(-Infinity);
+    const ids = new Uint8Array(pixels);
+    for (let c = 0; c < count; c++) {
+      for (let i = 0; i < pixels; i++) {
+        const score = logits.data[c * pixels + i];
+        if (score > best[i]) {
+          best[i] = score;
+          ids[i] = c;
+        }
+      }
+    }
+    let x = 0,
+      y = 0;
+    for (let i = 0; i < pixels; i++) {
+      areas[ids[i]]++;
+      if (ids[i] === 8) {
+        x += i % w;
+        y += Math.floor(i / w);
+      }
+    }
+    const point = areas[8] > pixels * 0.008 ? [x / areas[8] / w, y / areas[8] / h] : null;
+    for (let i = 0; i < count; i++) areas[i] /= pixels;
+    const visible = Object.keys(labels)
+      .filter((i) => areas[i] > 0.008)
+      .map((i) => labels[i]);
+    let type = 'Room';
+    if (areas[71] + areas[50] > 0.02) type = 'Kitchen';
+    else if (areas[7] > 0.05) type = 'Bedroom';
+    else if (areas[23] + areas[30] > 0.03) type = 'Living room';
+    else if (areas[33] + areas[74] > 0.04) type = 'Study';
+    const wallFraction = areas[0] + areas[8] + areas[18] + areas[63];
+    const windowRatio = point ? Math.min(0.7, Math.max(0.05, areas[8] / Math.max(0.2, wallFraction))) : null;
+    const acPoint = possibleAC(canvas, ids, w, h);
+    const referenceWidth = doorScale(ids, w, h, canvas.width / canvas.height);
+    const features = [];
+    for (const key of [7, 8, 14, 23, 33, 50, 89, 30, 17, 64, 35]) {
+      if (areas[key] < 0.009) continue;
+      let sx = 0,
+        sy = 0,
+        count = 0;
+      for (let i = 0; i < ids.length; i++)
+        if (ids[i] === key) {
+          sx += i % w;
+          sy += Math.floor(i / w);
+          count++;
+        }
+      const label = labels[key] || { 30: 'Chair', 17: 'Plant', 64: 'Table', 35: 'Wardrobe' }[key];
+      features.push({ label, x: sx / count / w, y: sy / count / h, size: areas[key] });
+    }
+    return {
+      features,
+      surfaces: {
+        interior: areas[3] + areas[5] + areas[7] + areas[23],
+        sky: areas[2],
+        building: areas[1] + areas[25] + areas[48],
+        green: areas[4] + areas[9] + areas[17] + areas[72],
+        glass: areas[8],
+        paving: areas[6] + areas[11] + areas[52],
+        canopy: areas[86] + areas[106],
+      },
+      sample: Reconstruction.sample(canvas),
+      aspect: canvas.width / canvas.height,
+      type,
+      visible,
+      point,
+      windowRatio,
+      acPoint,
+      referenceWidth,
+      indoor: areas[0] + areas[3] + areas[5] > 0.1 || visible.length > 0,
+      image: canvas.toDataURL('image/jpeg', 0.8),
+    };
+  }
+  async function scan(file, progress, signal) {
+    const video = file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name);
+    const el = document.createElement(video ? 'video' : 'img');
+    const url = URL.createObjectURL(file);
+    const frames = [];
+    try {
+      el.muted = true;
+      el.playsInline = true;
+      el.preload = 'auto';
+      const loaded = mediaEvent(el, video ? 'loadeddata' : 'load', signal);
+      el.src = url;
+      await loaded;
+      signal.throwIfAborted();
+      if (video && el.duration === Infinity) {
+        const end = mediaEvent(el, 'seeked', signal);
+        el.currentTime = 1e9;
+        await end;
+      }
+      if (video && (!Number.isFinite(el.duration) || el.duration <= 0))
+        throw new Error('Please use a saved video with a known duration.');
+      progress('Starting on-device vision…');
+      session ??= load().catch((error) => {
+        session = null;
+        throw error;
+      });
+      const network = await session;
+      const n = video ? Math.min(24, Math.max(5, Math.ceil(el.duration * 1.35))) : 1;
+      for (let i = 0; i < n; i++) {
+        signal.throwIfAborted();
+        progress('Analysing frame ' + (i + 1) + ' of ' + n);
+        if (video) {
+          const seek = mediaEvent(el, 'seeked', signal);
+          el.currentTime = Math.min(el.duration * 0.99, el.duration * (0.01 + (0.98 * i) / (n - 1)));
+          await seek;
+        }
+        signal.throwIfAborted();
+        const frame = await analyse(capture(el), network);
+        frame.time = video ? el.currentTime : 0;
+        frames.push(frame);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      return frames;
+    } finally {
+      el.removeAttribute('src');
+      if (video) el.load();
+      URL.revokeObjectURL(url);
+    }
+  }
+  function suggest(frames) {
+    const types = frames.map((f) => f.type).filter((t) => t !== 'Room');
+    const votes = (t) => types.filter((v) => v === t).length;
+    const type = types.sort((a, b) => votes(b) - votes(a))[0] || 'Room';
+    const room = Thermal.baseRoom(type);
+    const presets = {
+      Kitchen: [4, 3, 500, 2],
+      Study: [4, 3, 190, 1],
+      Bedroom: [4.5, 4, 90, 2],
+      'Living room': [6, 5, 180, 3],
+      Room: [4, 4, 130, 2],
+    };
+    [room.width, room.depth, room.equipment, room.people] = presets[type];
+    if (type === 'Bedroom') {
+      room.start = 22;
+      room.end = 7;
+    }
+    const clearest = [...frames].sort((a, b) => (b.windowRatio || 0) - (a.windowRatio || 0))[0];
+    const visible = Array.from(new Set(frames.flatMap((f) => f.visible)));
+    const referenceWidth = frames.find((f) => f.referenceWidth)?.referenceWidth;
+    if (referenceWidth) room.width = referenceWidth;
+    const covered = visible.includes('Curtains') || visible.includes('Blind');
+    const fraction = clearest.windowRatio || (covered ? 0.22 : 0.15);
+    room.glass = Math.round(room.width * room.height * fraction * 10) / 10;
+    return {
+      room,
+      frames,
+      visible,
+      image: clearest.image,
+      point: clearest.point,
+      indoor: frames.some((f) => f.indoor),
+      referenceWidth,
+      acPoint: clearest.acPoint,
+      possibleUnit: frames.some((f) => f.acPoint),
+    };
+  }
+  return { scan, suggest };
+})();
