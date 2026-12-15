@@ -59,21 +59,35 @@
     box(parent, x, y, z + 0.075 * dir, 0.035, h, 0.02, 0x40575a);
     box(parent, x, y - h / 2, z + 0.07 * dir, w + 0.2, 0.07, 0.15, 0xdcd5c4);
   }
+  function facadePhoto(o, wall, x, y, z, width, height) {
+    if (!o.image) return;
+    const token = generation;
+    const texture = new T.TextureLoader().load(o.image, () => {
+      if (generation === token) draw();
+    });
+    texture.colorSpace = T.SRGBColorSpace;
+    const mat = new T.MeshBasicMaterial({ map: texture });
+    projectionMaps.push(mat, texture);
+    const mesh = new T.Mesh(new T.PlaneGeometry(width, height), mat);
+    mesh.position.set(x, y, z);
+    wall.add(mesh);
+  }
   function addInterior(parent, r, objects) {
     const w = r.width,
       d = r.depth,
       h = r.height;
     box(parent, 0, -0.09, 0, w + 0.28, 0.18, d + 0.28, 0xdac3a7);
-    for (let i = 0; i < Math.min(60, Math.floor(w / 0.23)); i++)
-      box(parent, -w / 2 + i * 0.23, 0.003, 0, 0.006, 0.005, d, 0xc6ad90);
+    floorFinish(parent, w, d, r.finishes?.floor ?? 0xe2c19d);
+    const wallColor = r.finishes?.wall ?? 0xf9ecda;
     const walls = [];
     for (let i = 0; i < 4; i++) {
       const span = i % 2 ? d : w,
         offset = (i % 2 ? w : d) / 2;
       const side = group(parent, 0, 0, 0, (-i * Math.PI) / 2);
       const wall = group(side, 0, 0, -offset);
-      box(wall, 0, h / 2, -0.065, span + 0.12, h, 0.13, 0xf6ecdf);
+      box(wall, 0, h / 2, -0.065, span + 0.12, h, 0.13, wallColor);
       box(wall, 0, 0.06, 0.012, span, 0.12, 0.024, 0xe2d7c4);
+      box(wall, 0, h - 0.055, 0.017, span, 0.095, 0.034, 0xfdf6ed);
       cutaways.push(wall);
       walls.push({ wall, span });
     }
@@ -97,7 +111,27 @@
         const width = Math.min(0.84 * span, Math.sqrt((ratio * r.glass) / openings.length));
         const height = Math.min(0.77 * h, r.glass / openings.length / width);
         const x = T.MathUtils.clamp(off, (-span + width) / 2, (span - width) / 2);
-        if (!photoMode) glass(wall, x, h * 0.54, 0.022, width, height, 1);
+        if (!photoMode) {
+          glass(wall, x, h * 0.54, 0.022, width, height, 1);
+          facadePhoto(o, wall, x, h * 0.54, 0.09, width - 0.015, Math.max(0.01, height - 0.02));
+          if (r.sample) {
+            for (const side of [-1, 1])
+              for (let i = 0; i < 6; i++) {
+                const px = x + side * (width / 2 - 0.04 + i * 0.064);
+                soft(
+                  wall,
+                  px,
+                  h * 0.44,
+                  0.13 + (i % 2) * 0.055,
+                  0.095,
+                  h * 0.85,
+                  0.105,
+                  i % 2 ? 0xd4b490 : 0xe1c6a3,
+                  0.044,
+                );
+              }
+          }
+        }
         if (!r.shade) marker(wall, x, h * 0.54 + height / 2 + 0.2, 0.27, 'shade', 'Shade glass', 'window');
         else marker(wall, x, h * 0.54 + height / 2 + 0.2, 0.27, 'shade', 'Shade active', 'window');
         if (r.shade && !photoMode)
@@ -108,10 +142,11 @@
     for (const o of (photoMode ? [] : [...objects]).sort((a, b) => b.size - a.size)) {
       const index = counts[o.label] || 0;
       counts[o.label] = index + 1;
-      if (index > 1) continue;
+      if (index > 7) continue;
       const { wall, span, off } = along(o.angle);
       if (o.label === 'Door') {
         box(wall, off, 1.02, 0.038, Math.min(0.91, span * 0.8), 2.04, 0.06, 0xb38b65);
+        facadePhoto(o, wall, off, 1.02, 0.076, Math.min(0.91, span * 0.8), 2.04);
         box(wall, off + 0.24, 1, 0.093, 0.07, 0.07, 0.08, 0x564f3d);
         continue;
       }
@@ -127,15 +162,18 @@
           0.16,
           ac ? 0xf9faf7 : 0x243e45,
         );
+        if (!ac) facadePhoto(o, wall, off, h * 0.48, 0.23, Math.min(1.32, span * 0.84), 0.74);
         if (ac) box(wall, off, h * 0.86 - 0.11, 0.23, 0.78, 0.044, 0.015, 0x607577);
         continue;
       }
       const angle = o.angle * toRad;
       const radius = o.radius ?? (o.label === 'Table' ? 0.1 : 0.34);
-      const x = w * radius * Math.sin(angle),
-        z = -d * radius * Math.cos(angle);
+      const x = w * (o.position?.[0] ?? radius * Math.sin(angle)),
+        z = d * (o.position?.[1] ?? -radius * Math.cos(angle));
       const rot = Math.round(o.angle / 90);
-      const s = Math.min(1, w / 3, d / 3) * (o.scale ?? 1);
+      const s =
+        Math.min(1, w / 3, d / 3) *
+        Math.min(o.scale ?? 1, (Math.min(w, d) - 0.14) / (2.15 * Math.min(1, w / 3, d / 3)));
       const size = {
         Bed: [1.73, 2],
         Sofa: [2.15, 0.86],
@@ -170,10 +208,20 @@
           distance = error;
           best = { px, pz, halfW, halfD };
         }
+      if (
+        o.position &&
+        Math.abs(x) <= limitX &&
+        Math.abs(z) <= limitZ &&
+        !occupied.some(
+          (a) => Math.abs(a.px - x) < halfW + a.halfW + 0.04 && Math.abs(a.pz - z) < halfD + a.halfD + 0.04,
+        )
+      )
+        best = { px: x, pz: z, halfW, halfD };
       if (!best) continue;
       occupied.push(best);
       const g = group(parent, best.px, 0, best.pz, (-rot * Math.PI) / 2);
       g.scale.setScalar(s);
+      moves.push({ g, best, occupied, limitX, limitZ, o });
       const detectedColor = o.color ?? 0xc98d65;
       const tint = new T.Color(detectedColor).lerp(new T.Color(0xd8bb96), 0.12).getHex();
       if (o.label === 'Plant') {
@@ -181,22 +229,56 @@
         tree(g, 0, 0, 1.28);
       } else if (o.label === 'Sofa' || o.label === 'Chair') {
         const len = o.label === 'Sofa' ? 2.15 : 0.86;
-        box(g, 0, 0.26, 0, len, 0.46, 0.85, tint);
-        box(g, 0, 0.64, -0.36, len, 0.45, 0.21, tint);
+        soft(g, 0, 0.25, 0, len, 0.33, 0.85, tint);
+        for (const leg of [-1, 1])
+          for (const foot of [-1, 1])
+            box(g, leg * (len / 2 - 0.1), 0.067, foot * 0.32, 0.07, 0.13, 0.07, 0x754f3d);
+        const light = new T.Color(tint).lerp(new T.Color(0xfff5e8), 0.19).getHex();
+        for (const sign of [-1, 1]) {
+          const cushion = soft(
+            g,
+            (sign * (len - 0.35)) / 4,
+            0.74,
+            -0.18,
+            (len - 0.36) / 2,
+            0.51,
+            0.21,
+            light,
+            0.1,
+          );
+          cushion.rotation.x = -0.14;
+        }
+        if (o.label === 'Sofa') {
+          const pillow = soft(g, -len * 0.29, 0.74, 0.01, 0.45, 0.42, 0.18, 0xa35837, 0.085);
+          pillow.rotation.z = 0.22;
+          pillow.rotation.x = -0.25;
+          const pillow2 = soft(g, len * 0.29, 0.74, 0.01, 0.45, 0.42, 0.18, 0x44685b, 0.085);
+          pillow2.rotation.z = -0.22;
+          pillow2.rotation.x = -0.25;
+        }
+        soft(g, 0, 0.64, -0.36, len, 0.45, 0.21, tint);
         for (let i of [-1, 1]) {
-          box(g, i * (len / 2 - 0.08), 0.5, 0, 0.16, 0.42, 0.86, tint);
-          box(g, (i * (len - 0.34)) / 4, 0.51, 0.09, (len - 0.37) / 2, 0.13, 0.65, tint);
+          soft(g, i * (len / 2 - 0.08), 0.5, 0, 0.16, 0.42, 0.86, tint);
+          soft(g, (i * (len - 0.34)) / 4, 0.51, 0.09, (len - 0.37) / 2, 0.16, 0.65, light);
         }
       } else if (o.label === 'Bed') {
         box(g, 0, 0.25, 0, 1.7, 0.42, 2, 0x966b51);
-        box(g, 0, 0.55, 0, 1.7, 0.25, 2, 0xfff8e6);
-        box(g, 0, 0.7, 0.43, 1.73, 0.08, 1.14, 0x97b1ab);
-        for (const i of [-1, 1]) box(g, i * 0.39, 0.74, -0.61, 0.69, 0.14, 0.4, 0xfffff5);
+        soft(g, 0, 0.64, -0.95, 1.82, 1.22, 0.14, tint);
+        soft(g, 0, 0.55, 0, 1.7, 0.25, 2, 0xfff8e6);
+        soft(g, 0, 0.7, 0.43, 1.73, 0.15, 1.14, tint);
+        soft(g, 0, 0.79, 0.8, 1.77, 0.065, 0.37, 0xd4b28d);
+        for (const i of [-1, 1]) soft(g, i * 0.39, 0.74, -0.61, 0.69, 0.14, 0.4, 0xfffff5);
       } else if (o.label === 'Wardrobe' || o.label === 'Fridge') {
         box(g, 0, 1, 0, 1.1, 2, 0.66, o.label === 'Fridge' ? 0xd6dee0 : tint);
       } else if (o.label === 'Desk' || o.label === 'Table') {
         const height = o.label === 'Desk' ? 0.78 : 0.46;
-        box(g, 0, height, 0, 1.24, 0.1, 0.68, 0x946440);
+        soft(g, 0, height, 0, 1.24, 0.1, 0.68, o.color ?? 0x946440);
+        if (o.label === 'Table' && r.sample) {
+          soft(g, 0, -0.001, 0, 2.7, 0.025, 1.95, 0xd9c39f);
+          for (const sign of [-1, 1]) box(g, 0, 0.015, 0.84 * sign, 2.57, 0.01, 0.04, 0xad885d);
+          shape(g, new T.CylinderGeometry(0.09, 0.08, 0.13, 24), 0xfff3e2, 0.22, height + 0.115, 0.05);
+          shape(g, new T.CylinderGeometry(0.085, 0.085, 0.006, 24), 0x553623, 0.22, height + 0.18, 0.05);
+        }
         for (const i of [-1, 1]) box(g, 0.51 * i, height / 2, 0, 0.065, height, 0.54, 0x6d5745);
       }
     }
@@ -217,6 +299,7 @@
             .reduce((a, o) => a + (o.label === 'Window' || o.label === 'Door' ? 3 : 1), 0),
       }))
       .sort((a, b) => a.score - b.score)[0].i;
+    if (r.sample) side = 3;
     const candidate = walls[side];
     if (spec.count > 0) {
       const n = Math.min(4, spec.count);
@@ -224,6 +307,7 @@
         const x = ((i - (n - 1) / 2) * candidate.span) / (n + 1);
         // Keep proposed hardware visible even on the cutaway wall.
         const mount = group(parent, 0, 0, 0, (-side * Math.PI) / 2);
+        extras.push(mount);
         const stand = group(mount, 0, 0, -(side % 2 ? w : d) / 2);
         const g = group(stand, x, h * 0.85, 0.16);
         const backing = box(
@@ -261,7 +345,8 @@
       // Floor arrows show intended air distribution and remain visible even
       // when the wall mounting point is on the cutaway side.
       const rot = (-side * Math.PI) / 2;
-      const axis = group(parent, 0, 0.027, 0, rot);
+      const axis = group(parent, 0, 0.036, 0, rot);
+      extras.push(axis);
       for (let i = -1; i <= 1; i++) {
         const dir = new T.Vector3(i * 0.25, 0, 1).normalize();
         const origin = new T.Vector3(i * w * 0.13, 0, -(side % 2 ? w : d) * 0.38);
@@ -271,7 +356,7 @@
         axis.add(arrow);
       }
     }
-    const rear = walls[(side + 1) % 4];
+    const rear = walls[side === 3 ? 3 : (side + 1) % 4];
     marker(
       rear.wall,
       -rear.span * 0.25,
@@ -385,11 +470,11 @@
         const ray = i * 90 + (Math.atan2(xx, distance) * 180) / Math.PI;
         const best = usable
           .map((f) => ({ ...f, delta: ((ray - f.angle + 540) % 360) - 180 }))
-          .filter((f) => Math.abs(f.delta) < 31)
+          .filter((f) => Math.abs(f.delta) < Math.atan(f.tan || 0.65) / toRad)
           .sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta))[0];
         if (!best) continue;
         const forward = Math.hypot(distance, xx) * Math.cos((best.delta * Math.PI) / 180);
-        const tan = Math.tan((33 * Math.PI) / 180);
+        const tan = best.tan || Math.tan((33 * Math.PI) / 180);
         const u = 0.5 + Math.tan((best.delta * Math.PI) / 180) / (2 * tan);
         const visibleHeight = (2 * forward * tan) / best.aspect;
         const top = ((r.height - eye - visibleHeight / 2) / r.height) * c.height;
@@ -418,7 +503,187 @@
     });
     draw();
   }
+
+  let inside = null,
+    zoom = 1,
+    moves = [],
+    extras = [],
+    placement = false;
+  function interiorLens(frames, token) {
+    camera = new T.PerspectiveCamera(50, 1, 0.05, 20);
+    const views = frames.map((f, i) => ({ ...f, section: f.section ?? (f.aligned ? 0 : i) }));
+    const active = (inside = { views, index: 0, yaw: 0, pitch: 0, planes: [] });
+    scene.background = new T.Color(0x20352f);
+    const caption = document.createElement('div');
+    caption.className = 'lens-caption';
+    caption.innerHTML =
+      '<button type="button" aria-label="Previous angle">‹</button><span></span><button type="button" aria-label="Next angle">›</button>';
+    container.appendChild(caption);
+    active.title = caption.querySelector('span');
+    active.go = (i) => {
+      const j = (i + views.length) % views.length;
+      active.index = j;
+      const frame = views[j];
+      active.yaw = frame.angle;
+      active.pitch = frame.pitch || 0;
+      draw();
+    };
+    caption.firstElementChild.onclick = () => active.go(active.index - 1);
+    caption.lastElementChild.onclick = () => active.go(active.index + 1);
+    if (views.length === 1) caption.querySelectorAll('button').forEach((b) => (b.hidden = true));
+    const centre = views.findIndex(
+      (f, i) => i >= Math.floor(views.length / 2) && f.section === views[0].section,
+    );
+    active.index = Math.max(0, centre);
+    active.yaw = views[active.index].angle;
+    active.pitch = views[active.index].pitch || 0;
+    for (const [i, f] of views.entries()) {
+      const tan = f.tan || 0.65,
+        rot = new T.Euler((f.pitch || 0) * toRad, -f.angle * toRad, 0, 'YXZ');
+      const plane = new T.PlaneGeometry(tan * 4, (tan * 4) / f.aspect);
+      const texture = new T.TextureLoader().load(f.image, () => {
+        if (token === generation) draw();
+      });
+      texture.colorSpace = T.SRGBColorSpace;
+      const mat = new T.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      });
+      // Feather overlaps while keeping the frame nearest the viewing ray sharp.
+      mat.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          vec2 edges = min(vMapUv, 1.0 - vMapUv);
+          diffuseColor.a *= smoothstep(0.0, 0.045, min(edges.x,edges.y));`,
+        );
+      };
+      const m = new T.Mesh(plane, mat);
+      m.rotation.copy(rot);
+      m.position.set(0, 0, -2).applyEuler(rot);
+      m.frustumCulled = false;
+      scene.add(m);
+      active.planes.push(m);
+      projectionMaps.push(texture, mat);
+    }
+  }
+  function drawLens(width, height) {
+    const v = inside,
+      f = v.views[v.index];
+    const span = f.tan || 0.65;
+    camera.aspect = width / height;
+    camera.fov = T.MathUtils.clamp(
+      (2 * Math.atan(Math.min((span / f.aspect) * 1.1, (span / camera.aspect) * 1.55) / zoom)) / toRad,
+      17,
+      86,
+    );
+    camera.rotation.set(v.pitch * toRad, -v.yaw * toRad, 0, 'YXZ');
+    camera.updateProjectionMatrix();
+    let nearest = 360;
+    const visibleSegment = v.views.filter((a) => a.section === f.section);
+    v.planes.forEach((p, i) => {
+      const frame = v.views[i];
+      p.visible = frame.section === f.section;
+      if (!p.visible) return;
+      const distance = Math.abs(((frame.angle - v.yaw + 540) % 360) - 180);
+      p.renderOrder = 360 - distance;
+      nearest = Math.min(distance, nearest);
+    });
+    v.title.textContent =
+      nearest > Math.atan(span) / toRad + 6
+        ? 'Outside scan · use arrows'
+        : v.views.length === 1
+          ? 'Photo · drag to look around'
+          : `${visibleSegment.length === v.views.length ? 'View' : 'Section ' + (f.section + 1) + ' · view'} ${v.index + 1} / ${v.views.length}`;
+    renderer.render(scene, camera);
+  }
+  function look(delta, vertical) {
+    const v = inside;
+    v.yaw = (v.yaw + delta + 360) % 360;
+    const first = v.views[v.index];
+    let best = Infinity,
+      i = v.index;
+    v.views.forEach((f, j) => {
+      if (f.section !== first.section) return;
+      const d = Math.abs(((f.angle - v.yaw + 540) % 360) - 180);
+      if (d < best) {
+        best = d;
+        i = j;
+      }
+    });
+    v.index = i;
+    const center = v.views[i],
+      limit = (Math.atan(center.tan || 0.65) / toRad) * 0.8;
+    if (best > limit)
+      v.yaw = (center.angle + Math.sign(((v.yaw - center.angle + 540) % 360) - 180) * limit + 360) % 360;
+    const verticalLimit = (Math.atan((center.tan || 0.65) / center.aspect) / toRad) * 0.8;
+    v.pitch = T.MathUtils.clamp(
+      v.pitch + vertical,
+      (center.pitch || 0) - verticalLimit,
+      (center.pitch || 0) + verticalLimit,
+    );
+    draw();
+  }
+  // Round upholstery edges without requiring a mesh library.
+  function soft(parent, x, y, z, w, h, d, color, r = 0.08) {
+    const geo = new T.BoxGeometry(w, h, d, 8, 6, 6),
+      pos = geo.attributes.position;
+    r = Math.min(r, w * 0.45, h * 0.45, d * 0.45);
+    const core = new T.Vector3(w / 2 - r, h / 2 - r, d / 2 - r);
+    const lo = core.clone().negate();
+    const v = new T.Vector3(),
+      p = new T.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      p.copy(v).clamp(lo, core);
+      v.sub(p).normalize().multiplyScalar(r).add(p);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    return shape(parent, geo, color, x, y, z);
+  }
+  function floorFinish(parent, w, d, color) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 768;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#' + color.toString(16).padStart(6, '0');
+    ctx.fillRect(0, 0, 768, 768);
+    let seed = 19;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    for (let col = 0; col < 14; col++) {
+      const x = (col * 768) / 14;
+      ctx.fillStyle = `rgba(98,54,18,${0.018 + random() * 0.075})`;
+      ctx.fillRect(x, 0, 55, 768);
+      ctx.fillStyle = '#422e1d30';
+      ctx.fillRect(x, 0, 1.6, 768);
+      for (let y = random() * 245; y < 768; y += 245) ctx.fillRect(x, y, 55, 1.3);
+      for (let i = 0; i < 160; i++) {
+        ctx.fillStyle = random() > 0.5 ? '#ffffff17' : '#422e1d0c';
+        ctx.fillRect(x + random() * 54, random() * 768, 0.65, random() * 150);
+      }
+    }
+    const map = new T.CanvasTexture(c);
+    map.colorSpace = T.SRGBColorSpace;
+    const m = new T.MeshStandardMaterial({ map, roughness: 0.89 });
+    const floor = new T.Mesh(new T.PlaneGeometry(w, d), m);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0.003;
+    floor.receiveShadow = true;
+    parent.add(floor);
+    projectionMaps.push(m, map);
+  }
+
   function release() {
+    inside = null;
+    moves = [];
+    extras = [];
+    placement = false;
+    container?.querySelector('.lens-caption')?.remove();
     generation++;
     annotations.forEach((a) => a.button.remove());
     annotations = [];
@@ -442,7 +707,11 @@
       height = container.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
-    const size = scale * Math.max(1, (height / width) * 1.47);
+    if (inside) {
+      drawLens(width, height);
+      return;
+    }
+    const size = (scale * Math.max(1, (height / width) * 1.47)) / zoom;
     camera.left = (-size * width) / height;
     camera.right = -camera.left;
     camera.top = size;
@@ -493,8 +762,16 @@
         return;
       }
     }
-    if (reset || !container || container !== target) {
+    const firstView = reset || !container || container !== target;
+    if (firstView) {
+      zoom = 1;
       spin = 0.72;
+      if (!building && !params.sample && !params.photoMode && !params.inside) {
+        const furnishing = objects
+          .filter((o) => ['Sofa', 'Bed', 'Desk'].includes(o.label))
+          .sort((a, b) => b.size - a.size)[0];
+        if (furnishing && Math.round(furnishing.angle / 90) % 4 === 1) spin = -0.72;
+      }
       tilt = 0.53;
     }
     release();
@@ -504,7 +781,8 @@
     scene = new T.Scene();
     camera = new T.OrthographicCamera(-10, 10, 10, -10, 0.1, 350);
     const model = group(scene, 0, 0, 0);
-    if (building) addBuilding(model, params);
+    if (params.inside && params.captureViews?.length) interiorLens(params.captureViews, generation);
+    else if (building) addBuilding(model, params);
     else addInterior(model, params, objects);
     const high = params.height * (building ? params.floors : 1);
     const width = Math.max(params.width, params.depth);
@@ -521,20 +799,83 @@
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.014;
     scene.add(sun);
-    let last = null;
+    let last = null,
+      drag = null;
+    const raycaster = new T.Raycaster();
+    const ray = (e) => {
+      const b = renderer.domElement.getBoundingClientRect();
+      raycaster.setFromCamera(
+        new T.Vector2(((e.clientX - b.left) * 2) / b.width - 1, 1 - ((e.clientY - b.top) * 2) / b.height),
+        camera,
+      );
+    };
     const canvas = renderer.domElement;
     canvas.onpointerdown = (e) => {
       canvas.setPointerCapture(e.pointerId);
       last = [e.clientX, e.clientY];
+      if (placement) {
+        ray(e);
+        const hit = raycaster.intersectObjects(
+          moves.map((m) => m.g),
+          true,
+        )[0];
+        const item = moves.find(
+          (m) => m.g.children.includes(hit?.object) || m.g.children.includes(hit?.object?.parent),
+        );
+        if (item) {
+          const plane = new T.Plane(new T.Vector3(0, 1, 0), -model.position.y);
+          const point = raycaster.ray.intersectPlane(plane, new T.Vector3());
+          if (point) drag = { item, plane, offset: item.g.position.clone().sub(point) };
+        }
+      }
     };
     canvas.onpointermove = (e) => {
       if (!last) return;
+      if (drag) {
+        ray(e);
+        const pt = raycaster.ray.intersectPlane(drag.plane, new T.Vector3());
+        if (!pt) return;
+        const { g, best, occupied, limitX, limitZ } = drag.item;
+        pt.add(drag.offset);
+        const x = T.MathUtils.clamp(pt.x, -limitX, limitX),
+          z = T.MathUtils.clamp(pt.z, -limitZ, limitZ);
+        if (
+          !occupied.some(
+            (b) =>
+              b !== best &&
+              Math.abs(b.px - x) < best.halfW + b.halfW + 0.045 &&
+              Math.abs(b.pz - z) < best.halfD + b.halfD + 0.045,
+          )
+        ) {
+          best.px = x;
+          best.pz = z;
+          g.position.set(x, 0, z);
+          draw();
+        }
+        return;
+      }
+      if (inside) {
+        look((last[0] - e.clientX) * 0.16, (e.clientY - last[1]) * 0.16);
+        last = [e.clientX, e.clientY];
+        return;
+      }
       spin -= (e.clientX - last[0]) * 0.012;
       tilt = T.MathUtils.clamp(tilt + (e.clientY - last[1]) * 0.008, 0.17, 1.38);
       last = [e.clientX, e.clientY];
       draw();
     };
-    canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = () => (last = null);
+    canvas.onpointerup =
+      canvas.onpointercancel =
+      canvas.onlostpointercapture =
+        () => {
+          if (drag) {
+            const { o, g } = drag.item;
+            o.position = [g.position.x / params.width, g.position.z / params.depth];
+            params.onChange?.();
+          }
+          last = null;
+          drag = null;
+        };
     observer = new ResizeObserver(draw);
     observer.observe(target);
     draw();
@@ -542,7 +883,24 @@
   window.ZillScene = {
     show,
     release,
+    zoom: (n) => {
+      zoom = T.MathUtils.clamp(zoom * n, 0.75, 2.6);
+      draw();
+    },
+    arrange: () => {
+      placement = !placement;
+      return placement;
+    },
+    overlay: (on) => {
+      extras.forEach((g) => (g.visible = on));
+      annotations.forEach((a) => (a.button.style.display = on ? '' : 'none'));
+      draw();
+    },
     rotate: (delta) => {
+      if (inside) {
+        inside.go(inside.index + 1);
+        return;
+      }
       spin += delta;
       draw();
     },

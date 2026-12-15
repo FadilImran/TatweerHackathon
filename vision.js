@@ -231,46 +231,93 @@ window.RoomScan = (() => {
     const referenceWidth = doorScale(ids, w, h, canvas.width / canvas.height);
     const features = [];
     const palette = ctx.getImageData(0, 0, size, size).data;
-    for (const key of [7, 8, 14, 23, 33, 50, 89, 30, 17, 64, 35]) {
-      if (areas[key] < 0.009) continue;
-      let sx = 0,
-        sy = 0,
-        count = 0,
+
+    // Isolate distinct instances (two chairs or windows in the same frame
+    // must not collapse to the midpoint of one semantic mask).
+    const seen = new Uint8Array(pixels),
+      stack = new Int32Array(pixels);
+    const types = {
+      7: 'Bed',
+      8: 'Window',
+      14: 'Door',
+      23: 'Sofa',
+      33: 'Desk',
+      50: 'Fridge',
+      89: 'TV',
+      30: 'Chair',
+      17: 'Plant',
+      64: 'Table',
+      15: 'Table',
+      35: 'Wardrobe',
+      10: 'Wardrobe',
+      75: 'Chair',
+    };
+    const surfacesRGB = {};
+    for (let seed = 0; seed < pixels; seed++) {
+      const key = ids[seed];
+      if (seen[seed] || (!types[key] && key !== 0 && key !== 3)) continue;
+      let count = 0,
         minX = w,
         maxX = 0,
         minY = h,
         maxY = 0,
+        sx = 0,
+        sy = 0,
         red = 0,
         green = 0,
         blue = 0;
-      for (let i = 0; i < ids.length; i++)
-        if (ids[i] === key) {
-          const xx = i % w,
-            yy = Math.floor(i / w);
-          sx += xx;
-          sy += yy;
-          minX = Math.min(minX, xx);
-          maxX = Math.max(maxX, xx);
-          minY = Math.min(minY, yy);
-          maxY = Math.max(maxY, yy);
-          const p = 4 * (Math.floor((yy * size) / h) * size + Math.floor((xx * size) / w));
-          red += palette[p];
-          green += palette[p + 1];
-          blue += palette[p + 2];
-          count++;
+      let len = 1;
+      stack[0] = seed;
+      seen[seed] = 1;
+      while (len) {
+        const i = stack[--len],
+          xx = i % w,
+          yy = Math.floor(i / w);
+        for (const next of [xx ? i - 1 : -1, xx < w - 1 ? i + 1 : -1, i - w, i + w]) {
+          if (next < 0 || next >= pixels || seen[next] || ids[next] !== key) continue;
+          stack[len++] = next;
+          seen[next] = 1;
         }
-      const label = labels[key] || { 30: 'Chair', 17: 'Plant', 64: 'Table', 35: 'Wardrobe' }[key];
+        sx += xx;
+        sy += yy;
+        count++;
+        minX = Math.min(minX, xx);
+        maxX = Math.max(maxX, xx);
+        minY = Math.min(minY, yy);
+        maxY = Math.max(maxY, yy);
+        const p = 4 * (Math.floor((yy * size) / h) * size + Math.floor((xx * size) / w));
+        red += palette[p];
+        green += palette[p + 1];
+        blue += palette[p + 2];
+      }
+      const area = count / pixels;
+      if (area < 0.006) continue;
+      const color =
+        (Math.round(red / count) << 16) | (Math.round(green / count) << 8) | Math.round(blue / count);
+      if (key === 0 || key === 3) {
+        const name = key === 0 ? 'wall' : 'floor';
+        if (!surfacesRGB[name] || area > surfacesRGB[name].area) surfacesRGB[name] = { area, color };
+        continue;
+      }
+      const aspect = canvas.width / canvas.height;
+      const tanHalf = 0.65 * Math.min(1, aspect);
+      const fullBottom = maxY < h - 2 && maxY / h > 0.58;
+      const depth = fullBottom ? (1.5 * aspect) / ((maxY / h - 0.5) * 2 * tanHalf) : null;
       features.push({
-        label,
+        label: types[key],
         x: sx / count / w,
         y: sy / count / h,
-        size: areas[key],
+        size: area,
+        color,
         bounds: [minX / w, minY / h, (maxX + 1) / w, (maxY + 1) / h],
-        color: (Math.round(red / count) << 16) | (Math.round(green / count) << 8) | Math.round(blue / count),
+        aspect,
+        depth,
+        widthHint: depth && minX > 1 && maxX < w - 2 ? (depth * 2 * tanHalf * (maxX - minX + 1)) / w : null,
       });
     }
     return {
       features,
+      surfacesRGB,
       surfaces: {
         interior: areas[3] + areas[5] + areas[7] + areas[23],
         sky: areas[2],
@@ -318,7 +365,7 @@ window.RoomScan = (() => {
         throw error;
       });
       const network = await session;
-      const n = video ? Math.min(24, Math.max(5, Math.ceil(el.duration * 1.35))) : 1;
+      const n = video ? Math.min(36, Math.max(6, Math.ceil(el.duration * 1.8))) : 1;
       for (let i = 0; i < n; i++) {
         signal.throwIfAborted();
         progress('Analysing frame ' + (i + 1) + ' of ' + n);

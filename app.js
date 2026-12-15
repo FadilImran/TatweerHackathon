@@ -86,8 +86,7 @@
     baseSummary,
     scanJob,
     staged = [],
-    scanBoundaries = [],
-    geoJob;
+    scanBoundaries = [];
   const current = () => state.rooms[state.active];
   const room = () => current().plan;
   const placeKey = () => (tab === 'design' ? state.lab.place : state.place);
@@ -123,7 +122,7 @@
   modal.addEventListener('close', () => {
     if (modal.open) return;
     scanJob?.abort();
-    geoJob?.abort();
+
     staged = [];
     scanBoundaries = [];
     modal.innerHTML = '';
@@ -168,21 +167,28 @@
       ${action('recommend', 'Explore cooling recommendations', 'sparkles', 'btn rec-button') + ''}
     </aside>`;
   }
-  function titleBar() {
-    const r = room();
-    return `<div class="titlebar"><div>
-       <div class="eyebrow">${current().sample ? 'Example room · try your own photo or video' : current().reconstruction ? 'Your scan · editable digital room model' : 'Your cooling plan'}</div>
-<button class="room-title" data-action="choose"><h1>${esc(r.name)}</h1>${icon('chevron-down')}</button>
-       <div id="metadata"></div>
-    </div><div class="actions">${action('edit', current().reconstruction && !current().edited ? 'Check estimates' : 'Edit room', 'sliders-horizontal', current().reconstruction && !current().edited ? 'btn warning' : 'btn')}${current().reconstruction ? action('refine', 'Refine 3D', 'box') : ''}${action('scan', 'Scan my room', 'scan-line', 'btn primary')}</div></div>`;
-  }
 
+  const capture = RoomCamera({ modal, $, dialog, icon, action, scan, startScan });
+  function titleBar() {
+    const entry = current();
+    return `<div class="room-banner">
+      <div class="room-info">
+        <div class="eyebrow">${entry.sample ? 'Explore an example' : entry.reconstruction ? 'Your room scan' : 'Your cooling plan'}</div>
+        <button class="room-title" data-action="choose"><h1>${esc(room().name)}</h1>${icon('chevron-down')}</button>
+        <div id="metadata"></div>
+        <div class="room-actions">${action('scan', 'Scan my room', 'scan-line', 'btn primary desktop-scan')}${action('recorder', 'Record room', 'video', 'btn primary phone-record')}${action('scan', 'Upload', 'upload', 'btn phone-record')}${action('edit', entry.reconstruction && !entry.edited ? 'Check estimates' : 'Edit room', 'sliders-horizontal', 'btn')}${entry.reconstruction ? action('refine', 'Refine 3D', 'box', 'btn') : ''}</div>
+      </div>
+      <button class="phone-pass" data-action="phoneqr" aria-label="Enlarge the QR code to record on a phone">
+        <span class="code-image">${capture.code}</span>
+        <span><b>${icon('smartphone')}Scan with your phone</b><small>Record a walkthrough and see your 3D room on your phone.</small><em>Enlarge code ${icon('expand')}</em></span>
+      </button></div>`;
+  }
   const demoObjects = [
     { label: 'Window', angle: 0, size: 0.2 },
-    { label: 'Sofa', angle: 90, size: 0.17, color: 0xc5ab88 },
-    { label: 'Chair', angle: 240, size: 0.07, color: 0xb58b59 },
-    { label: 'Table', angle: 155, size: 0.06, color: 0x956542 },
-    { label: 'Plant', angle: 335, size: 0.045 },
+    { label: 'Sofa', angle: 270, size: 0.17, color: 0xc5ab88 },
+    { label: 'Chair', angle: 128, size: 0.07, color: 0xb58b59 },
+    { label: 'Table', angle: 235, size: 0.06, color: 0x956542 },
+    { label: 'Plant', angle: 322, size: 0.045 },
     { label: 'AC', angle: 90, size: 0.025 },
   ];
   function scanVisual(entry) {
@@ -190,18 +196,27 @@
     const available = strips.filter((s) => s.image);
     const walk = view === 'walk' && available.length;
     const demo = view === 'demo';
+    const model = !demo && !walk && !['plan', 'inside'].includes(view);
+    const tools = model
+      ? `<div class="scene-tools"><button type="button" aria-label="Toggle cooling suggestions" title="Show or hide upgrades" data-layer aria-pressed="true">${icon('layers')}</button>${entry.reconstruction && view === 'room' ? `<button title="Move furniture" aria-label="Move furniture" data-move aria-pressed="false">${icon('move')}</button>` : ''}<button data-zoom="1.18" aria-label="Zoom in">${icon('plus')}</button><button data-zoom="0.847" aria-label="Zoom out">${icon('minus')}</button></div>`
+      : '';
     const plan = view === 'plan';
     const panes = [
       ['room', '3D twin', 'box'],
-      ...(views.some((v) => v.image) ? [['photo', 'Captured walls', 'image']] : []),
+      ...(views.some((v) => v.image)
+        ? [
+            ['inside', 'Inside', 'view'],
+            ['photo', 'Walls', 'image'],
+          ]
+        : []),
       ...(entry.sample ? [['demo', 'Illustration', 'image']] : []),
-      ...(available.length ? [['walk', count > 1 ? 'Walkthrough' : 'Photo', 'images']] : []),
-      ['plan', 'Floor plan', 'scan'],
+      ...(available.length ? [['walk', count > 1 ? 'Panorama' : 'Photo', 'images']] : []),
+      ['plan', 'Plan', 'scan'],
     ];
     return `<section id="visual" class="visual model-view ${plan ? 'blueprint' : ''}">
  <div class="vis-bar"><div class="segments glass">${panes.map(([key, name, symbol]) => `<button data-view="${key}" aria-pressed="${view === key}">${icon(symbol)}${name}</button>`).join('')}</div><button class="expand icon" aria-label="Expand room" data-action="expand">${icon('expand')}</button></div>
  ${demo ? '<div class="stage"><div class="model"><img src="assets/living.png" alt="Example room illustration"></div></div>' : plan ? '<div class="stage"><div class="drawing" id="drawing"></div></div>' : walk ? `<div class="panorama" tabindex="0">${available.map((p, i) => `<img src="${p.image}" alt="Room view ${i + 1} from ${p.count} frames">`).join('')}</div>` : '<div class="canvas-viewport" id="room-canvas"></div>'}
- <div class="vis-foot">${plan ? `<span>North up</span>${action('rotate', 'Rotate 90°', 'rotate-cw', 'textbtn')}` : walk ? `<span>${count} ${count === 1 ? 'photo' : 'frames'} · ${available.length === 1 ? (count > 1 ? 'Aligned panorama' : 'Original view') : available.length + ' separate views'}</span><span>Scroll to explore</span>` : `<span>${icon('info')} ${entry.sample ? 'Example model' : view === 'photo' ? 'Projected photos · unobserved areas blank' : 'Estimated layout · ' + count + ' views'}</span><button class="textbtn" data-turn="1">${icon('rotate-cw')} Rotate view</button>`}</div></section>`;
+ ${tools}<div class="vis-foot">${view === 'inside' ? '<span>Drag to look around · estimated angles</span>' : demo ? '<span>Example illustration</span>' : plan ? `<span>North up</span>${action('rotate', 'Rotate 90°', 'rotate-cw', 'textbtn')}` : walk ? `<span>${count} ${count === 1 ? 'photo' : 'frames'} · ${available.length === 1 ? (count > 1 ? 'Aligned panorama' : 'Original view') : available.length + ' separate views'}</span><span>Scroll to explore</span>` : `<span>${icon('info')} ${entry.sample ? 'Example model' : view === 'photo' ? 'Projected photos · unobserved areas blank' : 'Estimated layout · ' + count + ' views'}</span><button class="textbtn" data-turn="1">${icon('rotate-cw')} Rotate view</button>`}</div></section>`;
   }
   function showImpact(now, base) {
     summary = now;
@@ -304,7 +319,7 @@
   function render() {
     tab = ['design', 'rooms'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'studio';
     document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('active', a.hash === '#' + tab));
-    $('city').textContent = city().name + (city().country ? ', ' + city().country : ', UAE');
+    locations.label();
     document.body.classList.toggle('room-list', tab === 'rooms');
     document.querySelector('.utilities [data-action="share"]').style.display = tab === 'design' ? 'none' : '';
     ZillScene.release();
@@ -319,7 +334,6 @@
     }
     $('main').innerHTML =
       titleBar() +
-      `<div class="journey"><div><span class="journey-num">01</span><strong>Capture</strong><small>Scan your space</small></div><div><span class="journey-num">02</span><strong>Explore</strong><small>Tap markers in the 3D twin</small></div><div><span class="journey-num">03</span><strong>Save energy</strong><small>Compare changes live</small></div></div>` +
       `<div class="workspace">${visual()}${controls()}</div>` +
       impactPanel() +
       `
@@ -371,7 +385,7 @@
       r.wall,
       sizing.count,
       view,
-      entry.reconstruction?.objects,
+      entry.reconstruction?.objects?.map(({ image, ...rest }) => rest),
     ]);
     if (target && target.dataset.model !== modelKey) {
       target.dataset.model = modelKey;
@@ -381,12 +395,23 @@
           ...r,
           sizing,
           photoMode: view === 'photo',
+          inside: view === 'inside',
+          sample: entry.sample,
+          finishes: entry.reconstruction?.finishes,
+          onChange: () => {
+            save();
+            notify('Furniture position saved.');
+          },
           captureViews: (entry.reconstruction?.views || []).filter((v) => v.image),
         },
         entry.sample
           ? demoObjects
           : (entry.reconstruction?.objects || []).filter((o) => o.label !== 'AC' || entry.confirmed),
       );
+      const move = $('visual').querySelector('[data-move]');
+      if (move) move.setAttribute('aria-pressed', 'false');
+      const layer = $('visual').querySelector('[data-layer]');
+      if (layer && layer.getAttribute('aria-pressed') === 'false') ZillScene.overlay(false);
     }
     if ($('drawing')) $('drawing').innerHTML = floorPlan(room());
     if ($('thermal-layer')) {
@@ -621,12 +646,12 @@
       'Scan your space',
       `<div class="modal-body"><p>Take a wide photo or turn slowly in a circle from the centre of the room. Keep the camera level so neighbouring views overlap. For a house tour, mark each new room after the scan.</p>
       <label class="drop" id="drop">${icon('scan-line')}<strong>Choose a photo or walkthrough</strong><span>JPG, PNG, WebP, MP4 or browser-supported video</span><input id="media" type="file" accept="image/*,video/*"></label>
-      <div class="camera-options"><label class="btn">${icon('camera')}Take photo<input type="file" id="snap" accept="image/*" capture="environment"></label>
-      <label class="btn">${icon('video')}Record video<input type="file" id="record" accept="video/*" capture="environment"></label></div>
+      <div class="camera-options">${action('recorder', 'Record in app', 'video', 'btn primary')}<label class="btn">${icon('camera')}Take photo<input type="file" id="snap" accept="image/*" capture="environment"></label>
+      </div>
       <p class="privacy">${icon('shield-check')} Your images are analysed on this device. Room settings, the 3D layout and preview images stay in this browser.</p>
       <div class="modal-actions">${action('new', 'Enter details manually', 'pencil', 'textbtn')}</div></div>`,
     );
-    for (const id of ['media', 'snap', 'record']) $(id).onchange = (e) => startScan(e.target.files[0]);
+    for (const id of ['media', 'snap']) $(id).onchange = (e) => startScan(e.target.files[0]);
     $('drop').ondragover = (e) => {
       e.preventDefault();
     };
@@ -683,6 +708,7 @@
         <p>${g.point ? 'Window area inferred from the image.' : 'Window area uses a default.'}</p></div></div>
         ${g.referenceWidth ? `<p class="sub">Width estimate uses the view at a door assumed to be 2.1 m tall. Check the actual wall width.</p>` : ''}
         ${g.possibleUnit ? `<label class="check ac-candidate"><input type="checkbox" class="ac-confirm">Possible wall AC spotted. Confirm if present.</label>` : ''}
+        ${g.frames.length > 2 ? select('sweep', 'How did you film this room?', { 0: 'Automatic · partial pan or walkthrough', 1: 'Full 360° clockwise turn', '-1': 'Full 360° anticlockwise turn' }, 0) : ''}
         <details class="review-estimates"><summary>Check estimates for room ${i + 1} · ${g.room.width} × ${g.room.depth} m · ${g.room.temp}°C</summary>${roomFields(g.room)}</details>
       </fieldset>`,
         )
@@ -714,7 +740,11 @@
             base,
             plan: { ...base },
             image: g.frames.length === 1 ? g.image : undefined,
-            reconstruction: await Reconstruction.build(g.frames),
+            reconstruction: await Reconstruction.build(
+              g.frames,
+              Number(blocks[i].querySelector('[name$="-sweep"]')?.value || 0),
+              base,
+            ),
             point: g.point,
             acPoint: confirmed ? g.acPoint : null,
             confirmed,
@@ -891,175 +921,6 @@
         $('weather-status').textContent = 'Forecast unavailable. Showing the last available schedule.';
     }
   }
-  function locationDialog() {
-    dialog(
-      'Location & rates',
-      `<form id="rates" class="modal-body">
-      <p>Choose the weather for ${tab === 'design' ? 'this building site' : 'all your rooms'}. Estimates use a full year of hourly weather, including solar radiation and humidity.</p>
-      ${select('city', 'Location', cities, placeKey())}
-      <details open><summary>Find a city or enter coordinates</summary><div class="searchline"><input type="search" placeholder="City or 23.13, 53.78" aria-label="City or latitude, longitude" id="query">${action('search', 'Search')}</div><div id="matches" role="status"></div></details>
-      <div class="fields">${numeric('tariff', 'Electricity (AED/kWh)', state.tariff, [0, 99])}${numeric('carbon', 'Grid CO₂ (kg/kWh)', state.carbon, [0, 10])}</div>
-      <p class="sub">Tariff and grid intensity are example values. Enter your own rates for local estimates.</p>
-      ${formEnd('Update location')}</form>`,
-    );
-    bindForm('rates', (form) => {
-      const data = new FormData(form);
-      state.tariff = Number(data.get('tariff'));
-      state.carbon = Number(data.get('carbon'));
-      if (tab === 'design') state.lab.place = data.get('city');
-      else state.place = data.get('city');
-      save();
-      modal.close();
-      render();
-    });
-    $('query').onkeydown = (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        searchCity();
-      }
-    };
-  }
-  async function searchCity() {
-    const name = $('query').value.trim();
-    if (name.length < 2) {
-      $('matches').textContent = 'Type at least two letters.';
-      return;
-    }
-    geoJob?.abort();
-    const job = (geoJob = new AbortController());
-    const output = $('matches');
-    output.textContent = 'Searching…';
-    try {
-      const coordinates = name.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-      let results;
-      if (coordinates) {
-        const latitude = +coordinates[1],
-          longitude = +coordinates[2];
-        if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
-          output.textContent = 'Check latitude and longitude.';
-          return;
-        }
-        results = [
-          {
-            latitude,
-            longitude,
-            id: `site${latitude}_${longitude}`,
-            name: `${latitude}, ${longitude}`,
-            country_code: 'Site',
-          },
-        ];
-      } else {
-        const res = await fetch(
-          'https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=' +
-            encodeURIComponent(name),
-          { signal: job.signal },
-        );
-        results = (await res.json()).results || [];
-      }
-
-      output.textContent = results.length ? '' : 'No locations found.';
-      results.forEach((c) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'option';
-        b.textContent = [c.name, c.admin1, c.country].filter(Boolean).join(', ');
-        b.onclick = async () => {
-          output.textContent = 'Loading hourly weather…';
-          const hourly = 'temperature_2m,relative_humidity_2m,direct_normal_irradiance,diffuse_radiation';
-          const params = new URLSearchParams({
-            latitude: c.latitude,
-            longitude: c.longitude,
-            start_date: '2024-01-01',
-            end_date: '2024-12-31',
-            hourly,
-            timezone: 'auto',
-          });
-          try {
-            const data = await (
-              await fetch('https://archive-api.open-meteo.com/v1/archive?' + params, { signal: job.signal })
-            ).json();
-            const hours = hourly.split(',').map((k) => data.hourly[k]);
-            if (!hours.every((arr) => arr.length === 8784 && arr.every(Number.isFinite)))
-              throw new Error('Missing hours');
-            const item = {
-              requestedLat: c.latitude,
-              requestedLon: c.longitude,
-              name: c.name,
-              country: c.country_code,
-              lat: data.latitude,
-              lon: data.longitude,
-              offset: data.utc_offset_seconds / 3600,
-              hours,
-            };
-            const key = 'city' + c.id;
-            cities[key] = item;
-            try {
-              localStorage.setItem('zill-city-' + key, JSON.stringify(item));
-            } catch {
-              output.textContent = 'City available for this visit only.';
-            }
-            const list = $('rates').elements.city;
-            if (!Array.from(list.options).some((o) => o.value === key))
-              list.add(new Option(c.name + ', ' + c.country_code, key));
-            list.value = key;
-            output.textContent = 'Weather loaded. Select Update location to apply.';
-          } catch {
-            if (!job.signal.aborted) {
-              output.textContent = 'Weather unavailable for this location.';
-              const station = Object.entries(cities)
-                .filter(([key]) => !key.startsWith('city'))
-                .map(([key, s]) => ({
-                  key,
-                  s,
-                  km:
-                    111 *
-                    Math.hypot(
-                      s.lat - c.latitude,
-                      (s.lon - c.longitude) * Math.cos((c.latitude * Math.PI) / 180),
-                    ),
-                }))
-                .sort((a, b) => a.km - b.km)[0];
-              if (station && station.km < 180) {
-                const fallback = document.createElement('button');
-                fallback.type = 'button';
-                fallback.className = 'option';
-                fallback.textContent =
-                  'Use ' + station.s.name + ' weather (about ' + Math.round(station.km) + ' km away)';
-                fallback.onclick = () => {
-                  const key = 'city' + c.id;
-                  cities[key] = {
-                    ...station.s,
-                    name: c.name,
-                    country: c.country_code,
-                    requestedLat: c.latitude,
-                    requestedLon: c.longitude,
-                    proxy: station.s.name,
-                    proxyKm: Math.round(station.km),
-                  };
-                  try {
-                    localStorage.setItem('zill-city-' + key, JSON.stringify(cities[key]));
-                  } catch {}
-                  const list = $('rates').elements.city;
-                  if (![...list.options].some((o) => o.value === key))
-                    list.add(new Option(c.name + ' (nearby station)', key));
-                  list.value = key;
-                  output.textContent = 'Nearby weather selected. Update location to apply.';
-                };
-                output.append(fallback);
-              }
-            }
-          }
-        };
-        output.append(b);
-        if (coordinates) b.click();
-      });
-    } catch {
-      if (!job.signal.aborted)
-        output.textContent =
-          'Search needs an internet connection. The eight built-in locations work offline.';
-    }
-  }
-
   function help() {
     const r = tab === 'design' ? state.lab.plan : room();
     const now = evaluate(r, city()),
@@ -1093,7 +954,7 @@
     const payload = {
       base: current().base,
       plan: room(),
-      place: state.place,
+      place: ['cityDevice', 'cityPinHome', 'cityPinLab'].includes(state.place) ? 'local-site' : state.place,
       tariff: state.tariff,
       carbon: state.carbon,
     };
@@ -1149,7 +1010,8 @@
     validateRoom(data.plan);
     validateRoom(data.base);
     const clean = (r) => Object.fromEntries(Object.keys(baseRoom()).map((k) => [k, r[k]]));
-    const localWeather = Object.hasOwn(cities, data.place);
+    const localWeather =
+      Object.hasOwn(cities, data.place) && !['cityDevice', 'cityPinHome', 'cityPinLab'].includes(data.place);
     dialog(
       'Import room',
       `<div class="modal-body"><h3>${esc(data.plan.name)}</h3>
@@ -1158,7 +1020,10 @@
       <div class="modal-actions">${action('close', 'Cancel')}<button class="btn primary" id="accept-room">Import room</button></div></div>`,
     );
     $('accept-room').onclick = () => {
-      if (localWeather) state.place = data.place;
+      if (localWeather) {
+        state.place = data.place;
+        state.locationMode = 'manual';
+      }
       if (Number.isFinite(data.tariff) && data.tariff >= 0 && data.tariff <= 99) state.tariff = data.tariff;
       if (Number.isFinite(data.carbon) && data.carbon >= 0 && data.carbon <= 10) state.carbon = data.carbon;
       addRooms([{ plan: clean(data.plan), base: clean(data.base) }]);
@@ -1233,6 +1098,12 @@
         label: row.querySelector('select').value,
         angle: +row.querySelector('[name=angle]').value,
         radius: +row.querySelector('[name=radius]').value,
+        position:
+          +row.querySelector('[name=angle]').value !== Math.round(list[i].angle) % 360 ||
+          +row.querySelector('[name=radius]').value !==
+            (list[i].radius ?? (list[i].label === 'Table' ? 0.1 : 0.34))
+            ? undefined
+            : list[i].position,
         scale: +row.querySelector('[name=scale]').value,
       }));
     }
@@ -1240,7 +1111,7 @@
       $('object-list').innerHTML = list
         .map(
           (o, i) =>
-            `<fieldset class="object-row"><div class="row"><strong>Object ${i + 1}</strong><button type="button" class="textbtn" data-remove-object="${i}">Remove</button></div><div class="fields">${select('label', 'Type', Object.fromEntries(labels.map((l) => [l, l])), o.label)}${numeric('angle', 'Direction (°)', Math.round(o.angle), [0, 359], 1)}${numeric('radius', 'Distance from centre', o.radius ?? (o.label === 'Table' ? 0.1 : 0.34), [0.04, 0.48], 0.01)}${numeric('scale', 'Size multiplier', o.scale ?? 1, [0.45, 1.65], 0.05)}</div></fieldset>`,
+            `<fieldset class="object-row"><div class="row"><strong>Object ${i + 1}</strong><button type="button" class="textbtn" data-remove-object="${i}">Remove</button></div><div class="fields">${select('label', 'Type', Object.fromEntries(labels.map((l) => [l, l])), o.label)}${numeric('angle', 'Direction (°)', Math.round(o.angle) % 360, [0, 359], 1)}${numeric('radius', 'Distance from centre', o.radius ?? (o.label === 'Table' ? 0.1 : 0.34), [0.04, 0.48], 0.01)}${numeric('scale', 'Size multiplier', o.scale ?? 1, [0.45, 1.65], 0.05)}</div></fieldset>`,
         )
         .join('');
       $('object-list')
@@ -1278,8 +1149,9 @@
     help,
     share,
     forecast: requestForecast,
-    location: locationDialog,
-    search: searchCity,
+    location: () => locations.open(),
+    recorder: capture.recorder,
+    phoneqr: capture.largeCode,
     new: () => editRoom(true),
     edit: () => editRoom(),
     close: () => modal.close(),
@@ -1336,6 +1208,17 @@
       e.preventDefault();
       commands[d.action]();
     }
+    if (d.zoom) ZillScene.zoom(+d.zoom);
+    if (d.layer !== undefined) {
+      const visible = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', visible);
+      ZillScene.overlay(visible);
+    }
+    if (d.move !== undefined) {
+      const on = ZillScene.arrange();
+      button.setAttribute('aria-pressed', on);
+      notify(on ? 'Drag a piece of furniture to reposition it.' : 'Layout saved. Drag to rotate.');
+    }
     if (d.turn) ZillScene.rotate(Math.PI / 4);
     if (d.view) changeView(d.view);
     if (d.period) {
@@ -1387,6 +1270,10 @@
     document.body.classList.remove('expanded-view');
     render();
     window.scrollTo(0, 0);
+    if (location.hash === '#record') {
+      history.replaceState(null, '', '#studio');
+      capture.recorder();
+    }
     if (location.hash.startsWith('#share=')) {
       const raw = location.hash.slice(7);
       history.replaceState(null, '', '#studio');
@@ -1397,6 +1284,24 @@
       }
     }
   }
+  const locations = SitePicker({
+    $,
+    cities,
+    city,
+    placeKey,
+    tab: () => tab,
+    state,
+    dialog,
+    modal,
+    action,
+    icon,
+    numeric,
+    select,
+    save,
+    render,
+    notify,
+  });
   window.addEventListener('hashchange', route);
   route();
+  locations.automatic();
 })();

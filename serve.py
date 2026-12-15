@@ -8,7 +8,7 @@ import webbrowser
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = {"index.html", "app.js", "style.css", "thermal.js", "vision.js",
-          "oasis.css", "studio.css", "scene.js", "reconstruction.js", "designer.js"}
+          "capture.js", "locations.js", "tour.css", "oasis.css", "studio.css", "scene.js", "reconstruction.js", "designer.js"}
 for folder in ("assets", "vendor"):
     PUBLIC.update(f"{folder}/{file.name}" for file in (ROOT / folder).iterdir()
                   if file.is_file() and not file.is_symlink())
