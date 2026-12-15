@@ -57,14 +57,35 @@
     if (r.glass > r.width * r.height + 0.0001)
       throw new Error('Window area exceeds the width × height of the main wall.');
   }
+  function withoutRoomScans(projectState) {
+    // Room scans, their derived geometry and all preview images are kept
+    // exclusively in memory. Filter older versions' saved scans as well.
+    const activeRoom = projectState.rooms?.[projectState.active];
+    const rooms = (projectState.rooms || []).filter(
+      (entry) =>
+        !entry.scanned &&
+        !entry.reconstruction &&
+        !entry.image &&
+        !entry.point &&
+        !entry.acPoint &&
+        !entry.confirmed,
+    );
+    return {
+      ...projectState,
+      rooms: rooms.length ? rooms : structuredClone(initialRooms),
+      active: Math.max(0, rooms.indexOf(activeRoom)),
+    };
+  }
   try {
-    const stored = JSON.parse(localStorage.getItem(storageKey));
+    const raw = JSON.parse(localStorage.getItem(storageKey));
+    const stored = raw && withoutRoomScans(raw);
     if (stored?.place?.startsWith('city')) {
       const cached = JSON.parse(localStorage.getItem('zill-city-' + stored.place));
       if (cached) cities[stored.place] = cached;
       else stored.place = 'liwa';
     }
-    if (stored?.rooms?.[stored.active] && cities[stored.place]) {
+    if (stored && !Object.hasOwn(cities, stored.place)) stored.place = 'liwa';
+    if (stored?.rooms?.[stored.active]) {
       stored.rooms.forEach((r) => {
         validateRoom(r.base);
         validateRoom(r.plan);
@@ -98,14 +119,14 @@
   }
   function save() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
+      localStorage.setItem(storageKey, JSON.stringify(withoutRoomScans(state)));
     } catch {
       try {
         localStorage.setItem(
           storageKey,
-          JSON.stringify(state, (k, v) => (k === 'image' ? undefined : v)),
+          JSON.stringify(withoutRoomScans(state), (k, v) => (k === 'image' ? undefined : v)),
         );
-        notify('Saved room details. Photo previews only fit in this session.');
+        notify('Saved preferences. Design lab previews only fit in this session.');
       } catch {
         notify('This browser could not save the project. Keep this page open.');
       }
@@ -173,7 +194,7 @@
     const entry = current();
     return `<div class="room-banner">
       <div class="room-info">
-        <div class="eyebrow">${entry.sample ? 'Explore an example' : entry.reconstruction ? 'Your room scan' : 'Your cooling plan'}</div>
+        <div class="eyebrow">${entry.sample ? 'Explore an example' : entry.reconstruction ? 'Your room scan · clears on reload' : 'Your cooling plan'}</div>
         <button class="room-title" data-action="choose"><h1>${esc(room().name)}</h1>${icon('chevron-down')}</button>
         <div id="metadata"></div>
         <div class="room-actions">${action('scan', 'Scan my room', 'scan-line', 'btn primary desktop-scan')}${action('recorder', 'Record room', 'video', 'btn primary phone-record')}${action('scan', 'Upload', 'upload', 'btn phone-record')}${action('edit', entry.reconstruction && !entry.edited ? 'Check estimates' : 'Edit room', 'sliders-horizontal', 'btn')}${entry.reconstruction ? action('refine', 'Refine 3D', 'box', 'btn') : ''}</div>
@@ -400,7 +421,7 @@
           finishes: entry.reconstruction?.finishes,
           onChange: () => {
             save();
-            notify('Furniture position saved.');
+            notify('Furniture position updated for this session.');
           },
           captureViews: (entry.reconstruction?.views || []).filter((v) => v.image),
         },
@@ -648,7 +669,7 @@
       <label class="drop" id="drop">${icon('scan-line')}<strong>Choose a photo or walkthrough</strong><span>JPG, PNG, WebP, MP4 or browser-supported video</span><input id="media" type="file" accept="image/*,video/*"></label>
       <div class="camera-options">${action('recorder', 'Record in app', 'video', 'btn primary')}<label class="btn">${icon('camera')}Take photo<input type="file" id="snap" accept="image/*" capture="environment"></label>
       </div>
-      <p class="privacy">${icon('shield-check')} Your images are analysed on this device. Room settings, the 3D layout and preview images stay in this browser.</p>
+      <p class="privacy">${icon('shield-check')} Your images are analysed on this device. Scanned rooms, footage and 3D layouts are cleared when you reload the page.</p>
       <div class="modal-actions">${action('new', 'Enter details manually', 'pencil', 'textbtn')}</div></div>`,
     );
     for (const id of ['media', 'snap']) $(id).onchange = (e) => startScan(e.target.files[0]);
@@ -739,6 +760,7 @@
           return {
             base,
             plan: { ...base },
+            scanned: true,
             image: g.frames.length === 1 ? g.image : undefined,
             reconstruction: await Reconstruction.build(
               g.frames,
@@ -1217,7 +1239,7 @@
     if (d.move !== undefined) {
       const on = ZillScene.arrange();
       button.setAttribute('aria-pressed', on);
-      notify(on ? 'Drag a piece of furniture to reposition it.' : 'Layout saved. Drag to rotate.');
+      notify(on ? 'Drag a piece of furniture to reposition it.' : 'Layout updated. Drag to rotate.');
     }
     if (d.turn) ZillScene.rotate(Math.PI / 4);
     if (d.view) changeView(d.view);
@@ -1237,18 +1259,13 @@
     if (d.orient !== undefined) orient(Number(d.orient));
     if (d.delete !== undefined) {
       const i = Number(d.delete);
-      confirmAction(
-        'Remove room?',
-        `Remove ${state.rooms[i].plan.name} and its saved preview from this browser?`,
-        'Remove',
-        () => {
-          state.rooms.splice(i, 1);
-          if (i < state.active) state.active--;
-          if (!state.rooms.length) state.rooms = structuredClone(initialRooms);
-          state.active = Math.min(state.active, state.rooms.length - 1);
-          view = 'room';
-        },
-      );
+      confirmAction('Remove room?', `Remove ${state.rooms[i].plan.name} and its preview?`, 'Remove', () => {
+        state.rooms.splice(i, 1);
+        if (i < state.active) state.active--;
+        if (!state.rooms.length) state.rooms = structuredClone(initialRooms);
+        state.active = Math.min(state.active, state.rooms.length - 1);
+        view = 'room';
+      });
     }
   });
   document.addEventListener('input', (e) => {
@@ -1302,6 +1319,8 @@
     notify,
   });
   window.addEventListener('hashchange', route);
+  // Immediately migrate any legacy storage, even before the next edit.
+  save();
   route();
   locations.automatic();
 })();
