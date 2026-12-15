@@ -82,7 +82,8 @@
     // Keep unregistered angles in their own strips. Their relative headings
     // are approximate and spaced in capture order for the cutaway.
     let bearing = 0;
-    const objects = [];
+    const objects = [],
+      headings = [];
     for (let i = 0; i < frames.length; i++) {
       const f = frames[i],
         pos = origins[i];
@@ -91,6 +92,7 @@
           pos.section === origins[i - 1].section
             ? (pos.x - origins[i - 1].x) * 66
             : Math.min(85, 360 / (section + 1));
+      headings.push(bearing);
       const features = f.features.slice();
       if (f.acPoint) features.push({ label: 'AC', x: f.acPoint[0], y: f.acPoint[1], size: 0.02 });
       for (const item of features) {
@@ -104,7 +106,7 @@
     }
     const anchor = objects.filter((o) => o.label === 'Window').sort((a, b) => b.size - a.size)[0]?.angle || 0;
     for (const obj of objects) obj.angle = (((obj.angle - anchor) % 360) + 360) % 360;
-    return { objects, origins, sections: section + 1 };
+    return { objects, origins, headings: headings.map((h) => h - anchor), sections: section + 1 };
   }
   async function stitch(frames, origins) {
     const xmin = Math.min(...origins.map((p) => p.x)),
@@ -158,7 +160,7 @@
     };
   }
   async function build(frames) {
-    const { objects, origins, sections } = geometry(frames);
+    const { objects, origins, headings, sections } = geometry(frames);
     const strips = [];
     for (let i = 0; i < sections; i++) {
       const positions = origins.filter((p) => p.section === i);
@@ -167,7 +169,30 @@
       const strip = await stitch(views, positions);
       strips.push(strip);
     }
-    return { objects, strips, count: frames.length };
+    // Keep a compact photographic record of observed headings. A new sector
+    // replaces overlapping captures only if it covers a different direction.
+    const views = [];
+    for (let i = 0; i < frames.length; i++) {
+      const angle = ((headings[i] % 360) + 360) % 360;
+      const prior = views.find((v) => Math.abs(((v.angle - angle + 540) % 360) - 180) < 19);
+      if (prior) continue;
+      const im = new Image();
+      im.src = frames[i].image;
+      await im.decode();
+      const cv = document.createElement('canvas');
+      const factor = Math.min(1, 640 / Math.max(im.width, im.height));
+      cv.width = Math.round(im.width * factor);
+      cv.height = Math.round(im.height * factor);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      views.push({
+        angle,
+        aspect: frames[i].aspect,
+        image: cv.toDataURL('image/jpeg', 0.7),
+        aligned: origins[i].section === 0,
+      });
+      if (views.length >= 16) break;
+    }
+    return { objects, strips, views, count: frames.length, alignedSections: sections };
   }
   window.Reconstruction = { sample, match, build };
 })();

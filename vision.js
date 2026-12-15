@@ -230,19 +230,44 @@ window.RoomScan = (() => {
     const acPoint = possibleAC(canvas, ids, w, h);
     const referenceWidth = doorScale(ids, w, h, canvas.width / canvas.height);
     const features = [];
+    const palette = ctx.getImageData(0, 0, size, size).data;
     for (const key of [7, 8, 14, 23, 33, 50, 89, 30, 17, 64, 35]) {
       if (areas[key] < 0.009) continue;
       let sx = 0,
         sy = 0,
-        count = 0;
+        count = 0,
+        minX = w,
+        maxX = 0,
+        minY = h,
+        maxY = 0,
+        red = 0,
+        green = 0,
+        blue = 0;
       for (let i = 0; i < ids.length; i++)
         if (ids[i] === key) {
-          sx += i % w;
-          sy += Math.floor(i / w);
+          const xx = i % w,
+            yy = Math.floor(i / w);
+          sx += xx;
+          sy += yy;
+          minX = Math.min(minX, xx);
+          maxX = Math.max(maxX, xx);
+          minY = Math.min(minY, yy);
+          maxY = Math.max(maxY, yy);
+          const p = 4 * (Math.floor((yy * size) / h) * size + Math.floor((xx * size) / w));
+          red += palette[p];
+          green += palette[p + 1];
+          blue += palette[p + 2];
           count++;
         }
       const label = labels[key] || { 30: 'Chair', 17: 'Plant', 64: 'Table', 35: 'Wardrobe' }[key];
-      features.push({ label, x: sx / count / w, y: sy / count / h, size: areas[key] });
+      features.push({
+        label,
+        x: sx / count / w,
+        y: sy / count / h,
+        size: areas[key],
+        bounds: [minX / w, minY / h, (maxX + 1) / w, (maxY + 1) / h],
+        color: (Math.round(red / count) << 16) | (Math.round(green / count) << 8) | Math.round(blue / count),
+      });
     }
     return {
       features,

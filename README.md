@@ -1,20 +1,26 @@
-# Zill · Cooling studio
+# Riwaq · Cooling studio
 
 A responsive web prototype for the Tatweer Hackathon, focused on homes in Al Dhafra. The app runs in a browser with no account or build step.
 
 ## Test it
 
 - **Desktop** — Open `index.html` in Chrome or Edge. The example is a 30 m² living room in Liwa. Change the temperature or switch shading on and off. Compare electricity, cost, CO₂ and recoverable condensate. Use **Reset** to return to the baseline.
-- **Phone on the same Wi-Fi** — Run `Start_Zill.cmd` on Windows with Python 3, or run `python serve.py` from this folder. Keep the server window open. Use the Share icon on the desktop and scan the QR code, or type the Wi-Fi address printed in the terminal. If several addresses appear, use the one for the Wi-Fi adapter. The server exposes only the static app on the local network. Stop it with Ctrl+C.
+- **Phone on the same Wi-Fi** — Run `Start_Riwaq.cmd` on Windows with Python 3, or run `python serve.py` from this folder. Keep the server window open. Use the Share icon on the desktop and scan the QR code, or type the Wi-Fi address printed in the terminal. If several addresses appear, use the one for the Wi-Fi adapter. The server exposes only the static app on the local network. Stop it with Ctrl+C.
 - **Phone camera** — Select **Scan my room** and choose a photo or a saved video. Phone browsers may offer native camera capture. For a first test, record a slow 10–20 second pan showing a door, windows, AC and furniture. Use the upload option for unsupported camera controls. Browser support for HEVC and HEIC varies. JPEG or H.264 MP4 is a good starting point.
 - **Scan review** — Inspect the sampled frames, tap a frame to split or merge rooms, then expand the room details if you know the actual measurements. The first new room replaces the untouched example. Open **View recommendations** to apply ranked upgrades.
 - **Walkthrough** — Turn in place slowly so the frames overlap. The 3D room uses all sampled views. Use Walkthrough to scroll through the stitched images or Floor plan for a schematic. Mark transitions manually in the frame strip for a multi-room video.
 - **[Building design lab](https://fadilimran.github.io/TatweerHackathon/#design)** — Select a site, search another city or enter latitude and longitude. Upload site and building surveys separately. Review the assumed geometry, glazing on each side, vegetation, shading, insulation, roof, air changes and operating schedule. Test four orientations, compare estimated savings and save alternative designs locally. The lab has its own weather location and baseline. Electricity and carbon rates are shared with Home cooling.
 - **Handoff** — Use Share to save or import a room as JSON. The QR code can include the room settings and baseline. It excludes photos. Each browser keeps its own copy. Use **My rooms** for totals or to remove a scan.
 
+## Riwaq (رواق) · a shaded gallery
+
+The app offers increasing levels of detail. Coordinates retrieve the selected weather grid, with an explicitly labelled nearby-weather fallback where possible. A climate brief compares heat, strong direct sun, humidity, cooler nights and indicative façade solar exposure. A site or building scan adds visible characteristics. A plan image can be scaled by marking opposite corners and entering the real width. Review all inputs before using building-specific comparisons.
+
+The interactive room contains proposed AC positions and airflow arrows, shade and insulation markers, detected object colours, and a Refine 3D object editor. Captured walls projects retained evidence frames onto the declared room envelope using approximate headings, a 66-degree horizontal field of view and 1.55 m camera height. Unobserved parts remain blank. It is a photo-backed concept model with approximate depth and pose, not metric photogrammetry or verified HVAC placement. The suggested AC wall attempts to avoid openings and tall obstacles based on estimated bearings; an installer must confirm clearances and capacity.
+
 ## Model and limits
 
-Zill replays 8,784 local hours of 2024 weather. Hourly sensible cooling is the positive balance of envelope conduction, solar gain, infiltration, people and equipment during active hours. Latent load estimates the moisture removal needed at a 55% indoor RH target. It uses 0.5 air changes per hour, 75 W sensible and 55 W latent per person. The default COP is 2.8, with an inverter scenario of at least 3.9. Shading transmits 36% of the original glazing solar gain. Other illustrative material coefficients are in `thermal.js`.
+Riwaq replays 8,784 local hours of 2024 weather. Hourly sensible cooling is the positive balance of envelope conduction, solar gain, infiltration, people and equipment during active hours. Latent load estimates the moisture removal needed at a 55% indoor RH target. It uses 0.5 air changes per hour, 75 W sensible and 55 W latent per person. The default COP is 2.8, with an inverter scenario of at least 3.9. Shading transmits 36% of the original glazing solar gain. Other illustrative material coefficients are in `thermal.js`.
 
 Annual kWh is the sum of active-hour cooling divided by COP, plus optional fan power. Monthly and daily values are annual averages. The weather button applies the current forecast to the schedule only. Running costs and operational CO₂ use editable example factors of AED 0.27/kWh and 0.30 kg CO₂/kWh. Condensate is a theoretical moisture removal estimate, not measured water savings.
 
@@ -30,7 +36,7 @@ Frames are processed on the device. A compressed preview and settings are saved 
 
 ## Hosting and tests
 
-Serve `index.html`, `app.js`, `style.css`, `studio.css`, `thermal.js`, `vision.js`, `scene.js`, `designer.js`, `reconstruction.js`, `assets/` and `vendor/` from one folder on a static HTTPS host. Keep relative paths intact. The scanner lazily loads about 20 MB of JavaScript data on first use. Run `node --test` with Node.js 18+.
+Serve `index.html`, `app.js`, `style.css`, `studio.css`, `oasis.css`, `thermal.js`, `vision.js`, `scene.js`, `designer.js`, `reconstruction.js`, `assets/` and `vendor/` from one folder on a static HTTPS host. Keep relative paths intact. The scanner lazily loads about 20 MB of JavaScript data on first use. Run `node --test` with Node.js 18+.
 
 ## Sources and credits
 

@@ -165,32 +165,43 @@
         ${icon(symbol)}<span>${label}<small>${how[key]}</small></span><input type="checkbox" role="switch" data-upgrade="${key}" ${toggleOn(room(), key) ? 'checked' : ''}><b></b></label>`,
         )
         .join('')}</div>
-      ${action('recommend', 'View recommendations', 'sparkles', 'btn rec-button') + ''}
+      ${action('recommend', 'Explore cooling recommendations', 'sparkles', 'btn rec-button') + ''}
     </aside>`;
   }
   function titleBar() {
     const r = room();
     return `<div class="titlebar"><div>
-       <div class="eyebrow">${current().sample ? 'Example room · try your own photo or video' : current().reconstruction ? 'Your scan · approximate layout' : 'Your cooling plan'}</div>
+       <div class="eyebrow">${current().sample ? 'Example room · try your own photo or video' : current().reconstruction ? 'Your scan · editable digital room model' : 'Your cooling plan'}</div>
 <button class="room-title" data-action="choose"><h1>${esc(r.name)}</h1>${icon('chevron-down')}</button>
        <div id="metadata"></div>
-    </div><div class="actions">${action('edit', current().reconstruction && !current().edited ? 'Check estimates' : 'Edit room', 'sliders-horizontal', current().reconstruction && !current().edited ? 'btn warning' : 'btn')}${action('scan', 'Scan my room', 'scan-line', 'btn primary')}</div></div>`;
+    </div><div class="actions">${action('edit', current().reconstruction && !current().edited ? 'Check estimates' : 'Edit room', 'sliders-horizontal', current().reconstruction && !current().edited ? 'btn warning' : 'btn')}${current().reconstruction ? action('refine', 'Refine 3D', 'box') : ''}${action('scan', 'Scan my room', 'scan-line', 'btn primary')}</div></div>`;
   }
 
+  const demoObjects = [
+    { label: 'Window', angle: 0, size: 0.2 },
+    { label: 'Sofa', angle: 90, size: 0.17, color: 0xc5ab88 },
+    { label: 'Chair', angle: 240, size: 0.07, color: 0xb58b59 },
+    { label: 'Table', angle: 155, size: 0.06, color: 0x956542 },
+    { label: 'Plant', angle: 335, size: 0.045 },
+    { label: 'AC', angle: 90, size: 0.025 },
+  ];
   function scanVisual(entry) {
-    const { strips, count } = entry.reconstruction;
+    const { strips = [], count = 0, views = [] } = entry.reconstruction || {};
     const available = strips.filter((s) => s.image);
     const walk = view === 'walk' && available.length;
+    const demo = view === 'demo';
     const plan = view === 'plan';
     const panes = [
-      ['room', '3D room', 'box'],
+      ['room', '3D twin', 'box'],
+      ...(views.some((v) => v.image) ? [['photo', 'Captured walls', 'image']] : []),
+      ...(entry.sample ? [['demo', 'Illustration', 'image']] : []),
       ...(available.length ? [['walk', count > 1 ? 'Walkthrough' : 'Photo', 'images']] : []),
       ['plan', 'Floor plan', 'scan'],
     ];
     return `<section id="visual" class="visual model-view ${plan ? 'blueprint' : ''}">
  <div class="vis-bar"><div class="segments glass">${panes.map(([key, name, symbol]) => `<button data-view="${key}" aria-pressed="${view === key}">${icon(symbol)}${name}</button>`).join('')}</div><button class="expand icon" aria-label="Expand room" data-action="expand">${icon('expand')}</button></div>
- ${plan ? '<div class="stage"><div class="drawing" id="drawing"></div></div>' : walk ? `<div class="panorama" tabindex="0">${available.map((p, i) => `<img src="${p.image}" alt="Room view ${i + 1} from ${p.count} frames">`).join('')}</div>` : '<div class="canvas-viewport" id="room-canvas"></div>'}
- <div class="vis-foot">${plan ? `<span>North up</span>${action('rotate', 'Rotate 90°', 'rotate-cw', 'textbtn')}` : walk ? `<span>${count} ${count === 1 ? 'photo' : 'frames'} · ${available.length === 1 ? (count > 1 ? 'Aligned panorama' : 'Original view') : available.length + ' separate views'}</span><span>Scroll to explore</span>` : `<span>${icon('info')} Approximate · ${count} ${count === 1 ? 'view' : 'views'}</span><button class="textbtn" data-turn="1">${icon('rotate-cw')} Rotate view</button>`}</div></section>`;
+ ${demo ? '<div class="stage"><div class="model"><img src="assets/living.png" alt="Example room illustration"></div></div>' : plan ? '<div class="stage"><div class="drawing" id="drawing"></div></div>' : walk ? `<div class="panorama" tabindex="0">${available.map((p, i) => `<img src="${p.image}" alt="Room view ${i + 1} from ${p.count} frames">`).join('')}</div>` : '<div class="canvas-viewport" id="room-canvas"></div>'}
+ <div class="vis-foot">${plan ? `<span>North up</span>${action('rotate', 'Rotate 90°', 'rotate-cw', 'textbtn')}` : walk ? `<span>${count} ${count === 1 ? 'photo' : 'frames'} · ${available.length === 1 ? (count > 1 ? 'Aligned panorama' : 'Original view') : available.length + ' separate views'}</span><span>Scroll to explore</span>` : `<span>${icon('info')} ${entry.sample ? 'Example model' : view === 'photo' ? 'Projected photos · unobserved areas blank' : 'Estimated layout · ' + count + ' views'}</span><button class="textbtn" data-turn="1">${icon('rotate-cw')} Rotate view</button>`}</div></section>`;
   }
   function showImpact(now, base) {
     summary = now;
@@ -209,7 +220,7 @@
 
   function visual() {
     const entry = current();
-    if (entry.reconstruction) return scanVisual(entry);
+    if (entry.reconstruction || entry.sample || !entry.image) return scanVisual(entry);
     const scanned = Boolean(entry.image);
     const planMode = view === 'plan' || (!scanned && !entry.sample);
     const heat = view === 'heat' && !planMode;
@@ -308,6 +319,7 @@
     }
     $('main').innerHTML =
       titleBar() +
+      `<div class="journey"><div><span class="journey-num">01</span><strong>Capture</strong><small>Scan your space</small></div><div><span class="journey-num">02</span><strong>Explore</strong><small>Tap markers in the 3D twin</small></div><div><span class="journey-num">03</span><strong>Save energy</strong><small>Compare changes live</small></div></div>` +
       `<div class="workspace">${visual()}${controls()}</div>` +
       impactPanel() +
       `
@@ -346,13 +358,34 @@
     drawIcons();
   }
   function refreshVisual() {
-    const target = $('room-canvas');
-    if (target && target.dataset.shade !== String(room().shade)) {
-      target.dataset.shade = room().shade;
+    const target = $('room-canvas'),
+      r = room(),
+      entry = current();
+    const sizing = equipment(summary.peak);
+    const modelKey = JSON.stringify([
+      r.width,
+      r.depth,
+      r.height,
+      r.glass,
+      r.shade,
+      r.wall,
+      sizing.count,
+      view,
+      entry.reconstruction?.objects,
+    ]);
+    if (target && target.dataset.model !== modelKey) {
+      target.dataset.model = modelKey;
       ZillScene.show(
         target,
-        room(),
-        current().reconstruction.objects.filter((o) => o.label !== 'AC' || current().confirmed),
+        {
+          ...r,
+          sizing,
+          photoMode: view === 'photo',
+          captureViews: (entry.reconstruction?.views || []).filter((v) => v.image),
+        },
+        entry.sample
+          ? demoObjects
+          : (entry.reconstruction?.objects || []).filter((o) => o.label !== 'AC' || entry.confirmed),
       );
     }
     if ($('drawing')) $('drawing').innerHTML = floorPlan(room());
@@ -757,12 +790,12 @@
     ${
       spec.count
         ? `<h3>${unitType()} · ${r.inverter ? 'inverter' : 'fixed speed'}</h3>
-      <p>${spec.count > 1 ? 'Divide the occupied space into ' + spec.count + ' zones. Space the indoor units across the wall opposite the main window for an initial layout.' : unitType() === 'Ceiling cassette' ? 'Consider a central ceiling position with clear airflow in each direction.' : `Try a high position on the ${directions[(r.facing + 2) % 4].toLowerCase()} wall facing the window. Keep airflow clear of tall furniture and direct drafts away from seats or beds.`}</p>`
+      <p>${spec.count > 1 ? 'Divide the occupied space into ' + spec.count + ' zones. Space the indoor units across the wall opposite the main window for an initial layout.' : unitType() === 'Ceiling cassette' ? 'Consider a central ceiling position with clear airflow in each direction.' : `Try a high position facing the occupied space. The proposed markers account for visible obstructions in the scan. Keep airflow clear of tall furniture and direct drafts away from seats or beds.`}</p>`
         : ''
     }
       ${r.existing ? `<p>Installed capacity is ${fmt(r.existing)} BTU/h, ${fmt(Math.abs(r.existing - spec.btu))} BTU/h ${r.existing >= spec.btu ? 'above' : 'below'} the estimated peak.</p>` : ''}
       ${current().confirmed && !r.existing ? '<p>You confirmed a wall AC in the scan. Enter the capacity on its label under Edit room to compare it with the estimate.</p>' : ''}
-      <h3>Before buying</h3><p>These are preliminary sizes rounded to common nominal capacities. Confirm high-temperature output, drainage, air distribution and final sizing with a qualified installer. The plan shows up to six schematic AC zones.</p>
+      <h3>Before buying</h3><p>These are preliminary sizes rounded to common nominal capacities. Confirm high-temperature output, drainage, air distribution and final sizing with a qualified installer. The 3D markers prefer the opposite wall and avoid detected openings when possible. They show suggested mounting positions and airflow directions. Check actual clearances, pipe routes and obstacles before installation.</p>
       <div class="modal-actions">${action('edit', 'Edit details', 'pencil')}${action('plan', 'View floor plan', 'scan', 'btn primary')}</div></div>`,
     );
   }
@@ -864,7 +897,7 @@
       `<form id="rates" class="modal-body">
       <p>Choose the weather for ${tab === 'design' ? 'this building site' : 'all your rooms'}. Estimates use a full year of hourly weather, including solar radiation and humidity.</p>
       ${select('city', 'Location', cities, placeKey())}
-      <details><summary>Find a city or enter coordinates</summary><div class="searchline"><input type="search" placeholder="City or 23.13, 53.78" aria-label="City or latitude, longitude" id="query">${action('search', 'Search')}</div><div id="matches" role="status"></div></details>
+      <details open><summary>Find a city or enter coordinates</summary><div class="searchline"><input type="search" placeholder="City or 23.13, 53.78" aria-label="City or latitude, longitude" id="query">${action('search', 'Search')}</div><div id="matches" role="status"></div></details>
       <div class="fields">${numeric('tariff', 'Electricity (AED/kWh)', state.tariff, [0, 99])}${numeric('carbon', 'Grid CO₂ (kg/kWh)', state.carbon, [0, 10])}</div>
       <p class="sub">Tariff and grid intensity are example values. Enter your own rates for local estimates.</p>
       ${formEnd('Update location')}</form>`,
@@ -949,6 +982,8 @@
             if (!hours.every((arr) => arr.length === 8784 && arr.every(Number.isFinite)))
               throw new Error('Missing hours');
             const item = {
+              requestedLat: c.latitude,
+              requestedLon: c.longitude,
               name: c.name,
               country: c.country_code,
               lat: data.latitude,
@@ -969,11 +1004,54 @@
             list.value = key;
             output.textContent = 'Weather loaded. Select Update location to apply.';
           } catch {
-            if (!job.signal.aborted)
-              output.textContent = 'Weather unavailable for this city. Try a nearby location.';
+            if (!job.signal.aborted) {
+              output.textContent = 'Weather unavailable for this location.';
+              const station = Object.entries(cities)
+                .filter(([key]) => !key.startsWith('city'))
+                .map(([key, s]) => ({
+                  key,
+                  s,
+                  km:
+                    111 *
+                    Math.hypot(
+                      s.lat - c.latitude,
+                      (s.lon - c.longitude) * Math.cos((c.latitude * Math.PI) / 180),
+                    ),
+                }))
+                .sort((a, b) => a.km - b.km)[0];
+              if (station && station.km < 180) {
+                const fallback = document.createElement('button');
+                fallback.type = 'button';
+                fallback.className = 'option';
+                fallback.textContent =
+                  'Use ' + station.s.name + ' weather (about ' + Math.round(station.km) + ' km away)';
+                fallback.onclick = () => {
+                  const key = 'city' + c.id;
+                  cities[key] = {
+                    ...station.s,
+                    name: c.name,
+                    country: c.country_code,
+                    requestedLat: c.latitude,
+                    requestedLon: c.longitude,
+                    proxy: station.s.name,
+                    proxyKm: Math.round(station.km),
+                  };
+                  try {
+                    localStorage.setItem('zill-city-' + key, JSON.stringify(cities[key]));
+                  } catch {}
+                  const list = $('rates').elements.city;
+                  if (![...list.options].some((o) => o.value === key))
+                    list.add(new Option(c.name + ' (nearby station)', key));
+                  list.value = key;
+                  output.textContent = 'Nearby weather selected. Update location to apply.';
+                };
+                output.append(fallback);
+              }
+            }
           }
         };
         output.append(b);
+        if (coordinates) b.click();
       });
     } catch {
       if (!job.signal.aborted)
@@ -1003,7 +1081,7 @@
  <p>For each hour the AC is on, we add heat from sunlight, walls, roof, outdoor air, people and devices. We include moisture removal for a 55% humidity target. Divide the cooling needed by the AC efficiency (COP) and add any fan electricity. Then add up the hours.</p>
  <p>Each kWh of AC electricity provides an assumed ${fmt(r.inverter ? Math.max(3.9, r.cop) : r.cop, 2)} kWh of cooling. Exterior shades cut sunlight through glass by 64% in this model. Low-E glass reduces solar heat and insulation slows heat through the building. The inverter setting assumes a COP of at least 3.9.</p>
  <h3>What about water?</h3><p>AC condensate is water that could drip from the AC as it dries the air. We divide the energy used to remove moisture by the energy per litre of condensation. Actual collection depends on drainage. This number does not count as water saved.</p>
- <h3>How accurate is a scan?</h3><p>On-device SegFormer looks for visible objects. Overlapping views form panoramas. The 3D room uses estimated object directions and editable dimensions. It cannot measure hidden walls, depth or materials. A heat overlay illustrates sunlight, without measuring surface temperature.</p>
+ <h3>How accurate is a scan?</h3><p>On-device vision identifies objects, roughly estimates their proportions and colours, and aligns overlapping views. The Captured walls view projects real photos onto the editable rectangular room using an assumed camera height and field of view. Blank areas are unobserved. Object depth, dimensions and placement remain approximate, especially with camera translation or unaligned footage. A heat overlay illustrates sunlight, without measuring surface temperature.</p>
  <p>The design lab models one rectangular building with four exposed sides, repeated floors and a single cooling schedule. Shade from nearby objects is an editable guess. The model omits thermal storage, detailed shadows, duct losses and construction emissions. Check sizing with a professional.</p>
  <p class="sub">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> under CC BY 4.0. Vision uses NVIDIA SegFormer for non-commercial evaluation.</p><div class="modal-actions">${action('location', 'Edit location & rates', 'map-pin', 'btn primary')}</div></div>`,
     );
@@ -1026,8 +1104,8 @@
       `<div class="modal-body"><p>Share the current design and baseline. Photos and videos stay on this device.</p>
       ${
         file || local
-          ? '<p class="notice">Use the project file to move a room between devices. When you open Zill at a network address, this panel also shows a QR code.</p>'
-          : `<div id="qr"></div><p class="sub" id="qr-caption">Scan with your phone to open Zill. A local network link requires both devices on the same Wi-Fi.</p>
+          ? '<p class="notice">Use the project file to move a room between devices. When you open Riwaq at a network address, this panel also shows a QR code.</p>'
+          : `<div id="qr"></div><p class="sub" id="qr-caption">Scan with your phone to open Riwaq. A local network link requires both devices on the same Wi-Fi.</p>
          <label class="check"><input id="transfer" type="checkbox">Include this room’s settings in the code</label>`
       }
       <div class="modal-actions">${action('import', 'Import file', 'upload')}${action('download', 'Save room', 'download', 'btn primary')}</div>
@@ -1052,7 +1130,7 @@
       a.href = URL.createObjectURL(
         new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
       );
-      a.download = 'zill-room.json';
+      a.download = 'riwaq-room.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     };
@@ -1063,7 +1141,7 @@
         if (file.size > 50000) throw new Error('Too large');
         previewImport(JSON.parse(await file.text()));
       } catch {
-        $('import-error').textContent = 'Choose a valid Zill room file.';
+        $('import-error').textContent = 'Choose a valid Riwaq room file.';
       }
     };
   }
@@ -1126,7 +1204,75 @@
     drawIcons();
     btn.focus();
   }
+  function refineTwin() {
+    const rec = current().reconstruction;
+    if (!rec) return;
+    const list = structuredClone(rec.objects.filter((o) => o.label !== 'AC' || current().confirmed));
+    const labels = [
+      'Window',
+      'Door',
+      'Bed',
+      'Sofa',
+      'Chair',
+      'Table',
+      'Desk',
+      'Wardrobe',
+      'Fridge',
+      'TV',
+      'Plant',
+      'AC',
+    ];
+    dialog(
+      'Refine your 3D room',
+      `<div class="modal-body"><p>Correct detected objects to match your room. Direction is relative to the main window (0°), clockwise. Distance is a fraction of the room footprint measured from its centre. Size scales the template. Wall-mounted items snap to their nearest wall.</p><form id="object-form"><div id="object-list"></div><button type="button" class="btn" id="object-add">Add object</button><p class="sub">These changes affect the visualization. Use Edit room to verify dimensions and thermal inputs.</p><div class="modal-actions">${action('close', 'Cancel')}<button class="btn primary">Save layout</button></div></form></div>`,
+    );
+    function read() {
+      const rows = [...$('object-list').querySelectorAll('fieldset')];
+      return rows.map((row, i) => ({
+        ...list[i],
+        label: row.querySelector('select').value,
+        angle: +row.querySelector('[name=angle]').value,
+        radius: +row.querySelector('[name=radius]').value,
+        scale: +row.querySelector('[name=scale]').value,
+      }));
+    }
+    function draw() {
+      $('object-list').innerHTML = list
+        .map(
+          (o, i) =>
+            `<fieldset class="object-row"><div class="row"><strong>Object ${i + 1}</strong><button type="button" class="textbtn" data-remove-object="${i}">Remove</button></div><div class="fields">${select('label', 'Type', Object.fromEntries(labels.map((l) => [l, l])), o.label)}${numeric('angle', 'Direction (°)', Math.round(o.angle), [0, 359], 1)}${numeric('radius', 'Distance from centre', o.radius ?? (o.label === 'Table' ? 0.1 : 0.34), [0.04, 0.48], 0.01)}${numeric('scale', 'Size multiplier', o.scale ?? 1, [0.45, 1.65], 0.05)}</div></fieldset>`,
+        )
+        .join('');
+      $('object-list')
+        .querySelectorAll('[data-remove-object]')
+        .forEach(
+          (b) =>
+            (b.onclick = () => {
+              list.splice(0, list.length, ...read());
+              list.splice(+b.dataset.removeObject, 1);
+              draw();
+            }),
+        );
+    }
+    $('object-add').onclick = () => {
+      list.splice(0, list.length, ...read());
+      list.push({ label: 'Chair', angle: 180, size: 0.025, radius: 0.3, scale: 1 });
+      draw();
+    };
+    $('object-form').onsubmit = (e) => {
+      e.preventDefault();
+      rec.objects = read();
+      current().confirmed = rec.objects.some((o) => o.label === 'AC');
+      save();
+      modal.close();
+      render();
+      notify('Room layout updated.');
+    };
+    draw();
+  }
+
   const commands = {
+    refine: refineTwin,
     scan,
     choose,
     help,

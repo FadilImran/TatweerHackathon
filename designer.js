@@ -84,9 +84,11 @@ window.createDesigner = function (api) {
     geometryKey = '';
     const r = lab.plan;
     $('main').innerHTML =
-      `<div class="titlebar lab-heading"><div><div class="eyebrow">For building designers</div><h1>Building design lab</h1><p>Start with a site, then compare ways to keep the building cool.</p></div><div class="actions">${action('location', 'Site · ' + esc(city().name), 'map-pin', 'btn primary')}${btn('save', 'Save design', 'bookmark')}</div></div>
- <div class="inputs-strip">${evidence('site')}${evidence('building')}<button class="evidence ${lab.checked ? '' : 'uncertain'}" data-lab="review"><i>${icon(lab.checked ? 'list-checks' : 'scan-eye')}</i><span><strong>${lab.checked ? 'Edit all inputs' : 'Review assumptions'}</strong><small>${lab.checked ? 'Edit building & baseline' : lab.site || lab.building ? 'Check estimates and defaults' : 'Example villa · edit dimensions'}</small></span>${icon('chevron-right')}</button></div>
- <div class="workspace lab-space">
+      `<div class="titlebar lab-heading"><div><div class="eyebrow">For building designers</div><h1>Building design lab</h1><p>Design for the desert, starting with whatever you know.</p></div><div class="actions">${action('location', 'Site · ' + esc(city().name), 'map-pin', 'btn primary')}${btn('save', 'Save design', 'bookmark')}</div></div>
+ <section class="site-intro"><div class="site-top"><div><span class="eyebrow">01 / Climate brief</span><h2>Start with your site</h2><p>Coordinates alone unlock climate-specific design guidance. Add a survey or a floor plan whenever you have one.</p></div><form id="site-coords"><label>Latitude<input name="lat" type="number" step="any" min="-90" max="90" required value="${city().requestedLat ?? city().lat}"></label><label>Longitude<input name="lon" type="number" step="any" min="-180" max="180" required value="${city().requestedLon ?? city().lon}"></label><button class="btn primary">${icon('map-pin')} Analyse site</button></form></div><div id="climate-brief"></div></section>
+ <div class="section-kicker"><span>02 / Optional building information</span><span>${lab.checked ? 'Inputs reviewed' : lab.site || lab.building || lab.drawing ? 'Estimates need review' : 'Example dimensions used'}</span></div>
+ <div class="inputs-strip">${evidence('site')}${evidence('building')}<button class="evidence" data-lab="drawing"><i>${icon('scan')}</i><span><strong>${lab.drawing ? 'Review floor plan' : 'Add planned design'}</strong><small>Floor plan image + scale</small></span>${icon('plus')}</button><button class="evidence ${lab.checked ? '' : 'uncertain'}" data-lab="review"><i>${icon(lab.checked ? 'list-checks' : 'scan-eye')}</i><span><strong>${lab.checked ? 'Edit all inputs' : 'Review assumptions'}</strong><small>${lab.checked ? 'Edit building & baseline' : lab.site || lab.building ? 'Check estimates and defaults' : 'Example villa · edit dimensions'}</small></span>${icon('chevron-right')}</button></div>
+ <div class="section-kicker"><span>03 / Explore cooling options</span><span>Editable concept model</span></div><div class="workspace lab-space">
  <section id="visual" class="visual model-view"><div class="vis-bar"><span class="studio-tag">${icon('box')} Concept model</span><button class="icon expand" data-action="expand" aria-label="Expand building">${icon('expand')}</button></div>
  <div class="canvas-viewport" id="lab-canvas"></div>
  <div class="vis-foot"><span id="area"></span><button class="textbtn" data-turn="1">${icon('rotate-cw')} Rotate view</button></div></section>
@@ -98,7 +100,45 @@ window.createDesigner = function (api) {
  <div class="bottom-grid"><section id="rotation" class="panel below"></section><section class="panel below" id="loads"></section></div>
  <section id="saved" class="panel below"></section>
  <div class="method-row"><span>Compare with your starting design at the same location.</span>${btn('baseline', 'Use current design as baseline', 'flag', 'textbtn')}</div>`;
+    $('site-coords').onsubmit = (e) => {
+      e.preventDefault();
+      const lat = e.currentTarget.elements.lat.value,
+        lon = e.currentTarget.elements.lon.value;
+      document.querySelector('.lab-heading [data-action="location"]').click();
+      $('query').value = lat + ', ' + lon;
+      modal.querySelector('[data-action="search"]').click();
+    };
     update();
+  }
+  function climateBrief(r) {
+    const c = city(),
+      [temps, rh, beam, diffuse] = c.hours;
+    const hoursHot = temps.filter((t) => t >= 35).length;
+    const peak = Math.max(...temps);
+    const humid = temps.filter((t, i) => t >= 29 && rh[i] >= 65).length;
+    const coolNights = temps.filter((t, i) => (i % 24 >= 20 || i % 24 < 6) && t < r.temp - 2).length;
+    const strong = beam.filter((v) => v >= 500).length;
+    // A unit window on each orientation isolates the effect of the sun
+    // through glazing while keeping the rest of the test building identical.
+    const single = {
+      ...baseRoom(),
+      width: 6,
+      depth: 6,
+      glass: 10,
+      exposed: 1,
+      top: false,
+      start: 0,
+      end: 0,
+      temp: r.temp,
+    };
+    const exposures = directions
+      .map((name, facing) => ({ name, load: evaluate({ ...single, facing }, c).components[0] }))
+      .sort((a, b) => b.load - a.load);
+    const f = exposures[0].name.toLowerCase(),
+      least = exposures.at(-1).name.toLowerCase();
+    $('climate-brief').innerHTML =
+      `<div class="climate-chips"><div><small>Peak outdoor heat</small><strong>${fmt(peak, 1)}°C</strong><span>${fmt(hoursHot)} hours ≥35°C</span></div><div><small>Strong direct sun</small><strong>${fmt(strong)} h</strong><span>≥500 W/m² beam</span></div><div><small>Hot & humid</small><strong>${fmt(humid)} h</strong><span>≥29°C and ≥65% RH</span></div><div><small>Cooler night hours</small><strong>${fmt(coolNights)} h</strong><span>2°C below target</span></div></div>
+      <div class="climate-guides"><article><b>Orient and shade</b><p>${f[0].toUpperCase() + f.slice(1)} receives the most glazing solar gain in our test. Put more shaded openings on the ${least} side. Consider deep overhangs for high sun, vertical screens for low morning and afternoon sun.</p></article><article><b>Shape and materials</b><p>${hoursHot > 1200 ? 'Use compact forms, shaded courtyards, continuous insulation and a reflective roof. Avoid large exposed west glazing.' : 'Balance seasonal daylight with insulated walls and adjustable shading.'} Recessed windows and shaded entrances help protect occupied spaces.</p></article><article><b>Cooling and ventilation</b><p>${humid > 500 ? 'Plan dehumidification and filtered outdoor air.' : 'Prioritize efficient cooling and controlled outdoor air.'} ${coolNights > 300 ? 'Consider night flushing only when the air is cooler, clean and suitably dry.' : 'Natural night cooling has limited opportunities at this target.'} Check wind, dust and actual ventilation requirements before implementation.</p></article></div><small class="climate-source">2024 hourly weather · ${esc(c.name)}${c.proxy ? ' · Nearby ' + esc(c.proxy) + ' weather (~' + c.proxyKm + ' km away)' : ' · Weather grid ' + fmt(c.lat, 3) + ', ' + fmt(c.lon, 3)}. Climate guidance is preliminary; add dimensions for building-specific estimates.</small>`;
   }
   function ranking(r, now) {
     const options = directions.map((label, i) => ({
@@ -175,7 +215,8 @@ window.createDesigner = function (api) {
       .filter((o) => o.gain > 0.5)
       .sort((a, b) => b.gain - a.gain);
     $('strategies').innerHTML =
-      `<div class="row"><h2>Best cooling strategies</h2><span class="eyebrow">${esc(city().name)}</span></div><p>Ranked by the electricity each change could save in a year. Apply one to recalculate the rest.</p>
+      `<div class="row"><h2>Best cooling strategies</h2><span class="eyebrow">${esc(city().name)}</span></div><p>Ranked by annual electricity savings for ${lab.checked ? 'your reviewed design' : 'the current concept (check its assumptions)'}. Apply one to recalculate the rest.</p>
+ ${lab.drawing ? `<div class="plan-evidence"><img src="${lab.drawing.image}" alt="Your uploaded concept floor plan"><div><strong>Planned footprint</strong><p>${fmt(lab.drawing.width, 1)} × ${fmt(lab.drawing.depth, 1)} m · scaled from your marked corners. Check the orientation, floors and individual windows.</p>${btn('drawing', 'Review plan', 'scan', 'textbtn')}</div></div>` : ''}
  ${lab.site || lab.building ? `<div class="scan-tip">${icon('scan-eye')}<div>${lab.site?.detail || ''} ${lab.building?.detail || ''}</div></div>` : ''}
  <div class="strategy-grid">${
    proposals
@@ -202,6 +243,7 @@ window.createDesigner = function (api) {
     const r = lab.plan,
       now = (latest = evaluate(r, city()));
     showImpact(now, evaluate(lab.base, city()));
+    climateBrief(r);
     $('area').textContent =
       `${fmt(r.width * r.depth * r.floors, 1)} m² · ${r.floors} ${r.floors === 1 ? 'floor' : 'floors'} · ${directions[r.facing]} front`;
     const key = JSON.stringify([
@@ -258,6 +300,89 @@ window.createDesigner = function (api) {
       render();
     };
   }
+
+  function drawing() {
+    let image = lab.drawing?.image || null,
+      points = lab.drawing?.points?.slice() || [],
+      aspect = lab.drawing?.aspect || 1;
+    dialog(
+      'Add a planned floor plan',
+      `<div class="modal-body"><p>Upload a floor plan, drawing or screenshot. Mark two opposite corners of the building footprint and enter the real width. We use the image aspect and your scale to estimate the depth. Irregular or multi-storey layouts need manual review.</p><label class="lab-upload">Choose floor plan image<input type="file" id="plan-file" accept="image/*"></label><div id="plan-trace" class="plan-trace"></div><form id="trace-form"><div class="fields">${numeric('width', 'Real marked width (m)', lab.drawing?.width || lab.plan.width, [3, 100])}${select('facing', 'Front faces', directions, lab.plan.facing)}</div><p id="trace-estimate" class="notice">Choose two corners.</p><div class="modal-actions">${action('close', 'Cancel')}<button id="trace-submit" class="btn primary" disabled>Use footprint</button></div></form></div>`,
+    );
+    const refresh = () => {
+      const box = $('plan-trace');
+      box.innerHTML = image
+        ? `<img src="${image}" alt="Click two opposite footprint corners">${points.map((p) => `<i style="left:${p[0] * 100}%;top:${p[1] * 100}%"></i>`).join('')}${points.length === 2 ? `<b style="left:${Math.min(points[0][0], points[1][0]) * 100}%;top:${Math.min(points[0][1], points[1][1]) * 100}%;width:${Math.abs(points[0][0] - points[1][0]) * 100}%;height:${Math.abs(points[0][1] - points[1][1]) * 100}%"></b>` : ''}`
+        : '';
+      const dims = estimate();
+      $('trace-submit').disabled = !dims;
+      $('trace-estimate').textContent = dims
+        ? `Estimated ${fmt(dims.width, 1)} × ${fmt(dims.depth, 1)} m. Check the drawing scale before continuing.`
+        : 'Mark two opposite corners on the plan.';
+    };
+    function estimate() {
+      if (points.length !== 2) return null;
+      const dx = Math.abs(points[0][0] - points[1][0]),
+        dy = Math.abs(points[0][1] - points[1][1]),
+        width = Number($('trace-form').elements.width.value);
+      const depth = (width * dy) / (dx * aspect);
+      return dx > 0.025 && dy > 0.025 && width >= 3 && width <= 100 && depth >= 3 && depth <= 100
+        ? { width, depth: Math.round(depth * 100) / 100 }
+        : null;
+    }
+    $('plan-file').onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      try {
+        const im = new Image();
+        im.src = url;
+        await im.decode();
+        if (!$('plan-file')) return;
+        aspect = im.width / im.height;
+        const c = document.createElement('canvas'),
+          s = Math.min(1, 1400 / Math.max(im.width, im.height));
+        c.width = Math.round(im.width * s);
+        c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        image = c.toDataURL('image/jpeg', 0.83);
+        points = [];
+        refresh();
+      } catch {
+        notify('Could not read this floor plan image.');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    $('plan-trace').onclick = (e) => {
+      const img = e.currentTarget.querySelector('img');
+      if (!img) return;
+      const b = img.getBoundingClientRect();
+      if (points.length === 2) points = [];
+      points.push([
+        Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)),
+        Math.max(0, Math.min(1, (e.clientY - b.top) / b.height)),
+      ]);
+      refresh();
+    };
+    $('trace-form').oninput = refresh;
+    $('trace-form').onsubmit = (e) => {
+      e.preventDefault();
+      const dims = estimate();
+      if (!dims) return;
+      const facing = +e.currentTarget.elements.facing.value;
+      lab.drawing = { image, points, aspect, ...dims };
+      Object.assign(lab.plan, dims, { facing });
+      Object.assign(lab.base, dims, { facing });
+      lab.checked = false;
+      save();
+      modal.close();
+      render();
+      notify('Footprint updated. Review building assumptions.');
+    };
+    refresh();
+  }
+
   function media(k) {
     const item = lab[k],
       site = k === 'site';
@@ -385,6 +510,7 @@ window.createDesigner = function (api) {
   }
   function handle(command) {
     if (command === 'review') review();
+    if (command === 'drawing') drawing();
     if (command === 'site' || command === 'building') media(command);
     if (command.startsWith('clear-'))
       confirmAction(

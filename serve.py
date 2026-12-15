@@ -1,4 +1,4 @@
-"""Run Zill on a private Wi-Fi network. Only the static app files are served."""
+"""Run Riwaq on a private Wi-Fi network. Only the static app files are served."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
@@ -8,7 +8,7 @@ import webbrowser
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = {"index.html", "app.js", "style.css", "thermal.js", "vision.js",
-          "studio.css", "scene.js", "reconstruction.js", "designer.js"}
+          "oasis.css", "studio.css", "scene.js", "reconstruction.js", "designer.js"}
 for folder in ("assets", "vendor"):
     PUBLIC.update(f"{folder}/{file.name}" for file in (ROOT / folder).iterdir()
                   if file.is_file() and not file.is_symlink())
@@ -45,7 +45,7 @@ if __name__ == "__main__":
         server = ThreadingHTTPServer(("0.0.0.0", 0), handler)
     with server:
         urls = [f"http://{ip}:{server.server_port}/" for ip in ips]
-        print("Zill is running. Open a Wi-Fi address on your phone or use Share in the app.")
+        print("Riwaq is running. Open a Wi-Fi address on your phone or use Share in the app.")
         for url in urls:
             print(url, flush=True)
         print("Keep this window open while testing. Press Ctrl+C to stop.", flush=True)
