@@ -7,7 +7,7 @@ import socket
 import webbrowser
 
 ROOT = Path(__file__).resolve().parent
-PUBLIC = {"index.html", "app.js", "style.css", "thermal.js", "vision.js",
+PUBLIC = {"tools.css","sw.js","manifest.webmanifest","planning.js","rooms.js","house.js","advice.js","schedule.js","sharing.js","insights.js","bills.js","sunpath.js","advisor.js","connect.js","offline.js","translations.js","index.html", "app.js", "style.css", "thermal.js", "vision.js",
           "capture.js", "locations.js", "tour.css", "oasis.css", "studio.css", "scene.js", "reconstruction.js", "designer.js"}
 for folder in ("assets", "vendor"):
     PUBLIC.update(f"{folder}/{file.name}" for file in (ROOT / folder).iterdir()

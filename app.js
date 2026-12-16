@@ -13,7 +13,17 @@
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
     );
   const clock = (h) => `${String(h % 24).padStart(2, '0')}:00`;
-  const storageKey = 'zill-project-1';
+  const storageKey = 'riwaq-project-1';
+  // One-time migration for projects and cached weather saved before the rename.
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key === 'zill-project-1' || key.startsWith('zill-city-')) {
+        const next = 'riwaq-' + key.slice(5);
+        if (localStorage.getItem(next) === null) localStorage.setItem(next, localStorage.getItem(key));
+        localStorage.removeItem(key);
+      }
+    }
+  } catch {}
   const starter = baseRoom();
   const project = {
     rooms: [{ base: starter, plan: { ...starter, temp: 24, shade: true, inverter: true }, sample: true }],
@@ -25,62 +35,14 @@
   };
   const initialRooms = structuredClone(project.rooms);
   let state = project;
-  const ranges = {
-    width: [1, 40],
-    depth: [1, 40],
-    height: [2, 8],
-    glass: [0, 320],
-    people: [0, 200],
-    equipment: [0, 20000],
-    exposed: [1, 4],
-    facing: [0, 3],
-    start: [0, 23],
-    end: [0, 23],
-    temp: [18, 30],
-    cop: [1, 6],
-    existing: [0, 1000000],
-  };
-  function validateRoom(r) {
-    if (!r || typeof r.name !== 'string' || !r.name.trim() || r.name.length > 45)
-      throw new Error('Give the room a name of up to 45 characters.');
-    for (const [key, [min, max]] of Object.entries(ranges)) {
-      if (!Number.isFinite(r[key]) || r[key] < min || r[key] > max)
-        throw new Error(`Check ${key} (${min}–${max}).`);
-    }
-    if (
-      !['people', 'exposed', 'facing', 'start', 'end'].every((k) => Number.isInteger(r[k])) ||
-      !['shade', 'inverter', 'fan', 'top'].every((k) => typeof r[k] === 'boolean') ||
-      !Object.hasOwn(glazing, r.glazing) ||
-      !Object.hasOwn(wallTypes, r.wall)
-    )
-      throw new Error('Check the room inputs.');
-    if (r.glass > r.width * r.height + 0.0001)
-      throw new Error('Window area exceeds the width × height of the main wall.');
-  }
-  function withoutRoomScans(projectState) {
-    // Room scans, their derived geometry and all preview images are kept
-    // exclusively in memory. Filter older versions' saved scans as well.
-    const activeRoom = projectState.rooms?.[projectState.active];
-    const rooms = (projectState.rooms || []).filter(
-      (entry) =>
-        !entry.scanned &&
-        !entry.reconstruction &&
-        !entry.image &&
-        !entry.point &&
-        !entry.acPoint &&
-        !entry.confirmed,
-    );
-    return {
-      ...projectState,
-      rooms: rooms.length ? rooms : structuredClone(initialRooms),
-      active: Math.max(0, rooms.indexOf(activeRoom)),
-    };
-  }
+  const { ranges, validateRoom } = Rooms;
+  const withoutRoomScans = (state) => Rooms.withoutRoomScans(state, initialRooms);
+
   try {
     const raw = JSON.parse(localStorage.getItem(storageKey));
     const stored = raw && withoutRoomScans(raw);
     if (stored?.place?.startsWith('city')) {
-      const cached = JSON.parse(localStorage.getItem('zill-city-' + stored.place));
+      const cached = JSON.parse(localStorage.getItem('riwaq-city-' + stored.place));
       if (cached) cities[stored.place] = cached;
       else stored.place = 'liwa';
     }
@@ -93,7 +55,7 @@
       state = stored;
       if (state.lab?.place?.startsWith('city')) {
         const key = state.lab.place;
-        const cached = JSON.parse(localStorage.getItem('zill-city-' + key));
+        const cached = JSON.parse(localStorage.getItem('riwaq-city-' + key));
         if (cached) cities[key] = cached;
         else state.lab.place = 'liwa';
       }
@@ -118,6 +80,11 @@
     notify.timer = setTimeout(() => ($('toast').textContent = ''), 4000);
   }
   function save() {
+    if (ScanVault.enabled)
+      ScanVault.queue(
+        state.rooms.filter((e) => e.kept),
+        notify,
+      );
     try {
       localStorage.setItem(storageKey, JSON.stringify(withoutRoomScans(state)));
     } catch {
@@ -133,6 +100,7 @@
     }
   }
   function dialog(title, body, extra = '') {
+    modal.dispatchEvent(new Event('replaceview'));
     modal.className = extra;
     modal.innerHTML = `<div class="modal-head"><h2 id="dialog-title">${esc(title)}</h2>
       <button class="icon" aria-label="Close dialog" data-action="close">${icon('x')}</button></div>${body}`;
@@ -142,6 +110,7 @@
   }
   modal.addEventListener('close', () => {
     if (modal.open) return;
+    modal.dispatchEvent(new Event('replaceview'));
     scanJob?.abort();
 
     staged = [];
@@ -194,7 +163,7 @@
     const entry = current();
     return `<div class="room-banner">
       <div class="room-info">
-        <div class="eyebrow">${entry.sample ? 'Explore an example' : entry.reconstruction ? 'Your room scan · clears on reload' : 'Your cooling plan'}</div>
+        <div class="eyebrow">${entry.sample ? 'Explore an example' : entry.reconstruction ? (entry.kept ? 'Your room scan · saved on device' : 'Your room scan · clears on reload') : 'Your cooling plan'}</div>
         <button class="room-title" data-action="choose"><h1>${esc(room().name)}</h1>${icon('chevron-down')}</button>
         <div id="metadata"></div>
         <div class="room-actions">${action('scan', 'Scan my room', 'scan-line', 'btn primary desktop-scan')}${action('recorder', 'Record room', 'video', 'btn primary phone-record')}${action('scan', 'Upload', 'upload', 'btn phone-record')}${action('edit', entry.reconstruction && !entry.edited ? 'Check estimates' : 'Edit room', 'sliders-horizontal', 'btn')}${entry.reconstruction ? action('refine', 'Refine 3D', 'box', 'btn') : ''}</div>
@@ -242,9 +211,10 @@
   function showImpact(now, base) {
     summary = now;
     baseSummary = base;
+    requestAnimationFrame(updateSun);
     $('figures').innerHTML = figures(now, base);
     $('mobile-impact').innerHTML =
-      `<div><strong>${digits(now.energy * factor())}</strong> kWh</div><div><strong>${digits(now.energy * state.carbon * factor())}</strong> kg CO₂</div><a href="#impact" data-action="impact">${state.period === 'year' ? 'Yearly' : state.period === 'month' ? 'Monthly' : 'Daily'} ${icon('chevron-down')}</a>`;
+      `<div><strong>${digits(periodView(now).energy)}</strong> kWh</div><div><strong>${digits(periodView(now).energy * state.carbon)}</strong> kg CO₂</div><a href="#impact" data-action="impact">${state.period === 'year' ? 'Yearly' : state.period === 'month' ? 'Monthly' : 'Daily'} ${icon('chevron-down')}</a>`;
   }
   const how = {
     shade: 'Block sunlight outside before it heats the glass.',
@@ -293,7 +263,7 @@
   const periodOptions = () =>
     `<div class="segments">${[
       ['day', 'Daily'],
-      ['month', 'Monthly'],
+      ['month', state.period === 'month' ? monthName() : 'Monthly'],
       ['year', 'Yearly'],
     ]
       .map(
@@ -304,23 +274,133 @@
   function impactPanel() {
     return `<section class="impact panel" id="impact">
       <div class="row"><h2>Estimated impact <button class="inline-icon" data-action="help" aria-label="Impact assumptions">${icon('info')}</button></h2>${periodOptions()}</div>
-      <div class="figures" id="figures" aria-live="polite"></div><div class="impact-note"><span>Compared with your starting ${tab === 'design' ? 'design' : 'room settings'} at this location.</span>${action('help', 'How is this calculated?', 'calculator', 'textbtn')}</div></section>`;
+      <div class="figures" id="figures" aria-live="polite"></div><button class="equiv" id="equiv" data-action="help"></button><div class="impact-note"><span>Compared with your starting ${tab === 'design' ? 'design' : 'room settings'} at this location.</span>${action('help', 'How is this calculated?', 'calculator', 'textbtn')}</div></section>`;
   }
-  function factor() {
-    return state.period === 'year' ? 1 : state.period === 'month' ? 1 / 12 : 1 / 366;
+  const arabic = () => document.documentElement.lang === 'ar';
+  const target = () => (tab === 'design' ? state.lab : current());
+  let undoState = [],
+    releaseHouse,
+    shadowHour = 16,
+    shadowDate = new Date(Date.now() + city().offset * 3600000).toISOString().slice(0, 10);
+  function remember(entries = [target()]) {
+    undoState = entries.map((e) => [e, structuredClone(e.plan), structuredClone(e.base)]);
+    $('undo').hidden = false;
+  }
+  function undo() {
+    if (!undoState.length) return notify('No recent change to undo.');
+    for (const [entry, plan, base] of undoState) {
+      entry.plan = plan;
+      entry.base = base;
+    }
+    undoState = [];
+    $('undo').hidden = true;
+    modal.close();
+    save();
+    render();
+    notify('Last change undone.');
+  }
+  function sunlight() {
+    return `<div class="daylight"><label for="sun-time">${icon('sun')} Sun & shadows</label><input id="sun-time" type="range" min="0" max="23.75" value="${shadowHour}" step=".25"><output id="sun-hour"></output><input id="sun-date" type="date" aria-label="Shadow date" value="${shadowDate}"></div>`;
+  }
+  function updateSun() {
+    if (!$('sun-time')) return;
+    $('sun-time').closest('.daylight').hidden =
+      tab === 'studio' && (!['room', 'photo'].includes(view) || !$('room-canvas'));
+    const day = (Date.parse(shadowDate) - Date.parse(shadowDate.slice(0, 4) + '-01-01')) / 86400000 + 1;
+    $('sun-hour').textContent =
+      clock(Math.floor(shadowHour)).slice(0, 3) + String((shadowHour * 60) % 60).padStart(2, '0');
+    RiwaqScene.daylight(city(), day, shadowHour);
+  }
+  function guide() {
+    if (state.guide === 3) return '';
+    const step = state.guide || 0;
+    return `<div class="guide"><b>${step + 1} / 3</b><strong>${['Confirm your location', 'Add or scan a room', 'Compare your savings'][step]}</strong>
+      ${action(['location', 'scan', 'package'][step], ['Choose site', 'Scan room', 'See upgrades'][step], ['map-pin', 'camera', 'layers'][step], 'textbtn')}
+      ${step === 1 ? action('new', 'Add manually', null, 'textbtn') : ''}
+      ${action('nextStep', step === 2 ? 'Finish' : 'Next', 'arrow-right', 'btn primary')}
+      <button data-action="skipGuide" class="icon" aria-label="Skip guide">${icon('x')}</button></div>`;
+  }
+  function periodView(stats) {
+    const month = state.period === 'month' ? (state.month ?? new Date().getMonth()) : -1;
+    const scale = state.period === 'day' ? 1 / 366 : 1;
+    const source = month < 0 ? stats : stats.months[month];
+    return {
+      energy: source.energy * scale,
+      litres: source.litres * scale,
+      cost: Planning.bill(stats, state, month) * scale,
+    };
+  }
+  function monthName() {
+    return new Date(2024, state.month ?? new Date().getMonth(), 1).toLocaleDateString(
+      arabic() ? 'ar-AE' : 'en-GB',
+      { month: 'short' },
+    );
+  }
+  async function vaultSave() {
+    try {
+      const items = state.rooms.filter((e) => e.scanned);
+      await ScanVault.write(items);
+      items.forEach((e) => (e.kept = true));
+      notify('Scans saved on this device.');
+      render();
+    } catch {
+      notify('Unable to save scans. Check available browser storage.');
+    }
+  }
+  async function vaultClear() {
+    try {
+      await ScanVault.write([]);
+      state.rooms.forEach((e) => delete e.kept);
+      notify('Stored scans deleted. Open scans will clear on reload.');
+      render();
+    } catch {
+      notify('Unable to delete stored scans. Check browser permissions.');
+    }
+  }
+  function homePlan() {
+    const entries = state.rooms.map((e) => ({ ...e, plan: Planning.packageFor(e.plan, city(), state).plan }));
+    const after = House.evaluate(entries, 'plan', city()).total,
+      now = House.evaluate(state.rooms, 'plan', city()).total;
+    dialog(
+      'Whole-home cooling plan',
+      `<div class="modal-body analysis-page">${entries
+        .map(
+          (e, i) =>
+            `<p><b>${esc(e.plan.name)}</b> · ${
+              Planning.options(state.rooms[i].plan, city(), state)
+                .map((o) => o.label)
+                .join(' · ') || 'No additional upgrades'
+            }</p>`,
+        )
+        .join('')}
+    <div class="notice">Combined savings · ${fmt(now.energy - after.energy)} kWh/year · ${fmt(Planning.bill(now, state) - Planning.bill(after, state))} AED/year</div>
+    <div class="modal-actions"><button id="accept-home" class="btn primary">Apply home plan</button></div></div>`,
+    );
+    $('accept-home').onclick = () => {
+      remember(state.rooms);
+      entries.forEach((e, i) => (state.rooms[i].plan = e.plan));
+      modal.close();
+      save();
+      render();
+    };
   }
   function digits(value) {
     return fmt(value, Math.abs(value) < 10 ? 2 : 1);
   }
   function figures(now, base) {
-    const f = factor(),
-      change = base.energy - now.energy;
+    const f = 1;
+    now = periodView(now);
+    base = periodView(base);
+    const change = base.energy - now.energy;
     const stats = [
       ['zap', 'Electricity', now.energy, 'kWh', change, 'electric'],
       ['leaf', 'CO₂ emissions', now.energy * state.carbon, 'kg', change * state.carbon, 'co2'],
-      ['wallet', 'Cooling cost', now.energy * state.tariff, 'AED', change * state.tariff, 'cost'],
+      ['wallet', 'Cooling cost', now.cost, 'AED', base.cost - now.cost, 'cost'],
       ['droplets', 'AC condensate', now.litres, 'L', null, 'water'],
     ];
+    $('equiv').innerHTML = arabic()
+      ? `يعادل الأثر الكربوني ${fmt((Math.abs(change) * state.carbon) / 22, 1)} شجرة لمدة سنة · مياه التكثيف تكفي لري نخلة ${fmt(now.litres / 100, 1)} يوم تقريباً`
+      : `CO₂ ${change < 0 ? 'increase' : 'avoided'} ≈ ${fmt((Math.abs(change) * state.carbon) / 22, 1)} tree-years · Condensate ≈ ${fmt(now.litres / 100, 1)} days of watering one date palm`;
     return stats
       .map(
         ([symbol, label, value, unit, diff, cls]) => `<div class="stat ${cls}">
@@ -343,7 +423,9 @@
     locations.label();
     document.body.classList.toggle('room-list', tab === 'rooms');
     document.querySelector('.utilities [data-action="share"]').style.display = tab === 'design' ? 'none' : '';
-    ZillScene.release();
+    releaseHouse?.();
+    releaseHouse = null;
+    RiwaqScene.release();
     if (tab === 'design') {
       designer.render();
       return;
@@ -354,8 +436,10 @@
       return;
     }
     $('main').innerHTML =
+      guide() +
       titleBar() +
-      `<div class="workspace">${visual()}${controls()}</div>` +
+      `<div class="workspace">${visual()}${sunlight()}${controls()}</div>` +
+      insights.bar() +
       impactPanel() +
       `
       <div class="bottom-grid">
@@ -410,7 +494,7 @@
     ]);
     if (target && target.dataset.model !== modelKey) {
       target.dataset.model = modelKey;
-      ZillScene.show(
+      RiwaqScene.show(
         target,
         {
           ...r,
@@ -432,7 +516,7 @@
       const move = $('visual').querySelector('[data-move]');
       if (move) move.setAttribute('aria-pressed', 'false');
       const layer = $('visual').querySelector('[data-layer]');
-      if (layer && layer.getAttribute('aria-pressed') === 'false') ZillScene.overlay(false);
+      if (layer && layer.getAttribute('aria-pressed') === 'false') RiwaqScene.overlay(false);
     }
     if ($('drawing')) $('drawing').innerHTML = floorPlan(room());
     if ($('thermal-layer')) {
@@ -546,18 +630,26 @@
     notify,
     confirmAction,
     impactPanel,
+    remember,
+    sunlight,
+    tools: () => insights.bar(),
+    arabic,
     showImpact,
     drawIcons,
   });
 
   function renderRooms() {
-    const plans = state.rooms.map((r) => evaluate(r.plan, city()));
-    const sum = (key) => plans.reduce((total, p) => total + p[key], 0);
-    const total = { energy: sum('energy'), litres: sum('litres') };
-    const base = { energy: state.rooms.reduce((n, e) => n + evaluate(e.base, city()).energy, 0) };
+    releaseHouse?.();
+    releaseHouse = null;
+    const model = House.evaluate(state.rooms, 'plan', city());
+    const { plans, total } = model;
+    const base = House.evaluate(state.rooms, 'base', city()).total;
     $('main').innerHTML =
       `<div class="titlebar"><div><h1>My rooms</h1><p class="sub">${plans.length} ${plans.length === 1 ? 'room' : 'rooms'} in ${esc(city().name)} · Whole-home totals below</p></div>
       <div class="actions">${action('new', 'Add manually', 'plus')}${action('scan', 'Scan room', 'scan-line', 'btn primary')}</div></div>
+      <div class="storage-actions">${state.rooms.some((e) => e.scanned && !e.kept) ? action('vaultSave', 'Save scans on device', 'hard-drive') : ''}${state.rooms.some((e) => e.kept) ? action('vaultClear', 'Delete saved scans', 'trash-2') : ''}${state.rooms.some((e) => e.scanned) ? '<span>Only explicitly saved scans survive reloads.</span>' : ''}
+      ${action('homePlan', 'Whole-home cooling plan', 'layers', 'btn primary')}</div>
+      ${plans.length > 1 ? '<section class="panel below" id="house"></section>' : ''}
       <div class="rooms-grid">${state.rooms
         .map(
           (e, i) => `<article class="panel room-card">
@@ -567,8 +659,9 @@
         <p>${fmt(e.plan.width * e.plan.depth, 2)} m² · ${e.plan.temp}°C · ${fmt(plans[i].energy)} kWh/yr</p></div></article>`,
         )
         .join('')}</div>
-        ${impactPanel()}<div class="method-row">Total for the rooms shown above. Rooms are modelled independently.</div>`;
+        ${impactPanel()}<div class="method-row">Total for the rooms shown above. Shared walls are included.</div>`;
     $('figures').innerHTML = figures(total, base);
+    if ($('house')) releaseHouse = House.draw($('house'), model, state.rooms, fmt, esc);
   }
 
   function roomFields(r) {
@@ -631,8 +724,15 @@
   function addRooms(entries) {
     if (state.rooms.length === 1 && state.rooms[0].sample && !state.rooms[0].edited) state.rooms = [];
     const first = state.rooms.length;
+    if (state.guide !== 3) state.guide = 2;
     state.rooms.push(...entries);
-    openRoom(first);
+    if (entries.length > 1) {
+      state.active = first;
+      save();
+      modal.close();
+      if (tab === 'rooms') render();
+      else location.hash = 'rooms';
+    } else openRoom(first);
   }
   function editRoom(isNew = false) {
     const initial = isNew ? baseRoom('New room') : room();
@@ -648,6 +748,7 @@
         addRooms([{ plan, base: { ...plan } }]);
         return;
       }
+      if (state.guide !== 3) state.guide = 2;
       current().plan = plan;
       current().edited = true;
       save();
@@ -669,7 +770,7 @@
       <label class="drop" id="drop">${icon('scan-line')}<strong>Choose a photo or walkthrough</strong><span>JPG, PNG, WebP, MP4 or browser-supported video</span><input id="media" type="file" accept="image/*,video/*"></label>
       <div class="camera-options">${action('recorder', 'Record in app', 'video', 'btn primary')}<label class="btn">${icon('camera')}Take photo<input type="file" id="snap" accept="image/*" capture="environment"></label>
       </div>
-      <p class="privacy">${icon('shield-check')} Your images are analysed on this device. Scanned rooms, footage and 3D layouts are cleared when you reload the page.</p>
+      <p class="privacy">${icon('shield-check')} Your images are analysed on this device. Scans clear on reload unless you save them in My rooms.</p>
       <div class="modal-actions">${action('new', 'Enter details manually', 'pencil', 'textbtn')}</div></div>`,
     );
     for (const id of ['media', 'snap']) $(id).onchange = (e) => startScan(e.target.files[0]);
@@ -786,271 +887,37 @@
         }),
     );
   }
-  function advice() {
-    const r = room();
-    const changes = [];
-    for (const [key, label] of toggles) {
-      if (toggleOn(r, key)) continue;
-      const test = { ...r };
-      setToggle(test, key, true);
-      changes.push({ label, test, key });
-    }
-    if (r.temp < 27)
-      changes.push({
-        label: `Raise the target to ${r.temp + 1}°C`,
-        test: { ...r, temp: r.temp + 1 },
-        key: 'warmer',
-      });
-    const actions = changes
-      .map((c) => ({ ...c, saving: summary.energy - evaluate(c.test, city()).energy }))
-      .filter((c) => c.saving > 0.05)
-      .sort((a, b) => b.saving - a.saving);
-    const peakLight = summary.sunlight.indexOf(Math.max(...summary.sunlight));
-    const cooler = summary.weather
-      .map((v, h) => (v < r.temp - 1 && Thermal.occupied(r, h) ? h : null))
-      .filter((v) => v !== null);
-    dialog(
-      'Your cooling plan',
-      `<div class="modal-body advice">
-      <p class="sub">${esc(r.name)} · ${esc(city().name)} · ${r.temp}°C target</p>
-      <h3>Ranked by annual electricity savings</h3>
-      <p>Test each change against your current plan. Applying a change recalculates the remaining options.</p>
-      ${actions.map((c, i) => `<div class="suggestion"><div><strong>${c.label}</strong><p>${how[c.key]}</p><small>${digits(c.saving)} kWh · ${digits(c.saving * state.carbon)} kg CO₂ saved per year</small></div><button data-suggestion="${i}" class="btn">Apply</button></div>`).join('') || '<p class="notice">All modelled upgrades are active or offer no further savings.</p>'}
-      <h3>Daily operation</h3>
-      <p>Schedule cooling ${r.start === r.end ? 'all day' : `from ${clock(r.start)} to ${clock(r.end)}`} at ${r.temp}°C. ${r.glass ? `Shade the ${directions[r.facing].toLowerCase()} window before its average solar peak at ${clock(peakLight)}.` : 'This room has no window in the model.'}</p>
-      <p>${cooler.length ? 'Outdoor temperatures average below target during ' + cooler.length + ' occupied hours, starting at ' + clock(cooler[0]) + '. Check humidity, dust and current conditions before ventilating.' : 'Average outdoor temperatures offer little free cooling during these hours. Ventilate when outdoor air is cooler, dry and clean.'}</p>
-      <h3>Condensate recovery</h3><p>The estimated moisture load corresponds to up to ${fmt(summary.litres)} L/year of AC condensate. Check drain access and water quality before considering non-potable reuse.</p>
-      <div class="modal-actions">${action('equipment', 'Equipment & placement', 'air-vent', 'btn primary')}</div></div>`,
-    );
-    modal.querySelectorAll('[data-suggestion]').forEach(
-      (b) =>
-        (b.onclick = () => {
-          current().plan = actions[b.dataset.suggestion].test;
-          save();
-          render();
-          advice();
-        }),
-    );
-  }
-  function acInfo() {
-    const r = room(),
-      spec = equipment(summary.peak);
-    dialog(
-      'Equipment & placement',
-      `<div class="modal-body advice">
-    <div class="notice"><h3>${unitText(summary)}</h3>Modelled peak ${fmt(spec.btu)} BTU/h · ${digits(summary.peak / 1000)} kW of cooling</div>
-    ${
-      spec.count
-        ? `<h3>${unitType()} · ${r.inverter ? 'inverter' : 'fixed speed'}</h3>
-      <p>${spec.count > 1 ? 'Divide the occupied space into ' + spec.count + ' zones. Space the indoor units across the wall opposite the main window for an initial layout.' : unitType() === 'Ceiling cassette' ? 'Consider a central ceiling position with clear airflow in each direction.' : `Try a high position facing the occupied space. The proposed markers account for visible obstructions in the scan. Keep airflow clear of tall furniture and direct drafts away from seats or beds.`}</p>`
-        : ''
-    }
-      ${r.existing ? `<p>Installed capacity is ${fmt(r.existing)} BTU/h, ${fmt(Math.abs(r.existing - spec.btu))} BTU/h ${r.existing >= spec.btu ? 'above' : 'below'} the estimated peak.</p>` : ''}
-      ${current().confirmed && !r.existing ? '<p>You confirmed a wall AC in the scan. Enter the capacity on its label under Edit room to compare it with the estimate.</p>' : ''}
-      <h3>Before buying</h3><p>These are preliminary sizes rounded to common nominal capacities. Confirm high-temperature output, drainage, air distribution and final sizing with a qualified installer. The 3D markers prefer the opposite wall and avoid detected openings when possible. They show suggested mounting positions and airflow directions. Check actual clearances, pipe routes and obstacles before installation.</p>
-      <div class="modal-actions">${action('edit', 'Edit details', 'pencil')}${action('plan', 'View floor plan', 'scan', 'btn primary')}</div></div>`,
-    );
-  }
 
-  const forecast = new Map();
-  function dayPlan() {
-    const r = room(),
-      data = city(),
-      live = forecast.get(data);
-    const month = new Date().getMonth();
-    const today = new Date();
-    const date = new Date(Date.UTC(2024, month, today.getDate()));
-    const firstDay = 1 + (date.getTime() - Date.UTC(2024, 0, 1)) / 86400000;
-    const offset = (firstDay - 1) * 24;
-    const day = live || { ...data, firstDay, hours: data.hours.map((arr) => arr.slice(offset, offset + 24)) };
-    const stats = evaluate(r, day);
-    const [temperature, humidity] = day.hours;
-    const blocks = [];
-    for (let h = 0; h < 24; h++) {
-      let action = 'Away';
-      if (Thermal.occupied(r, h)) {
-        const dryEnough = humidity[h] < 65;
-        const coolEnough = temperature[h] < r.temp - 1;
-        if (coolEnough && dryEnough) action = 'Ventilation possible';
-        else if (stats.hourly[h] > 0.001) action = 'Cool to ' + r.temp + '°C';
-        else action = 'Standby';
-      }
-      const last = blocks.at(-1);
-      if (last?.action === action) last.end++;
-      else blocks.push({ action, start: h, end: h + 1 });
-    }
-    const period = live
-      ? `Forecast for ${live.date}`
-      : date.toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }) + ' · Historical day';
-    const solar = stats.sunlight;
-    const peak = Math.max(...solar);
-    const high = solar.map((v, i) => (v >= 0.55 * peak ? i : -1)).filter((i) => i >= 0);
-    $('schedule').innerHTML = `<div class="row"><div><h2>Cooling schedule</h2>
-      <p class="sub">${esc(data.name)} · ${period}</p></div>
-      ${action('forecast', live ? 'Refresh forecast' : 'Use today’s weather', 'cloud-sun', 'btn')}</div>
-      <div class="day-grid">${blocks
-        .map((block) => {
-          const temps = temperature.slice(block.start, block.end);
-          const weather =
-            temps.length === 1
-              ? `${fmt(temps[0], 1)}°C`
-              : `${fmt(Math.min(...temps), 1)}–${fmt(Math.max(...temps), 1)}°C`;
-          const symbol =
-            block.action === 'Away' ? 'moon' : block.action.startsWith('Cool') ? 'snowflake' : 'wind';
-          return `<div class="day-box"><span>${clock(block.start)} – ${block.end === 24 ? '24:00' : clock(block.end)}</span><strong>${icon(symbol)} ${block.action === 'Away' ? 'Outside schedule' : block.action}</strong><span>Outside ${weather}</span></div>`;
-        })
-        .join('')}</div>
-      <p class="sub">${peak > 1 ? `Use shade on the ${directions[r.facing].toLowerCase()} window from ${clock(high[0])} to ${clock(high.at(-1) + 1)} to cover the strongest sunlight. ` : ''}Ventilation suggestions depend on outdoor temperature and humidity. Check dust and air quality before opening windows.</p>
-      <div id="weather-status" role="status"></div>`;
-  }
-  async function requestForecast() {
-    const place = city();
-    const status = $('weather-status');
-    status.textContent = 'Fetching today’s local forecast…';
-    const params = new URLSearchParams({
-      latitude: place.lat,
-      longitude: place.lon,
-      forecast_days: 1,
-      timezone: 'auto',
-      hourly: 'temperature_2m,relative_humidity_2m,direct_normal_irradiance,diffuse_radiation',
-    });
-    try {
-      const response = await fetch('https://api.open-meteo.com/v1/forecast?' + params, {
-        signal: AbortSignal.timeout(12000),
-      });
-      const data = await response.json();
-      const fields = params
-        .get('hourly')
-        .split(',')
-        .map((k) => data.hourly[k]);
-      if (!fields.every((a) => a.length === 24 && a.every(Number.isFinite)))
-        throw new Error('Incomplete weather');
-      const date = data.hourly.time[0].slice(0, 10);
-      const firstDay = 1 + (Date.parse(date) - Date.parse(date.slice(0, 4) + '-01-01')) / 86400000;
-      forecast.set(place, {
-        ...place,
-        firstDay,
-        date,
-        hours: fields,
-        offset: data.utc_offset_seconds / 3600,
-      });
-      if (place === city() && $('schedule')) {
-        dayPlan();
-        drawIcons();
-      }
-    } catch {
-      if (place === city() && $('weather-status'))
-        $('weather-status').textContent = 'Forecast unavailable. Showing the last available schedule.';
-    }
-  }
   function help() {
     const r = tab === 'design' ? state.lab.plan : room();
-    const now = evaluate(r, city()),
-      base = evaluate(tab === 'design' ? state.lab.base : current().base, city());
-    const use = now.energy * factor(),
-      change = (base.energy - now.energy) * factor();
+    const now = tab === 'rooms' ? House.evaluate(state.rooms, 'plan', city()).total : evaluate(r, city()),
+      base =
+        tab === 'rooms'
+          ? House.evaluate(state.rooms, 'base', city()).total
+          : evaluate({ ...target().base, future: r.future }, city());
+    const use = periodView(now).energy,
+      change = periodView(base).energy - use;
     const period = { year: 'yearly', month: 'monthly', day: 'daily' }[state.period];
     dialog(
       'How we calculate impact',
       `<div class="modal-body advice">
  <p>We estimate cooling for ${esc(city().name)} using all 8,784 hours of 2024 weather. This is a simulation. Your meter and current weather may differ.</p>
  <div class="impact-math"><strong>Your ${period} estimate</strong>
- <p>Starting design <b>${digits(base.energy * factor())} kWh</b> → current plan <b>${digits(use)} kWh</b></p>
+ <p>Starting design <b>${digits(periodView(base).energy)} kWh</b> → current plan <b>${digits(use)} kWh</b></p>
  <p>CO₂ = ${digits(use)} kWh × ${fmt(state.carbon, 4)} kg/kWh ≈ <b>${digits(use * state.carbon)} kg</b></p>
- <p>Cost = ${digits(use)} kWh × ${fmt(state.tariff, 4)} AED/kWh ≈ <b>${digits(use * state.tariff)} AED</b></p>
+ <p>Cooling cost · ${Planning.tariffs[state.rate || 'flat'][0]} ≈ <b>${digits(periodView(now).cost)} AED</b></p>
  <p>${digits(Math.abs(change))} kWh ${change < 0 ? 'extra' : 'saved'} means ${digits(Math.abs(change * state.carbon))} kg ${change < 0 ? 'more' : 'less'} CO₂ from electricity.</p></div>
- <p>Grid emissions and electricity prices are example rates shared by both pages. Change them for your local utility. Monthly and daily values divide annual totals by 12 or 366. Numbers are rounded for display.</p>
+ <p>Grid emissions and electricity prices are example rates shared by both pages. Change them for your local utility. Months use actual simulated hours. Daily values average the year. For scale only, we assume 22 kg CO₂ per tree per year and 100 L per date palm per day. These examples are not offsets or irrigation advice. Numbers are rounded for display.</p>
  <h3>Where the electricity number comes from</h3>
  <p>For each hour the AC is on, we add heat from sunlight, walls, roof, outdoor air, people and devices. We include moisture removal for a 55% humidity target. Divide the cooling needed by the AC efficiency (COP) and add any fan electricity. Then add up the hours.</p>
  <p>Each kWh of AC electricity provides an assumed ${fmt(r.inverter ? Math.max(3.9, r.cop) : r.cop, 2)} kWh of cooling. Exterior shades cut sunlight through glass by 64% in this model. Low-E glass reduces solar heat and insulation slows heat through the building. The inverter setting assumes a COP of at least 3.9.</p>
  <h3>What about water?</h3><p>AC condensate is water that could drip from the AC as it dries the air. We divide the energy used to remove moisture by the energy per litre of condensation. Actual collection depends on drainage. This number does not count as water saved.</p>
  <h3>How accurate is a scan?</h3><p>On-device vision identifies objects, roughly estimates their proportions and colours, and aligns overlapping views. The Captured walls view projects real photos onto the editable rectangular room using an assumed camera height and field of view. Blank areas are unobserved. Object depth, dimensions and placement remain approximate, especially with camera translation or unaligned footage. A heat overlay illustrates sunlight, without measuring surface temperature.</p>
- <p>The design lab models one rectangular building with four exposed sides, repeated floors and a single cooling schedule. Shade from nearby objects is an editable guess. The model omits thermal storage, detailed shadows, duct losses and construction emissions. Check sizing with a professional.</p>
- <p class="sub">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> under CC BY 4.0. Vision uses NVIDIA SegFormer for non-commercial evaluation.</p><div class="modal-actions">${action('location', 'Edit location & rates', 'map-pin', 'btn primary')}</div></div>`,
+ <p>The design lab models one rectangular building with four exposed sides, repeated floors and a single cooling schedule. Shade from nearby objects is an editable guess. Thermal mass represents walls and furnishings. The model omits detailed shadow geometry, duct losses and construction emissions. Check sizing with a professional.</p>
+ <p class="sub">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> under CC BY 4.0. Vision uses PP-MobileSeg Base.</p><div class="modal-actions">${action('location', 'Edit location & rates', 'map-pin', 'btn primary')}</div></div>`,
     );
   }
 
-  function share() {
-    const file = location.protocol === 'file:';
-    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-    const payload = {
-      base: current().base,
-      plan: room(),
-      place: ['cityDevice', 'cityPinHome', 'cityPinLab'].includes(state.place) ? 'local-site' : state.place,
-      tariff: state.tariff,
-      carbon: state.carbon,
-    };
-    const page = location.href.split('#')[0];
-    const url = page + '#share=' + encodeURIComponent(JSON.stringify(payload));
-    dialog(
-      'Share a room',
-      `<div class="modal-body"><p>Share the current design and baseline. Photos and videos stay on this device.</p>
-      ${
-        file || local
-          ? '<p class="notice">Use the project file to move a room between devices. When you open Riwaq at a network address, this panel also shows a QR code.</p>'
-          : `<div id="qr"></div><p class="sub" id="qr-caption">Scan with your phone to open Riwaq. A local network link requires both devices on the same Wi-Fi.</p>
-         <label class="check"><input id="transfer" type="checkbox">Include this room’s settings in the code</label>`
-      }
-      <div class="modal-actions">${action('import', 'Import file', 'upload')}${action('download', 'Save room', 'download', 'btn primary')}</div>
-      <input type="file" id="import-file" accept=".json,application/json" hidden><p id="import-error" class="error"></p></div>`,
-    );
-    if ($('qr')) {
-      const drawCode = () => {
-        const qr = qrcode(0, 'L');
-        qr.addData($('transfer').checked ? url : page);
-        try {
-          qr.make();
-          $('qr').innerHTML = qr.createSvgTag({ scalable: true, margin: 12 });
-        } catch {
-          $('qr').textContent = 'Use Save room for this larger plan.';
-        }
-      };
-      $('transfer').onchange = drawCode;
-      drawCode();
-    }
-    modal.querySelector('[data-action="download"]').onclick = () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(
-        new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
-      );
-      a.download = 'riwaq-room.json';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    };
-    $('import-file').onchange = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        if (file.size > 50000) throw new Error('Too large');
-        previewImport(JSON.parse(await file.text()));
-      } catch {
-        $('import-error').textContent = 'Choose a valid Riwaq room file.';
-      }
-    };
-  }
-  function previewImport(data) {
-    validateRoom(data.plan);
-    validateRoom(data.base);
-    const clean = (r) => Object.fromEntries(Object.keys(baseRoom()).map((k) => [k, r[k]]));
-    const localWeather =
-      Object.hasOwn(cities, data.place) && !['cityDevice', 'cityPinHome', 'cityPinLab'].includes(data.place);
-    dialog(
-      'Import room',
-      `<div class="modal-body"><h3>${esc(data.plan.name)}</h3>
-      <p>${fmt(data.plan.width * data.plan.depth, 2)} m² · ${data.plan.temp}°C · ${directions[data.plan.facing]} facing</p>
-      <p class="sub">Importing adds this room and uses ${esc(localWeather ? cities[data.place].name : city().name)} for the project. ${localWeather ? '' : 'The original custom location is unavailable here.'}</p>
-      <div class="modal-actions">${action('close', 'Cancel')}<button class="btn primary" id="accept-room">Import room</button></div></div>`,
-    );
-    $('accept-room').onclick = () => {
-      if (localWeather) {
-        state.place = data.place;
-        state.locationMode = 'manual';
-      }
-      if (Number.isFinite(data.tariff) && data.tariff >= 0 && data.tariff <= 99) state.tariff = data.tariff;
-      if (Number.isFinite(data.carbon) && data.carbon >= 0 && data.carbon <= 10) state.carbon = data.carbon;
-      addRooms([{ plan: clean(data.plan), base: clean(data.base) }]);
-    };
-  }
   function confirmAction(title, text, label, doIt) {
     dialog(
       title,
@@ -1074,12 +941,13 @@
     render();
   }
   function changeView(next) {
-    ZillScene.release();
+    RiwaqScene.release();
     view = next;
     const expanded = $('visual')?.classList.contains('expanded');
     $('visual').outerHTML = visual();
     if (expanded) $('visual').classList.add('expanded');
     refreshVisual();
+    updateSun();
     drawIcons();
   }
   function toggleExpand() {
@@ -1164,7 +1032,108 @@
     draw();
   }
 
+  const { advice, acInfo } = createAdvice({
+    getSummary: () => summary,
+    how,
+    remember,
+    room,
+    toggles,
+    toggleOn,
+    setToggle,
+    evaluate,
+    city,
+    dialog,
+    esc,
+    digits,
+    fmt,
+    state,
+    clock,
+    directions,
+    action,
+    modal,
+    current,
+    save,
+    render,
+    equipment,
+    unitText,
+    unitType,
+  });
+  const { dayPlan, requestForecast, forecast } = createSchedule({
+    room,
+    city,
+    evaluate,
+    $,
+    esc,
+    action,
+    clock,
+    fmt,
+    directions,
+    drawIcons,
+    icon,
+  });
+  const { share, previewImport } = createSharing({
+    fmt,
+    directions,
+    current,
+    state,
+    room,
+    dialog,
+    action,
+    $,
+    modal,
+    esc,
+    cities,
+    city,
+    addRooms,
+  });
+  const insights = createInsights({
+    $,
+    state,
+    city,
+    target,
+    save,
+    render,
+    dialog,
+    modal,
+    esc,
+    fmt,
+    icon,
+    numeric,
+    select,
+    checkbox,
+    notify,
+    drawIcons,
+    remember,
+    arabic,
+  });
   const commands = {
+    undo,
+    homePlan,
+    vaultSave,
+    vaultClear,
+    package: () => insights.open('package'),
+    nextStep: () => {
+      state.guide = (state.guide || 0) + 1;
+      save();
+      render();
+    },
+    skipGuide: () => {
+      state.guide = 3;
+      save();
+      render();
+    },
+    guide: () => {
+      state.guide = 0;
+      save();
+      location.hash = 'studio';
+      render();
+      window.scrollTo(0, 0);
+    },
+    language: () => {
+      RiwaqLanguage.toggle();
+      render();
+    },
+    install: () => RiwaqInstall(dialog, arabic),
     refine: refineTwin,
     scan,
     choose,
@@ -1180,7 +1149,8 @@
     minus: () => updateTemp(room().temp - 0.5),
     plus: () => updateTemp(room().temp + 0.5),
     reset: () => {
-      current().plan = { ...current().base };
+      remember();
+      current().plan = structuredClone(current().base);
       save();
       render();
       notify('Baseline restored.');
@@ -1216,6 +1186,7 @@
       );
     },
     shade: () => {
+      remember();
       room().shade = !room().shade;
       save();
       modal.close();
@@ -1226,34 +1197,28 @@
     const button = e.target.closest('button,[data-action]');
     if (!button) return;
     const d = button.dataset;
+    if (d.tool) insights.open(d.tool);
     if (d.action && Object.hasOwn(commands, d.action)) {
       e.preventDefault();
       commands[d.action]();
     }
-    if (d.zoom) ZillScene.zoom(+d.zoom);
+    if (d.zoom) RiwaqScene.zoom(+d.zoom);
     if (d.layer !== undefined) {
       const visible = button.getAttribute('aria-pressed') !== 'true';
       button.setAttribute('aria-pressed', visible);
-      ZillScene.overlay(visible);
+      RiwaqScene.overlay(visible);
     }
     if (d.move !== undefined) {
-      const on = ZillScene.arrange();
+      const on = RiwaqScene.arrange();
       button.setAttribute('aria-pressed', on);
       notify(on ? 'Drag a piece of furniture to reposition it.' : 'Layout updated. Drag to rotate.');
     }
-    if (d.turn) ZillScene.rotate(Math.PI / 4);
+    if (d.turn) RiwaqScene.rotate(Math.PI / 4);
     if (d.view) changeView(d.view);
     if (d.period) {
       state.period = d.period;
       save();
-      document
-        .querySelectorAll('[data-period]')
-        .forEach((b) => b.setAttribute('aria-pressed', b.dataset.period === d.period));
-      if (tab === 'rooms') {
-        renderRooms();
-        drawIcons();
-      } else if (tab === 'design') designer.update();
-      else refresh();
+      render();
     }
     if (d.room !== undefined) openRoom(Number(d.room));
     if (d.orient !== undefined) orient(Number(d.orient));
@@ -1270,6 +1235,19 @@
   });
   document.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.id === 'sun-time') {
+      shadowHour = +el.value;
+      updateSun();
+    }
+    if (el.id === 'sun-date' && el.value) {
+      shadowDate = el.value;
+      updateSun();
+    }
+    if (el.dataset.roomSide) {
+      state.rooms[+el.dataset.roomSide].side = +el.value;
+      save();
+      render();
+    }
     if (el.id === 'temp') updateTemp(Number(el.value));
     if (el.dataset.upgrade) {
       setToggle(room(), el.dataset.upgrade, el.checked);
@@ -1323,4 +1301,12 @@
   save();
   route();
   locations.automatic();
+  ScanVault.read()
+    .then((items) => {
+      if (!items.length) return;
+      if (state.rooms.length === 1 && state.rooms[0].sample && !state.rooms[0].edited) state.rooms = [];
+      state.rooms.push(...items.map((e) => ({ ...e, kept: true })));
+      if (!modal.open) render();
+    })
+    .catch(() => notify('Unable to restore saved scans.'));
 })();

@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Riwaq · Cooling studio",
+  "short_name": "Riwaq",
+  "description": "Plan comfortable, lower-energy rooms and homes.",
+  "theme_color": "#164e47",
+  "background_color": "#fbf6ec",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

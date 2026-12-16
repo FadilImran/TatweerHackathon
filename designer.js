@@ -18,6 +18,10 @@ window.createDesigner = function (api) {
     notify,
     confirmAction,
     impactPanel,
+    remember,
+    sunlight,
+    tools,
+    arabic,
     showImpact,
     drawIcons,
   } = api;
@@ -92,10 +96,10 @@ window.createDesigner = function (api) {
  <section id="visual" class="visual model-view"><div class="vis-bar"><span class="studio-tag">${icon('box')} Concept model</span><button class="icon expand" data-action="expand" aria-label="Expand building">${icon('expand')}</button></div>
  <div class="canvas-viewport" id="lab-canvas"></div>
  <div class="vis-foot"><span id="area"></span><button class="textbtn" data-turn="1">${icon('rotate-cw')} Rotate view</button></div></section>
- <section class="panel lab-controls"><div class="row"><h2>Building settings</h2>${btn('reset', 'Reset', 'rotate-ccw', 'textbtn')}</div>
+ ${sunlight()}<section class="panel lab-controls"><div class="row"><h2>Building settings</h2>${btn('reset', 'Reset', 'rotate-ccw', 'textbtn')}</div>
  <div class="segments lab-tabs">${groups.map((label, i) => `<button data-lab="tab${i}" aria-pressed="${i === panel}">${label}</button>`).join('')}</div>
  <div class="fields" id="lab-fields">${fields(panel, r)}</div></section></div>
- ${impactPanel()}
+ ${tools()}<section class="panel below" id="passive"></section>${impactPanel()}
  <section class="panel below" id="strategies"></section>
  <div class="bottom-grid"><section id="rotation" class="panel below"></section><section class="panel below" id="loads"></section></div>
  <section id="saved" class="panel below"></section>
@@ -242,7 +246,27 @@ window.createDesigner = function (api) {
     if (!$('lab-fields')) return;
     const r = lab.plan,
       now = (latest = evaluate(r, city()));
-    showImpact(now, evaluate(lab.base, city()));
+    showImpact(now, evaluate({ ...lab.base, future: r.future }, city()));
+    $('passive').innerHTML =
+      `<div class="row"><h2>Emirati passive design</h2><label class="check"><input type="checkbox" data-passive="future" ${r.future ? 'checked' : ''}>2050 climate · +2°C</label></div>
+    <p>Test one feature at a time against the current design. The warmer scenario adds 2°C to every outdoor hour for both plans. It is an illustrative stress test.</p>
+    <div class="passive-grid">${Planning.passive
+      .map(([key, name, detail]) => {
+        const other = evaluate({ ...r, [key]: !r[key] }, city());
+        const delta = (other.energy - now.energy) * (r[key] ? 1 : -1);
+        return `<label><input type="checkbox" data-passive="${key}" ${r[key] ? 'checked' : ''}><b>${name}</b><strong>${delta > 0 ? '−' : '+'}${fmt(Math.abs(delta), 1)} kWh/yr</strong><small>${detail}</small></label>`;
+      })
+      .join('')}</div><div class="storage-actions">${[
+      ['neighbour', 'Neighbouring building'],
+      ['palms', 'Palm trees'],
+    ]
+      .map(
+        ([k, n]) =>
+          `<label class="check"><input type="checkbox" data-passive="${k}" ${r[k] ? 'checked' : ''}>${n}</label>`,
+      )
+      .join(
+        '',
+      )}<span>Shadow preview only. Set external shade in the building inputs for energy estimates.</span></div>`;
     climateBrief(r);
     $('area').textContent =
       `${fmt(r.width * r.depth * r.floors, 1)} m² · ${r.floors} ${r.floors === 1 ? 'floor' : 'floors'} · ${directions[r.facing]} front`;
@@ -258,12 +282,23 @@ window.createDesigner = function (api) {
       r.vegetation,
       r.glazing,
       r.wall,
+      r.neighbour,
+      r.palms,
+      r.tower,
+      r.screen,
+      r.arcade,
+      r.court,
+      r.thick,
     ]);
     if (geometryKey !== key) {
-      ZillScene.show($('lab-canvas'), r, [], true);
+      RiwaqScene.show($('lab-canvas'), r, [], true);
       geometryKey = key;
     }
     ranking(r, now);
+    $('strategies').insertAdjacentHTML(
+      'beforeend',
+      '<div class="storage-actions"><button class="btn primary" data-tool="package">Costs & apply all</button></div>',
+    );
     const sum = now.components.reduce((a, b) => a + b, 0) || 1;
     $('loads').innerHTML =
       `<h2>Where heat comes from</h2><p>Share of positive heat gains while cooling.</p>${now.components.map((c, i) => `<div class="load-line"><span>${['Sun through glass', 'Walls and roof', 'Outside air and moisture', 'People and devices'][i]}</span><strong>${fmt((100 * c) / sum)}%</strong><div><i style="width:${(100 * c) / sum}%"></i></div></div>`).join('')}<p>Peak cooling load of ${fmt(now.peak / 1000, 1)} kW around ${hours[now.peakHour]}.</p>`;
@@ -529,6 +564,7 @@ window.createDesigner = function (api) {
       const patch = command.startsWith('face')
         ? { facing: +command.slice(4) }
         : proposals[+command.slice(5)].patch;
+      remember();
       Object.assign(lab.plan, copy(patch));
       panelUI();
       save();
@@ -547,7 +583,10 @@ window.createDesigner = function (api) {
         'Reset design?',
         'Return to the starting design. Saved designs stay available.',
         'Reset',
-        () => (lab.plan = copy(lab.base)),
+        () => {
+          remember();
+          lab.plan = copy(lab.base);
+        },
       );
     if (command === 'save') {
       dialog(
@@ -583,6 +622,13 @@ window.createDesigner = function (api) {
   });
   document.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.dataset.passive) {
+      remember();
+      lab.plan[el.dataset.passive] = el.checked;
+      save();
+      update();
+      return;
+    }
     if (el.closest('.lab-slide')) {
       el.previousElementSibling.textContent = el.value + '%';
       el.style.setProperty('--fill', (100 * el.value) / el.max + '%');

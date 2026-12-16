@@ -72,7 +72,7 @@ window.SitePicker = function ({
   function storeClimate(key, value) {
     cities[key] = value;
     try {
-      localStorage.setItem('zill-city-' + key, JSON.stringify(value));
+      localStorage.setItem('riwaq-city-' + key, JSON.stringify(value));
     } catch {
       notify('Location is available for this visit only.');
     }
@@ -389,6 +389,7 @@ window.SitePicker = function ({
     function finish() {
       state.tariff = +fields.tariff.value;
       state.carbon = +fields.carbon.value;
+      if (target === state && !state.guide) state.guide = 1;
       apply(target, key, mode);
       modal.close();
       render();

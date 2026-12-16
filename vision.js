@@ -19,9 +19,9 @@ window.RoomScan = (() => {
   async function load() {
     await Promise.all([script('vendor/ort.wasm.min.js'), script('vendor/vision-data.js')]);
     const wasm = URL.createObjectURL(new Blob([bytes(window.runtimeData)], { type: 'application/wasm' }));
-    const model = bytes(window.segformerData);
+    const model = bytes(window.mobileSegData);
     delete window.runtimeData;
-    delete window.segformerData;
+    delete window.mobileSegData;
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.simd = true;
     ort.env.wasm.wasmPaths = { 'ort-wasm-simd.wasm': wasm };

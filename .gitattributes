@@ -1,0 +1,3 @@
+vendor/vision-data.js -diff
+vendor/tesseract-core-lstm.wasm.js -diff
+vendor/*.min.js -diff

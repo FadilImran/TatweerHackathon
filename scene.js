@@ -72,6 +72,77 @@
     mesh.position.set(x, y, z);
     wall.add(mesh);
   }
+  function shadowShell(parent, walls, w, d, h) {
+    // Cutaway walls are hidden as the viewer rotates. These matching
+    // shadow casters keep all four walls and the ceiling in the light pass.
+    const mat = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false, depthWrite: false });
+    projectionMaps.push(mat);
+    const lid = new T.Mesh(new T.PlaneGeometry(w, d), mat);
+    lid.rotation.x = -Math.PI / 2;
+    lid.position.y = h;
+    lid.castShadow = true;
+    parent.add(lid);
+    walls.forEach(({ wall, span }, i) => {
+      const shape = new T.Shape();
+      shape.moveTo(-span / 2, 0);
+      shape.lineTo(span / 2, 0);
+      shape.lineTo(span / 2, h);
+      shape.lineTo(-span / 2, h);
+      shape.closePath();
+      let previous = -span / 2;
+      for (const opening of (wall.userData.glass || []).sort((a, b) => a.x - b.x)) {
+        const left = Math.max(previous + 0.003, opening.x - opening.w / 2),
+          right = Math.min(span / 2 - 0.003, opening.x + opening.w / 2);
+        if (right <= left) continue;
+        const path = new T.Path(),
+          bottom = opening.y - opening.h / 2,
+          top = opening.y + opening.h / 2;
+        path.moveTo(left, bottom);
+        path.lineTo(left, top);
+        path.lineTo(right, top);
+        path.lineTo(right, bottom);
+        path.closePath();
+        shape.holes.push(path);
+        previous = right;
+      }
+      const shadow = new T.Mesh(new T.ShapeGeometry(shape), mat);
+      shadow.position.copy(wall.position);
+      shadow.castShadow = true;
+      wall.parent.add(shadow);
+    });
+  }
+  function palm(parent, x, z, h) {
+    const g = group(parent, x, 0, z);
+    shape(g, new T.CylinderGeometry(0.09, 0.16, h, 9), 0x916240, 0, h / 2, 0);
+    for (let i = 0; i < 11; i++) {
+      const frond = group(g, 0, h, 0, i * 2.4);
+      for (let j = 0; j < 5; j++) {
+        const leaf = shape(
+          frond,
+          new T.SphereGeometry(1, 6, 5),
+          i % 2 ? 0x73985c : 0x4f7044,
+          (j + 0.5) * h * 0.075,
+          h * (0.08 - 0.014 * (j - 2) ** 2),
+          0,
+        );
+        leaf.scale.set(h * 0.078, h * 0.019, h * (0.071 - 0.008 * j));
+        leaf.rotation.z = 0.35 - 0.17 * j;
+      }
+    }
+  }
+  let lightRig;
+  function daylight(city, day, hour) {
+    if (!lightRig || !scene || inside) return;
+    const { sun, hemi, width, facing } = lightRig;
+    const pos = Thermal.solarPosition(city, day, hour);
+    const az = pos.azimuth * toRad - (facing * Math.PI) / 2;
+    const span = Math.sqrt(1 - pos.up ** 2) * width * 2.3;
+    sun.position.set(Math.sin(az) * span, pos.up * width * 2.3, -Math.cos(az) * span);
+    sun.intensity = Math.max(0, Math.min(2.65, pos.up * 9));
+    sun.color.set(pos.up < 0.35 ? 0xffbb79 : 0xfff1d2);
+    hemi.intensity = pos.up > 0 ? 1.68 : 0.73;
+    draw();
+  }
   function addInterior(parent, r, objects) {
     const w = r.width,
       d = r.depth,
@@ -85,7 +156,7 @@
         offset = (i % 2 ? w : d) / 2;
       const side = group(parent, 0, 0, 0, (-i * Math.PI) / 2);
       const wall = group(side, 0, 0, -offset);
-      box(wall, 0, h / 2, -0.065, span + 0.12, h, 0.13, wallColor);
+      box(wall, 0, h / 2, -0.065, span + 0.12, h, 0.13, wallColor).castShadow = false;
       box(wall, 0, 0.06, 0.012, span, 0.12, 0.024, 0xe2d7c4);
       box(wall, 0, h - 0.055, 0.017, span, 0.095, 0.034, 0xfdf6ed);
       cutaways.push(wall);
@@ -112,7 +183,10 @@
         const height = Math.min(0.77 * h, r.glass / openings.length / width);
         const x = T.MathUtils.clamp(off, (-span + width) / 2, (span - width) / 2);
         if (!photoMode) {
+          (wall.userData.glass ??= []).push({ x, y: h * 0.54, w: width, h: height });
+          const start = wall.children.length;
           glass(wall, x, h * 0.54, 0.022, width, height, 1);
+          wall.children.slice(start, start + 2).forEach((part) => (part.castShadow = false));
           facadePhoto(o, wall, x, h * 0.54, 0.09, width - 0.015, Math.max(0.01, height - 0.02));
           if (r.sample) {
             for (const side of [-1, 1])
@@ -137,6 +211,7 @@
         if (r.shade && !photoMode)
           box(wall, x, h * 0.54 + height / 2 + 0.06, 0, width + 0.24, 0.08, 0.72, 0x9d7d60);
       }
+    if (!photoMode) shadowShell(parent, walls, w, d, h);
     const counts = {},
       occupied = [];
     for (const o of (photoMode ? [] : [...objects]).sort((a, b) => b.size - a.size)) {
@@ -398,6 +473,9 @@
           }
           if (width > 0) {
             glass(surface, x, bottom + floor * 0.51, -0.04, width, height, -1);
+            if (b.screen)
+              for (let j = -3; j <= 3; j++)
+                box(surface, x + (width * j) / 7, bottom + floor * 0.51, -0.18, 0.06, height, 0.12, 0x805431);
             if (b.shade)
               box(
                 surface,
@@ -416,9 +494,30 @@
       for (let i of [-1, 1]) box(surface, i * (span / 2 - 0.22), h / 2, -0.08, 0.34, h, 0.2, 0xf0e1c9);
     }
     box(house, 0, 0.01, -d / 2 - extent * 0.14, Math.min(w * 0.44, 3), 0.09, extent * 0.28, 0xc8b9a3);
-    const treeCount = Math.min(10, Math.round(b.vegetation / 7));
+    if (b.neighbour)
+      box(
+        parent,
+        -extent * 0.73,
+        b.height * b.floors * 0.61,
+        0,
+        extent * 0.3,
+        b.height * b.floors * 1.22,
+        extent * 0.71,
+        0xbdac90,
+      );
+    if (b.tower) {
+      box(house, -w * 0.27, h + 1.36, 0, 1.7, 2.6, 1.7, 0xf1dfbf);
+      box(house, -w * 0.27, h + 2.2, 0, 1.73, 0.64, 1.73, 0x4a463d);
+      box(house, -w * 0.27, h + 2.82, 0, 1.95, 0.22, 1.95, 0xffeada);
+    }
+    if (b.arcade) {
+      box(house, 0, 2.75, -d / 2 - 0.85, w + 0.2, 0.2, 1.85, 0xf8ebcf);
+      for (let j = 0; j < 5; j++)
+        box(house, (j - 2) * w * 0.225, 1.4, -d / 2 - 1.6, 0.23, 2.7, 0.23, 0xe8d6b6);
+    }
+    const treeCount = Math.min(10, Math.max(b.palms ? 4 : 0, Math.round(b.vegetation / 7)));
     for (let i = 0; i < treeCount; i++)
-      tree(
+      palm(
         house,
         (i % 2 ? 1 : -1) * (w / 2 + extent * 0.17),
         d * (0.4 - Math.floor(i / 2) * 0.2),
@@ -685,6 +784,7 @@
     placement = false;
     container?.querySelector('.lens-caption')?.remove();
     generation++;
+    lightRig = null;
     annotations.forEach((a) => a.button.remove());
     annotations = [];
     projectionMaps.forEach((m) => m.dispose());
@@ -799,6 +899,7 @@
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.014;
     scene.add(sun);
+    lightRig = { sun, hemi, width: Math.max(width, high), facing: building ? 0 : params.facing };
     let last = null,
       drag = null;
     const raycaster = new T.Raycaster();
@@ -880,7 +981,8 @@
     observer.observe(target);
     draw();
   }
-  window.ZillScene = {
+  window.RiwaqScene = {
+    daylight,
     show,
     release,
     zoom: (n) => {

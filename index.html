@@ -23,6 +23,23 @@
     <script defer src="vendor/leaflet.js"></script>
     <script defer src="capture.js"></script>
     <script defer src="locations.js"></script>
+    <link rel="stylesheet" href="tools.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <script defer src="vendor/tesseract.min.js"></script>
+    <script defer src="planning.js"></script>
+    <script defer src="rooms.js"></script>
+    <script defer src="house.js"></script>
+    <script defer src="advice.js"></script>
+    <script defer src="schedule.js"></script>
+    <script defer src="sharing.js"></script>
+    <script defer src="insights.js"></script>
+    <script defer src="bills.js"></script>
+    <script defer src="sunpath.js"></script>
+    <script defer src="advisor.js"></script>
+    <script defer src="connect.js"></script>
+    <script defer src="offline.js"></script>
+    <script defer src="translations.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -39,6 +56,7 @@
           <a href="#rooms"><i data-lucide="layers"></i>My rooms</a>
         </nav>
         <div class="utilities">
+          <button data-action="language" class="language" translate="no">العربية</button>
           <button data-action="location" class="location">
             <i data-lucide="map-pin"></i><span id="city">Liwa, UAE</span><i data-lucide="chevron-down"></i>
           </button>
@@ -56,13 +74,15 @@
         </div>
       </div>
     </header>
+    <button id="undo" hidden data-action="undo"><i data-lucide="undo-2"></i>Undo</button>
     <main class="wrap" id="main"></main>
     <div class="wrap credits">
       <span
         >Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·
         2024 hourly archive</span
       >
-      <button data-action="help">Model &amp; assumptions <i data-lucide="arrow-up-right"></i></button>
+      <button data-action="guide">Quick tour</button><button data-action="install">Install app</button
+      ><button data-action="help">Model &amp; assumptions <i data-lucide="arrow-up-right"></i></button>
     </div>
     <div class="mobile-impact" id="mobile-impact"></div>
     <dialog id="modal" aria-labelledby="dialog-title"></dialog>
