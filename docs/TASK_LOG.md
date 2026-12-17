@@ -87,6 +87,12 @@ This log starts with the local startup and accounts request. Add a new task sect
 - [ ] **Phase 2a. Design lab.** `routes/design`. Owner: Codex, on branch `phase-2a-design`.
 - [ ] **Phase 2b. Tools strip.** `features/impact`, `features/sunpath`, `routes/advisor`, `routes/bills`, `routes/connect`. Owner: Codex, on branch `phase-2b-tools`.
 - [ ] **Phase 2c. Rooms, location and sharing.** `routes/rooms`, `features/house`, `features/location`, `features/sharing`, `lib/offline`. Owner: Codex, on branch `phase-2c-rooms`.
-- [ ] **Phase 2d. Room advice, schedule and recorder.** `features/advice`, `features/schedule`, `features/scan/capture`. Owner: Claude.
+- [x] **Phase 2d. Room advice, schedule and recorder.** `features/advice`, `features/schedule` and `features/scan/capture`. Owner: Claude. Merged into `riwaq-system`.
+  - **What changed.** The three modules are React components (`advice/index.tsx`, `schedule/index.tsx` and `scan/capture.tsx`) opened through `openDialog`, and the bridge no longer wires them.
+    - **Recommendations** recalculate in place after you apply one.
+    - **The schedule** keeps the forecast and its status in a small store.
+    - **The recorder** keeps the camera, MediaRecorder and timer in refs and releases them when the dialog closes or the page is hidden.
+  - **Tests.** 4 new browser tests (`e2e/advice.spec.ts` and `e2e/recorder.spec.ts`) passed against the legacy code first and pass after the conversion. The recorder tests use Chromium's fake camera and a run with no camera. The schedule test pins a July date and mocks the forecast API.
+  - **Verified.** Typecheck, lint, 86 of 86 unit tests, the web build and 30 of 30 browser tests pass.
 - [x] **Handover written.** [HANDOVER.md](../HANDOVER.md) splits Phase 2 between Codex (2a to 2c) and Claude (2d, merges and Phase 3). [AGENTS.md](../AGENTS.md) points Codex to it.
 - [ ] **Phase 3. Clean-up.** Remove the bridge, the global click handler, the `flushSync` mounts and the `lucide` DOM icons. Confirm no `.js` UI files remain. Run the full checks and update the docs.
