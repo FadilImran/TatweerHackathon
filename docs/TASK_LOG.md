@@ -69,7 +69,18 @@ This log starts with the local startup and accounts request. Add a new task sect
 ### Plan and progress
 
 - [x] **Phase 0. Test setup.** `E2E_PORT_BASE` and `E2E_WEB_PORT` move the Playwright ports so agents can run suites side by side. The defaults are unchanged. Verified on alternate ports, 9 of 9 passed.
-- [ ] **Phase 1a. Studio core.** Move `app/studio.js` to React: a state store, Studio, Rooms and Design page shells, a React dialog host, and the studio dialogs (edit room, choose room, scan and review, help, refine 3D, window, home plan, confirm). Feature modules not yet converted keep working through a temporary bridge.
+- [x] **Phase 1a. Studio core.** `app/studio.js` and `routes/studio/index.js` are deleted.
+  - **Store.** `app/store.ts` (zustand) holds the project, tab, view, sun time, undo snapshot, toast and open dialog. `commit()`, `render()` and `update()` drive re-rendering and saving.
+  - **Commands and dialogs.** `app/commands.tsx` and `app/dialog.tsx` hold the commands and the React dialog host. The dialogs themselves are in `app/dialogs/*`: edit and add room, choose room, scan picker, progress, error and review, help, confirm, Refine 3D, window heat gain and whole-home plan.
+  - **Studio page.** `routes/studio/` has `StudioPage`, `Visual` (with `TwinCanvas` wrapping the Three.js scene), `ImpactPanel`, `Curve`, `FloorPlan`, `Sunlight`, `QrCode` and a plain `Controls` component. The header, undo, mobile impact bar and toast in `Layout.tsx` use React handlers. The `flushSync` warning at startup is gone.
+  - **Bridge.** `app/legacy.tsx` keeps the unconverted feature modules working. Its header comment lists each bridge export and what converted code should use instead.
+  - **Tests.** 17 new browser tests in `e2e/studio.spec.ts` passed against the old code before the conversion and pass after it.
+  - **Integration.** After merging with Phase 1b, I replaced the studio's placeholder scan and reconstruction types with the real ones from `features/scan/types`, `vision` and `scene`.
+  - **Verified on `riwaq-system`.** Typecheck, lint, 86 of 86 unit tests, the web build, 26 of 26 browser tests and the OpenAPI drift check pass.
+  - **Intentional small differences.**
+    - Switching the period or another plain re-render keeps the 3D camera and the expanded view as they are.
+    - Toggling a frame boundary in scan review keeps edits in unaffected room groups.
+    - The collapse button's label returns to "Expand room".
 - [x] **Phase 1b. Engines to TypeScript.** `features/twin/scene`, `features/scan/{vision,geometry,reconstruction}`, `workers/stitch`, `routes/rooms/data` and `i18n` are now TypeScript, with no behaviour change and no caller edits. Shared scan types are in `features/scan/types.ts`, and `@types/three` is a dev dependency. Merged into `riwaq-system`. Verified after the merge: typecheck, lint, 86 of 86 unit tests, the web build and 9 of 9 browser tests pass.
   - [x] **Fixed: unchecked imported rates.** `importData` in `routes/rooms/data.ts` now keeps an imported tariff of 0–99 AED/kWh and carbon of 0–10 kg/kWh, and drops anything else, including strings, NaN and Infinity. These are the same bounds the sharing module used when applying them. Unit tests cover valid, boundary and malformed values.
   - [x] **Fixed: reconstruction source type.** `source` is optional on reconstruction objects in `packages/model/src/house.ts`, matching suggested AC objects, which have no source frame. Ordering doors by source is unchanged.

@@ -5,6 +5,8 @@ import { cities as presets } from '@riwaq/climate';
 import type { Climate, Room } from '@riwaq/shared';
 import { persist, snapshot as accountSnapshot, useSync } from '../lib/sync';
 import type { LocalProject, LocalRoom } from '../lib/db';
+import type { Reconstruction as ScanReconstruction } from '../features/scan/types';
+import type { SceneObject } from '../features/twin/scene';
 
 /**
  * Studio state.
@@ -23,23 +25,9 @@ export type City = Climate & {
   proxy?: string;
   proxyKm?: number;
 };
-export type SceneObject = {
-  label: string;
-  angle: number;
-  size?: number;
-  radius?: number;
-  scale?: number;
-  color?: number;
-  position?: number[];
-  image?: string;
-};
-export type Reconstruction = {
-  strips?: { image?: string; count?: number }[];
-  count?: number;
-  views?: { image?: string }[];
-  objects: SceneObject[];
-  finishes?: unknown;
-};
+export type { SceneObject };
+/** A scan reconstruction as kept on a room. Refine 3D can add objects that were never detected, so objects are scene objects. */
+export type Reconstruction = Omit<ScanReconstruction, 'objects'> & { objects: SceneObject[] };
 export type Entry = Omit<LocalRoom, 'reconstruction'> & {
   sample?: boolean;
   edited?: boolean;

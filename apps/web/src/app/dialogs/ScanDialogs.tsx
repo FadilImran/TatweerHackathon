@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
+import type { ScanFrame } from '../../features/scan/types';
+import type { ScanSuggestion } from '../../features/scan/vision';
 import { create } from 'zustand';
 import { Camera, Pencil, ScanLine, ShieldCheck, Video } from 'lucide-react';
-import type { Room } from '@riwaq/shared';
 import { RoomScan } from '../../features/scan/vision';
 import { Action } from '../Action';
 import { Icon } from '../Icon';
@@ -10,18 +11,8 @@ import { RoomFields, Select } from '../fields';
 import { fmt } from '../format';
 import { FormEnd, useSubmit } from './RoomDialogs';
 
-export type Frame = { image: string; time: number };
-export type ScanGroup = {
-  image: string;
-  indoor: boolean;
-  room: Room;
-  visible: string[];
-  point?: number[];
-  acPoint?: number[];
-  referenceWidth?: number;
-  possibleUnit?: boolean;
-  frames: Frame[];
-};
+export type Frame = ScanFrame;
+export type ScanGroup = ScanSuggestion;
 
 export function ScanPickerDialog(props: {
   start: (file?: File) => void;
@@ -143,7 +134,7 @@ export function ReviewScanDialog(props: {
                 onClick={() => toggle(i)}
               >
                 <img src={frame.image} alt="" />
-                {`${fmt(frame.time, 1)}s ${starts.includes(i) ? '· Start' : ''}`}
+                {`${fmt(frame.time ?? 0, 1)}s ${starts.includes(i) ? '· Start' : ''}`}
               </button>
             ))}
           </div>
