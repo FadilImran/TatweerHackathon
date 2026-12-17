@@ -17,6 +17,9 @@ import {
 import { HelpDialog, HomePlanDialog, RefineDialog, WindowDialog } from './dialogs/InfoDialogs';
 import { readRoom } from './fields';
 import { legacy } from './legacy';
+import { openAdvice, openEquipment } from '../features/advice';
+import { requestForecast } from '../features/schedule';
+import { openLargeCode, openRecorder } from '../features/scan/capture';
 import {
   clearUndo,
   commit,
@@ -114,11 +117,7 @@ export function choose() {
 export function scan() {
   openDialog(
     'Scan your space',
-    <ScanPickerDialog
-      start={startScan}
-      record={() => legacy.capture.recorder()}
-      manual={() => editRoom(true)}
-    />,
+    <ScanPickerDialog start={startScan} record={() => openRecorder()} manual={() => editRoom(true)} />,
   );
 }
 export async function startScan(file?: File) {
@@ -331,7 +330,7 @@ export function route(next: Tab) {
   window.scrollTo(0, 0);
   if (location.hash === '#record') {
     history.replaceState(history.state, '', location.pathname);
-    legacy.capture.recorder();
+    openRecorder();
   }
   if (location.hash.startsWith('#share=')) {
     const raw = location.hash.slice(7);
@@ -398,10 +397,10 @@ export const commands: Record<string, () => void> = {
   choose,
   help,
   share: () => legacy.sharing.share(),
-  forecast: () => legacy.schedule.requestForecast(),
+  forecast: () => void requestForecast(),
   location: () => legacy.locations.open(),
-  recorder: () => legacy.capture.recorder(),
-  phoneqr: () => legacy.capture.largeCode(),
+  recorder: () => openRecorder(),
+  phoneqr: () => openLargeCode(),
   new: () => editRoom(true),
   edit: () => editRoom(),
   close: closeDialog,
@@ -409,8 +408,8 @@ export const commands: Record<string, () => void> = {
   plus: () => updateTemp(room().temp + 0.5),
   reset: resetPlan,
   baseline: setBaseline,
-  recommend: () => legacy.advice.advice(),
-  equipment: () => legacy.advice.acInfo(),
+  recommend: () => openAdvice(),
+  equipment: () => openEquipment(),
   expand: toggleExpand,
   plan: () => {
     closeDialog();

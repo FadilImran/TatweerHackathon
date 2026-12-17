@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import {
   AirVent,
   ArrowRight,
@@ -35,7 +34,10 @@ import {
   skipGuide,
 } from '../../app/commands';
 import { clock, digits, fmt, unitText, unitType } from '../../app/format';
-import { LegacyHtml, drawIcons, legacy } from '../../app/legacy';
+import { LegacyHtml, legacy } from '../../app/legacy';
+import { openEquipment } from '../../features/advice';
+import { SchedulePanel } from '../../features/schedule';
+import { openLargeCode, openRecorder } from '../../features/scan/capture';
 import { city, current, evaluate, useProject, useStudio, type Entry, type Stats } from '../../app/store';
 import { CoolingSettings } from './Controls';
 import { Curve } from './Curve';
@@ -119,7 +121,7 @@ function TitleBar({ entry, r }: { entry: Entry; r: Room }) {
             label="Record room"
             icon={Video}
             className="btn primary phone-record"
-            onClick={() => legacy.capture.recorder()}
+            onClick={() => openRecorder()}
           />
           <Action id="scan" label="Upload" icon={Upload} className="btn phone-record" onClick={scan} />
           <Action
@@ -135,7 +137,7 @@ function TitleBar({ entry, r }: { entry: Entry; r: Room }) {
         className="phone-pass"
         data-action="phoneqr"
         aria-label="Enlarge the QR code to record on a phone"
-        onClick={() => legacy.capture.largeCode()}
+        onClick={() => openLargeCode()}
       >
         <span className="code-image">
           <QrCode text={recorderHref()} />
@@ -176,20 +178,10 @@ function Brief({ r, summary }: { r: Room; summary: Stats }) {
         label="Placement & sizing"
         icon={ArrowUpRight}
         className="textbtn"
-        onClick={() => legacy.advice.acInfo()}
+        onClick={() => openEquipment()}
       />
     </section>
   );
-}
-
-/** Legacy cooling schedule (features/schedule), redrawn after every change. */
-function Schedule() {
-  const version = useStudio((s) => s.version);
-  useEffect(() => {
-    legacy.schedule.dayPlan();
-    drawIcons();
-  }, [version]);
-  return <section id="schedule" className="panel below" data-legacy="" />;
 }
 
 /** The Studio ("Home cooling") page. */
@@ -227,7 +219,7 @@ export function StudioPage() {
         </section>
         <Brief r={r} summary={summary} />
       </div>
-      <Schedule />
+      <SchedulePanel />
       <div className="method-row">
         <span id="reference">{`Baseline · ${entry.base.temp}°C · ${entry.base.inverter ? 'Inverter AC' : 'Standard AC'} · ${entry.base.shade ? 'Shaded' : 'Unshaded'} windows`}</span>
         <Action

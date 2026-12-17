@@ -23,7 +23,7 @@ import { RiwaqScene } from '../../features/twin/scene';
 import { Action } from '../../app/Action';
 import { Icon } from '../../app/Icon';
 import { changeView, rotate, toggleExpand, windowGain } from '../../app/commands';
-import { legacy } from '../../app/legacy';
+import { openAdvice, openEquipment } from '../../features/advice';
 import { notify, save, useStudio, type Entry, type Stats } from '../../app/store';
 import { FloorPlan } from './FloorPlan';
 
@@ -37,8 +37,8 @@ const demoObjects = [
 ];
 const markerActions = {
   window: windowGain,
-  equipment: () => legacy.advice.acInfo(),
-  recommend: () => legacy.advice.advice(),
+  equipment: () => openEquipment(),
+  recommend: () => openAdvice(),
 };
 const cls = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
@@ -363,7 +363,7 @@ export function PhotoVisual({ entry, r, summary }: { entry: Entry; r: Room; summ
                     ? { left: 100 * entry.acPoint[0] + '%', top: 100 * entry.acPoint[1] + '%' }
                     : undefined
                 }
-                onClick={() => legacy.advice.acInfo()}
+                onClick={() => openEquipment()}
               >
                 <b></b>
               </button>

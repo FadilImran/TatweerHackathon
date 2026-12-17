@@ -4,15 +4,14 @@
  * `<i data-lucide>` icons, writes into the shared `<dialog id="modal">` or relies on the
  * global `data-action` click handler lives here and only here.
  *
+ * Converted so far: features/advice, features/schedule and features/scan/capture (Phase 2d).
+ *
  * Legacy modules created by `initLegacy()` and the `deps` they receive:
  *   createDesigner   routes/design        → `legacy.designer`   (render, update)
  *   createInsights   features/impact      → `legacy.insights`   (bar, open) — pulls in
  *                    routes/advisor, routes/bills, routes/connect, features/sunpath
- *   createAdvice     features/advice      → `legacy.advice`     (advice, acInfo)
- *   createSchedule   features/schedule    → `legacy.schedule`   (dayPlan, requestForecast)
  *   createSharing    features/sharing     → `legacy.sharing`    (share, previewImport)
  *   SitePicker       features/location    → `legacy.locations`  (open, automatic, label)
- *   RoomCamera       features/scan/capture→ `legacy.capture`    (recorder, largeCode, stop)
  *   roomsView        routes/rooms/render + features/house → rendered by <LegacyPage page="rooms">
  *   RiwaqInstall     lib/offline          → `legacy.install()`
  *
@@ -23,7 +22,7 @@
  *   modal (dep)            all legacy modules           → closeDialog(), onDialogClose() from app/dialog;
  *                                                          `replaceview` → a React effect cleanup
  *   $ (dep)                all legacy modules           → refs / React state
- *   action(id, label, icon, cls)  advice, schedule, sharing, location, capture, design, rooms
+ *   action(id, label, icon, cls)  sharing, location, design, rooms
  *                                                        → <Action> (app/Action) with onClick
  *   icon(name), drawIcons()  all legacy modules         → <Icon icon={LucideIcon}/> (app/Icon)
  *   esc, fmt, clock, digits, hours  all                 → app/format (esc is unnecessary in JSX)
@@ -38,58 +37,36 @@
  *   confirmAction, addRooms, scan, startScan, remember, save, render, notify, current, room,
  *   target, city, cities, placeKey, state (=project), tab
  *                                                        → import from app/commands and app/store
- *   getSummary, how, toggles, toggleOn, setToggle, unitText, unitType (advice)
- *                                                        → app/format + store.evaluate
  *   LegacyHtml             StudioPage tool strip        → render the converted <ToolStrip/>
  *   LegacyPage             DesignPage, RoomsPage        → render the converted page body
  *   data-action / data-tool / data-period / data-turn / data-room / data-delete clicks and the
  *   #sun-time / #sun-date / [data-room-side] inputs are dispatched ONLY inside elements marked
- *   `data-legacy` (legacy dialogs, legacy pages, the schedule and tool strip hosts).
+ *   `data-legacy` (legacy dialogs, legacy pages and the tool strip host).
  *                                                        → onClick / onChange handlers
  */
 import { useEffect, useRef } from 'react';
 import { createIcons, icons } from 'lucide';
 import { Thermal } from '@riwaq/model';
 import type { Room } from '@riwaq/shared';
-import { createAdvice } from '../features/advice';
-import { createSchedule } from '../features/schedule';
 import { createSharing } from '../features/sharing';
 import { createInsights } from '../features/impact';
 import { createDesigner } from '../routes/design';
-import { RoomCamera } from '../features/scan/capture';
 import { SitePicker } from '../features/location';
 import { RiwaqScene } from '../features/twin/scene';
 import { roomsView } from '../routes/rooms/render';
 import { RiwaqInstall } from '../lib/offline';
 import * as Rooms from '../routes/rooms/data';
-import {
-  addRooms,
-  commands,
-  confirmAction,
-  openRoom,
-  removeRoom,
-  scan,
-  setPeriod,
-  startScan,
-} from './commands';
+import { addRooms, commands, confirmAction, openRoom, removeRoom, setPeriod } from './commands';
 import { modal } from './dialog';
 import {
-  clock,
   dayOfYear,
   digits,
   esc,
   fmt,
   hourText,
   hours,
-  how,
   impactFigures,
   monthName,
-  setToggle,
-  toggleOn,
-  toggles,
-  unitText,
-  unitType,
-  type Toggle,
   type Totals,
 } from './format';
 import {
@@ -103,7 +80,6 @@ import {
   project,
   remember,
   render,
-  room,
   save,
   studio,
   target,
@@ -115,11 +91,8 @@ import {
 type Legacy = {
   designer: { render(): void; update(): void };
   insights: { bar(): string; open(id: string): void };
-  advice: { advice(): void; acInfo(): void };
-  schedule: { dayPlan(): void; requestForecast(): void };
   sharing: { share(): void; previewImport(data: unknown): void };
   locations: { open(): void; automatic(): void; label(): void };
-  capture: { recorder(): void; largeCode(): void; stop(): void };
   install(): void;
   toggleExpand(): void;
 };
@@ -298,7 +271,6 @@ function installDispatcher() {
 export function initLegacy() {
   const el = modal();
   const state = project as any;
-  const getSummary = () => evaluate(room(), city());
   const shared = {
     $,
     state,
@@ -314,7 +286,6 @@ export function initLegacy() {
     drawIcons,
     icon,
   };
-  const capture = RoomCamera({ modal: el, $, dialog, icon, action, scan, startScan });
   const insights = createInsights({
     ...shared,
     target,
@@ -335,38 +306,6 @@ export function initLegacy() {
     sunlight,
     tools: () => insights.bar(),
     showImpact,
-  });
-  const advice = createAdvice({
-    ...shared,
-    getSummary,
-    how,
-    room,
-    toggles,
-    toggleOn: (r: Room, k: Toggle) => toggleOn(r, k),
-    setToggle: (r: Room, k: Toggle, on: boolean) => setToggle(r, k, on, current()),
-    evaluate: Thermal.evaluate,
-    digits,
-    clock,
-    directions: Thermal.directions,
-    action,
-    current,
-    render,
-    equipment: Thermal.equipment,
-    unitText,
-    unitType: () => unitType(room(), getSummary()),
-  });
-  const schedule = createSchedule({
-    room,
-    city,
-    evaluate: Thermal.evaluate,
-    $,
-    esc,
-    action,
-    clock,
-    fmt,
-    directions: Thermal.directions,
-    drawIcons,
-    icon,
   });
   const sharing = createSharing({
     ...shared,
@@ -389,11 +328,8 @@ export function initLegacy() {
   Object.assign(legacy, {
     designer,
     insights,
-    advice,
-    schedule,
     sharing,
     locations,
-    capture,
     install: () => RiwaqInstall(dialog, arabic),
     toggleExpand: toggleExpandLegacy,
   } satisfies Legacy);
