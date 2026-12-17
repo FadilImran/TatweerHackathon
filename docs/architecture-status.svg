@@ -231,8 +231,8 @@
 <rect x="1715.2" y="386" width="36.8" height="16" rx="8" fill="#2E7D32"/>
 <text x="1733.6" y="397.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
 <text x="1382" y="399" font-size="14" font-weight="700" fill="#1F2933">Committed + pushed</text>
-<text x="1382" y="418" font-size="12" fill="#3E4C59">Monorepo on branch riwaq-system on GitHub; master still</text>
-<text x="1382" y="433" font-size="12" fill="#3E4C59">holds the old app</text>
+<text x="1382" y="418" font-size="12" fill="#3E4C59">riwaq-system is the default branch; the old app lives on</text>
+<text x="1382" y="433" font-size="12" fill="#3E4C59">legacy-prototype</text>
 <rect x="1370" y="448" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
 <rect x="1696.6" y="456" width="55.4" height="16" rx="8" fill="#C62828"/>
 <text x="1724.3" y="467.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">PARTIAL</text>

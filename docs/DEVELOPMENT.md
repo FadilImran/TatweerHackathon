@@ -76,7 +76,9 @@ The [Pages workflow](../.github/workflows/pages.yml) runs on every push to `riwa
 1. In **Settings → Pages**, set **Source** to **GitHub Actions**.
 2. In **Settings → Environments → github-pages**, allow deployments from `riwaq-system`. By default only the default branch can deploy.
 
-The published site replaces the old static prototype that Pages served from `master`.
+The published site replaced the old static prototype that Pages used to serve from `master`.
+
+**Branches.** `riwaq-system` is the default branch and holds the current system. The original static prototype is kept on the secondary branch `legacy-prototype`, which was formerly `master`. GitHub redirects links to `master` there.
 
 **Local check.** To try the guest build locally, run it from PowerShell, or prefix the command with `MSYS_NO_PATHCONV=1` in Git Bash so the base path is not rewritten:
 

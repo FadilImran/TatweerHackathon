@@ -186,3 +186,12 @@ This log starts with the local startup and accounts request. Add a new task sect
   - **Override removed.** A leftover `body` gradient in `styles/tour.css` was overriding the change, so I removed it.
 - **Verified.** Screenshots of the welcome screen, studio and rooms page at 1920px, and of a phone in Arabic, showed no page errors. Typecheck, lint, 88 of 88 unit tests, the build and 51 of 51 browser tests pass.
 
+## Task 14. Make riwaq-system the main branch
+
+- **Done.**
+  - **Default branch.** On GitHub, `riwaq-system` is now the default, so visitors and clones get the current system.
+  - **Old branch.** `master` is renamed to `legacy-prototype` and kept as a secondary branch with the original static prototype (`20428bb`). GitHub redirects links to `master` there.
+  - **Pages.** The Pages demo was unaffected, because it deploys from `riwaq-system` through Actions.
+  - **Local copy.** Local `master` is renamed and tracks `origin/legacy-prototype`, and `origin/HEAD` points to `riwaq-system`.
+  - **Docs.** `DEVELOPMENT.md` and the architecture diagram describe the new branch layout.
+
