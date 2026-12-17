@@ -15,7 +15,6 @@ import { Layout } from './app/Layout';
 import { Welcome } from './routes/settings/Welcome';
 import { bootStudio } from './app/boot';
 import { route } from './app/commands';
-import { legacy } from './app/legacy';
 import { useStudio, type Tab } from './app/store';
 import { StudioPage } from './routes/studio/StudioPage';
 import { RoomsPage } from './routes/rooms/RoomsPage';
@@ -39,7 +38,6 @@ function Shell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [ready, setReady] = useState(false);
   const tab = useStudio((s) => s.tab);
-  const version = useStudio((s) => s.version);
   useEffect(() => {
     const page: Tab = path.endsWith('/design') ? 'design' : path.endsWith('/rooms') ? 'rooms' : 'studio';
     if (booted) route(page);
@@ -52,8 +50,7 @@ function Shell() {
   useEffect(() => {
     if (!ready) return;
     document.body.classList.toggle('room-list', tab === 'rooms');
-    legacy.locations.label();
-  }, [ready, tab, version]);
+  }, [ready, tab]);
   const Page = tab === 'design' ? DesignPage : tab === 'rooms' ? RoomsPage : StudioPage;
   return (
     <Layout>

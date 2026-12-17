@@ -1,8 +1,11 @@
 import * as V from 'three';
-import { Thermal as T, House } from '@riwaq/model';
-export const { evaluate, layout, directions } = House;
-export function draw(target, model, entries, fmt, esc) {
-  const { spaces, links } = model;
+import { House } from '@riwaq/model';
+import type { Entry } from '../../app/store';
+export type HouseModel = ReturnType<typeof House.evaluate>;
+
+export function mountHouseScene(view: HTMLDivElement, model: HouseModel, entries: Entry[]) {
+  const { spaces } = model;
+  const { directions } = House;
   const minX = Math.min(...spaces.map((a) => a.x - a.w / 2)),
     maxX = Math.max(...spaces.map((a) => a.x + a.w / 2));
   const minZ = Math.min(...spaces.map((a) => a.z - a.d / 2)),
@@ -11,28 +14,11 @@ export function draw(target, model, entries, fmt, esc) {
     cz = (maxZ + minZ) / 2;
   const w = maxX - minX,
     d = maxZ - minZ;
-  target.innerHTML = `<div class="row"><h2>Whole-house twin</h2><button class="btn" id="walk-home">Walk inside</button></div>
-      <p class="sub">Doorways and camera headings suggest room connections. Adjust each direction below. Shared walls exchange heat according to the temperature difference.</p>
-      <div class="house-frame"><div id="home-view"></div><div id="walk-label"></div></div>
-      <div class="home-nav">${spaces.map((a) => `<button class="btn" data-enter="${a.i}">${esc(a.r.name)}</button>`).join('')}</div>
-      <div class="house-details"><svg viewBox="${minX - 0.3} ${minZ - 0.3} ${w + 0.6} ${d + 0.6}" role="img" aria-label="Connected floor plan">
-      ${spaces.map((a) => `<rect x="${a.x - a.w / 2}" y="${a.z - a.d / 2}" width="${a.w}" height="${a.d}" fill="#f6e6c9" stroke="#234e43" stroke-width=".065"/><text x="${a.x}" y="${a.z}" text-anchor="middle" font-size="${Math.min(0.5, a.w / (a.r.name.length * 0.62 + 2))}">${a.i + 1} ${esc(a.r.name)}</text>`).join('')}
-      ${links.map((l) => `<rect x="${l.x - (l.side % 2 ? 0.09 : l.width / 2)}" y="${l.z - (l.side % 2 ? l.width / 2 : 0.09)}" width="${l.side % 2 ? 0.18 : l.width}" height="${l.side % 2 ? l.width : 0.18}" fill="#dd9641"/>`).join('')}</svg>
-      <div>${spaces
-        .slice(1)
-        .map(
-          (s) =>
-            `<label class="field">${s.i + 1}. ${esc(s.r.name)} ← ${esc(spaces[s.parent].r.name)} ${s.inferred ? '· scan' : '· layout'}<select data-room-side="${s.i}">${T.directions.map((name, j) => `<option value="${j}" ${s.side === j ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`,
-        )
-        .join('')}</div></div>
-      <p>${fmt(spaces.reduce((s, a) => s + a.shared.reduce((x, y) => x + y, 0), 0) / 2, 1)} m² shared walls · ${fmt(model.total.energy)} kWh/year</p>`;
-  const view = target.querySelector('#home-view');
-  let renderer;
+  let renderer: V.WebGLRenderer;
   try {
     renderer = new V.WebGLRenderer({ antialias: true, alpha: true });
   } catch {
-    view.textContent = '3D needs WebGL. Use the floor plan below.';
-    return () => {};
+    return null;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
   view.append(renderer.domElement);
@@ -42,8 +28,8 @@ export function draw(target, model, entries, fmt, esc) {
   const sun = new V.DirectionalLight(0xffffff, 1.7);
   sun.position.set(-3, 7, 5);
   scene.add(sun);
-  const walls = [];
-  function cube(x, y, z, b, h, depth, color) {
+  const walls: { wall: V.Mesh; height: number; base: number }[] = [];
+  function cube(x: number, y: number, z: number, b: number, h: number, depth: number, color: number) {
     const m = new V.Mesh(new V.BoxGeometry(b, h, depth), new V.MeshStandardMaterial({ color }));
     m.position.set(x, y, z);
     scene.add(m);
@@ -57,7 +43,7 @@ export function draw(target, model, entries, fmt, esc) {
       const span = dx ? a.d : a.w;
       const door = a.openings.find((o) => o.side === side);
       const offset = door ? (dx ? door.z - a.z : door.x - a.x) : 0;
-      function wall(lo, hi, base, height) {
+      function wall(lo: number, hi: number, base: number, height: number) {
         const mid = (lo + hi) / 2;
         const wall = cube(
           a.x + (dx * a.w) / 2 + (dx ? 0 : mid),
@@ -91,7 +77,7 @@ export function draw(target, model, entries, fmt, esc) {
     }
     const objects = entries[a.i].reconstruction?.objects || [];
     for (const o of objects) {
-      let size = {
+      const dimensions: Record<string, [number, number, number]> = {
         Bed: [1.7, 0.55, 2],
         Table: [1.1, 0.6, 0.7],
         Desk: [1.3, 0.78, 0.7],
@@ -100,16 +86,18 @@ export function draw(target, model, entries, fmt, esc) {
         Plant: [0.4, 1, 0.4],
         Wardrobe: [1.2, 2, 0.6],
         Fridge: [0.7, 1.8, 0.7],
-      }[o.label];
-      if (!size) continue;
-      size = size.map((n) => n * (o.scale || 1));
-      const angle = (o.angle * Math.PI) / 180,
+      };
+      const original = dimensions[o.label];
+      if (!original) continue;
+      const scale = o.scale || 1;
+      const size: [number, number, number] = [original[0] * scale, original[1] * scale, original[2] * scale];
+      const angle = ((o.angle ?? 0) * Math.PI) / 180,
         rot = (a.r.facing * Math.PI) / 2;
       const [u, v] = o.position || [
         Math.sin(angle) * (o.radius ?? 0.3),
         -Math.cos(angle) * (o.radius ?? 0.3),
       ];
-      const bounded = (n, span, s) =>
+      const bounded = (n: number, span: number, s: number) =>
         Math.sign(n) * Math.min(Math.abs(n * span), Math.max(0, (span - s) / 2 - 0.05));
       const m = cube(
         a.x + bounded(u * Math.cos(rot) - v * Math.sin(rot), a.w, size[0]),
@@ -118,14 +106,14 @@ export function draw(target, model, entries, fmt, esc) {
         ...size,
         o.color ?? 0xb98158,
       );
-      m.rotation.y = -rot - (Math.round(o.angle / 90) * Math.PI) / 2;
+      m.rotation.y = -rot - (Math.round((o.angle ?? 0) / 90) * Math.PI) / 2;
     }
   }
   let yaw = 0,
     pitch = 0,
     index = -1,
-    last,
-    frame;
+    last: PointerEvent | null = null,
+    frame = 0;
   function render() {
     const width = view.clientWidth,
       height = view.clientHeight;
@@ -140,7 +128,7 @@ export function draw(target, model, entries, fmt, esc) {
     cam.updateProjectionMatrix();
     renderer.render(scene, cam);
   }
-  function enter(next) {
+  function enter(next: number) {
     cancelAnimationFrame(frame);
     const prior = spaces[index],
       room = spaces[next];
@@ -151,12 +139,6 @@ export function draw(target, model, entries, fmt, esc) {
       wall.scale.y = index >= 0 ? 1 : Math.min(0.85 / height, 1);
       wall.position.y = base + (height * wall.scale.y) / 2;
     }
-    target.querySelector('#walk-home').textContent = index < 0 ? 'Walk inside' : 'Overview';
-    const label = target.querySelector('#walk-label');
-    label.innerHTML =
-      index < 0
-        ? 'Drag to orbit'
-        : `<strong>${esc(room.r.name)}</strong> ${room.openings.map((o) => `<button data-enter="${o.other}">→ ${esc(spaces[o.other].r.name)}</button>`).join('')}`;
     if (!room) {
       yaw = 0.35;
       render();
@@ -164,7 +146,9 @@ export function draw(target, model, entries, fmt, esc) {
     }
     const focus = door
       ? { x: room.x - door.x, z: room.z - door.z }
-      : { x: room.openings[0].x - room.x, z: room.openings[0].z - room.z };
+      : room.openings.length
+        ? { x: room.openings[0].x - room.x, z: room.openings[0].z - room.z }
+        : { x: 0, z: -1 };
     yaw = Math.atan2(focus.x, -focus.z);
     pitch = -0.13;
     const end = new V.Vector3(room.x, 1.5, room.z);
@@ -176,7 +160,7 @@ export function draw(target, model, entries, fmt, esc) {
     const start = cam.position.clone(),
       middle = new V.Vector3(door.x, 1.5, door.z),
       time = performance.now();
-    function walk(now) {
+    function walk(now: number) {
       const t = Math.min(1, (now - time) / 1150);
       if (t < 0.5) cam.position.lerpVectors(start, middle, t * 2);
       else cam.position.lerpVectors(middle, end, t * 2 - 1);
@@ -185,12 +169,6 @@ export function draw(target, model, entries, fmt, esc) {
     }
     frame = requestAnimationFrame(walk);
   }
-  target.onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.id === 'walk-home') enter(index < 0 ? 0 : -1);
-    if (b.dataset.enter !== undefined) enter(+b.dataset.enter);
-  };
   view.onpointerdown = (e) => {
     view.setPointerCapture(e.pointerId);
     last = e;
@@ -206,14 +184,23 @@ export function draw(target, model, entries, fmt, esc) {
   const observer = new ResizeObserver(render);
   observer.observe(view);
   enter(-1);
-  return () => {
-    observer.disconnect();
-    cancelAnimationFrame(frame);
-    scene.traverse((m) => {
-      m.geometry?.dispose();
-      m.material?.dispose();
-    });
-    renderer.dispose();
-    target.onclick = null;
+  return {
+    enter,
+    dispose() {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      scene.traverse((m) => {
+        if (m instanceof V.Mesh) {
+          m.geometry.dispose();
+          if (Array.isArray(m.material)) m.material.forEach((material: V.Material) => material.dispose());
+          else m.material.dispose();
+        }
+      });
+      renderer.dispose();
+      renderer.domElement.remove();
+      view.onpointerdown = null;
+      view.onpointermove = null;
+      view.onlostpointercapture = null;
+    },
   };
 }

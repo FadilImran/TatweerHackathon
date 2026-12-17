@@ -2,8 +2,8 @@ import { ArrowDownRight, ArrowUpRight, Calculator, Droplets, Info, Leaf, Wallet,
 import { Action } from '../../app/Action';
 import { Icon } from '../../app/Icon';
 import { help, setPeriod } from '../../app/commands';
-import { digits, impactFigures, monthName } from '../../app/format';
-import { project, type Stats } from '../../app/store';
+import { digits, impactFigures, monthName, type Totals } from '../../app/format';
+import { project } from '../../app/store';
 
 const symbols = { zap: Zap, leaf: Leaf, wallet: Wallet, droplets: Droplets };
 
@@ -30,7 +30,7 @@ export function PeriodOptions() {
 }
 
 /** "Estimated impact": period switch, the four figures and everyday equivalents. */
-export function ImpactPanel({ now, base, subject }: { now: Stats; base: Stats; subject: string }) {
+export function ImpactPanel({ now, base, subject }: { now: Totals; base: Totals; subject: string }) {
   const { stats, equivalents } = impactFigures(now, base);
   return (
     <section className="impact panel" id="impact">

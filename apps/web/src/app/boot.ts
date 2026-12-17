@@ -1,7 +1,8 @@
 import { activate, setStudio } from '../lib/sync';
 import { api, type User } from '../lib/api';
 import { configureCommands, reload, reset, route } from './commands';
-import { initLegacy, legacy } from './legacy';
+import { initLegacy } from './legacy';
+import { automaticLocation } from '../features/location/weather';
 import { snapshot, type Tab } from './store';
 
 /**
@@ -18,6 +19,6 @@ export function bootStudio(page: Tab, navigate: (tab: Tab) => void) {
       () => undefined,
     );
     if (user) await activate(user);
-    else legacy.locations.automatic();
+    else void automaticLocation();
   })();
 }

@@ -10,11 +10,7 @@
  *                    routes/advisor, routes/bills, routes/connect, features/sunpath
  *   createAdvice     features/advice      → `legacy.advice`     (advice, acInfo)
  *   createSchedule   features/schedule    → `legacy.schedule`   (dayPlan, requestForecast)
- *   createSharing    features/sharing     → `legacy.sharing`    (share, previewImport)
- *   SitePicker       features/location    → `legacy.locations`  (open, automatic, label)
  *   RoomCamera       features/scan/capture→ `legacy.capture`    (recorder, largeCode, stop)
- *   roomsView        routes/rooms/render + features/house → rendered by <LegacyPage page="rooms">
- *   RiwaqInstall     lib/offline          → `legacy.install()`
  *
  * Bridge exports, who uses them, and what a converted (React) module should use instead:
  *   legacy                 commands, Layout, pages      → import the converted module directly
@@ -23,27 +19,26 @@
  *   modal (dep)            all legacy modules           → closeDialog(), onDialogClose() from app/dialog;
  *                                                          `replaceview` → a React effect cleanup
  *   $ (dep)                all legacy modules           → refs / React state
- *   action(id, label, icon, cls)  advice, schedule, sharing, location, capture, design, rooms
+ *   action(id, label, icon, cls)  advice, schedule, capture, design
  *                                                        → <Action> (app/Action) with onClick
  *   icon(name), drawIcons()  all legacy modules         → <Icon icon={LucideIcon}/> (app/Icon)
  *   esc, fmt, clock, digits, hours  all                 → app/format (esc is unnecessary in JSX)
- *   select / numeric / checkbox (HTML strings)  design, impact, location
+ *   select / numeric / checkbox (HTML strings)  design, impact
  *                                                        → <Select>/<Numeric>/<Checkbox> in app/fields
- *   impactPanel() (HTML)   design, rooms                → <ImpactPanel> (routes/studio/ImpactPanel)
- *   figures(now, base) (HTML, also fills #equiv)  rooms → <ImpactPanel now base> (renders figures)
+ *   impactPanel() (HTML)   design                       → <ImpactPanel> (routes/studio/ImpactPanel)
+ *   figures(now, base) (HTML, also fills #equiv)  design → <ImpactPanel now base> (renders figures)
  *   showImpact(now, base)  design                       → render <ImpactPanel now base>; the mobile
  *                                                          bar reads `useStudio().impact` (set it)
  *   sunlight() (HTML)      design                       → <Sunlight> (routes/studio/Sunlight)
- *   floorPlan(r) (HTML)    rooms (RoomList thumbnails)  → <FloorPlan r> (routes/studio/FloorPlan)
- *   confirmAction, addRooms, scan, startScan, remember, save, render, notify, current, room,
- *   target, city, cities, placeKey, state (=project), tab
+ *   confirmAction, scan, startScan, remember, save, render, notify, current, room,
+ *   target, city, state (=project)
  *                                                        → import from app/commands and app/store
  *   getSummary, how, toggles, toggleOn, setToggle, unitText, unitType (advice)
  *                                                        → app/format + store.evaluate
  *   LegacyHtml             StudioPage tool strip        → render the converted <ToolStrip/>
- *   LegacyPage             DesignPage, RoomsPage        → render the converted page body
- *   data-action / data-tool / data-period / data-turn / data-room / data-delete clicks and the
- *   #sun-time / #sun-date / [data-room-side] inputs are dispatched ONLY inside elements marked
+ *   LegacyPage             DesignPage                   → render the converted page body
+ *   data-action / data-tool / data-period / data-turn clicks and the
+ *   #sun-time / #sun-date inputs are dispatched ONLY inside elements marked
  *   `data-legacy` (legacy dialogs, legacy pages, the schedule and tool strip hosts).
  *                                                        → onClick / onChange handlers
  */
@@ -53,25 +48,13 @@ import { Thermal } from '@riwaq/model';
 import type { Room } from '@riwaq/shared';
 import { createAdvice } from '../features/advice';
 import { createSchedule } from '../features/schedule';
-import { createSharing } from '../features/sharing';
 import { createInsights } from '../features/impact';
 import { createDesigner } from '../routes/design';
+import { openLocationAt } from '../features/location/SitePicker';
 import { RoomCamera } from '../features/scan/capture';
-import { SitePicker } from '../features/location';
 import { RiwaqScene } from '../features/twin/scene';
-import { roomsView } from '../routes/rooms/render';
-import { RiwaqInstall } from '../lib/offline';
 import * as Rooms from '../routes/rooms/data';
-import {
-  addRooms,
-  commands,
-  confirmAction,
-  openRoom,
-  removeRoom,
-  scan,
-  setPeriod,
-  startScan,
-} from './commands';
+import { commands, confirmAction, scan, setPeriod, startScan } from './commands';
 import { modal } from './dialog';
 import {
   clock,
@@ -94,12 +77,10 @@ import {
 } from './format';
 import {
   arabic,
-  cities,
   city,
   current,
   evaluate,
   notify,
-  placeKey,
   project,
   remember,
   render,
@@ -117,10 +98,7 @@ type Legacy = {
   insights: { bar(): string; open(id: string): void };
   advice: { advice(): void; acInfo(): void };
   schedule: { dayPlan(): void; requestForecast(): void };
-  sharing: { share(): void; previewImport(data: unknown): void };
-  locations: { open(): void; automatic(): void; label(): void };
   capture: { recorder(): void; largeCode(): void; stop(): void };
-  install(): void;
   toggleExpand(): void;
 };
 export const legacy = {} as Legacy;
@@ -213,39 +191,6 @@ export function showImpact(now: Stats, base: Stats) {
   if (target) target.innerHTML = figures(now, base);
   drawIcons();
 }
-/** HTML version of <FloorPlan> for the legacy room list thumbnails. */
-export function floorPlan(r: Room) {
-  const unit = Thermal.equipment(evaluate(r, city()).peak);
-  const scale = Math.min(390 / Math.max(r.width, r.depth), 245 / Math.min(r.width, r.depth));
-  const w = r.width * scale,
-    h = r.depth * scale;
-  const rotation = r.facing * 90;
-  const length = (r.glass / (r.height * r.width)) * w;
-  const edge = Math.min(285 / Math.max(r.width, r.depth) / scale, 1);
-  const wallCount = Math.min(6, unit.count);
-  const indoorUnits = Array.from({ length: wallCount }, (_, i) => {
-    const x = ((i + 1) * w) / (wallCount + 1) - w / 2;
-    const width = Math.min(48, (w / (wallCount + 1)) * 0.75);
-    return `<g transform="translate(${x} ${h / 2 - 9})"><rect x="${-width / 2}" y="-6" rx="3" width="${width}" height="11" fill="#228c7e"/>
-      <path d="M0 -10v-${Math.min(h * 0.33, 55)}m-5 6 5-6 5 6" stroke="#228c7e" stroke-width="2" fill="none"/></g>`;
-  }).join('');
-  return `<svg viewBox="0 0 600 404" role="img" aria-label="Plan, ${r.width} by ${r.depth} metres, main wall facing ${Thermal.directions[r.facing]}">
-      <g transform="translate(300,204) scale(${edge}) rotate(${rotation})">
-      <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" stroke="#42615d" stroke-width="7" fill="#fffefa"/>
-      ${
-        length
-          ? `<path d="M${-length / 2},${-h / 2}h${length}" stroke="#e6934f" stroke-width="8"/>
-      <path d="M${-length / 2},${-h / 2 + 6}h${length}" stroke="#e6934f" stroke-width="2"/>`
-          : ''
-      }
-      ${length && r.shade ? `<path d="M${-length / 2},${-h / 2 - 13}h${length}" stroke="#9c754f" stroke-dasharray="5,2" stroke-width="5"/>` : ''}
-      ${indoorUnits}
-      <g fill="#40635e" font-size="16" text-anchor="middle"><text x="0" y="${-h / 2 - 24}" transform="rotate(${rotation === 180 ? 180 : 0} 0 ${-h / 2 - 24})">${r.width} m</text>
-      <text transform="translate(${-w / 2 - 19},0) rotate(${rotation === 270 ? 90 : -90})">${r.depth} m</text></g></g>
-      <text x="300" y="209" font-size="18" text-anchor="middle" font-weight="650" fill="#274d47">${fmt(r.width * r.depth, 1)} m²</text>
-      <g font-size="13" fill="#54706b"><rect x="197" y="379" width="16" height="6" fill="#e6934f"/><text x="220" y="387">Window</text>
-      <rect x="310" y="379" width="16" height="6" fill="#228c7e"/><text x="333" y="387">AC zone</text></g></svg>`;
-}
 /** Expand / collapse the design lab's legacy visual. */
 function toggleExpandLegacy() {
   const visual = $('visual');
@@ -272,8 +217,6 @@ function installDispatcher() {
     }
     if (d.turn) RiwaqScene.rotate(Math.PI / 4);
     if (d.period) setPeriod(d.period);
-    if (d.room !== undefined) openRoom(Number(d.room));
-    if (d.delete !== undefined) removeRoom(Number(d.delete));
   });
   document.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
@@ -285,11 +228,6 @@ function installDispatcher() {
     if (el.id === 'sun-date' && el.value) {
       useStudio.setState({ shadowDate: el.value });
       updateSun();
-    }
-    if (el.dataset.roomSide) {
-      project.rooms[+el.dataset.roomSide].side = +el.value;
-      save();
-      render();
     }
   });
 }
@@ -325,6 +263,7 @@ export function initLegacy() {
   });
   const designer = createDesigner({
     ...shared,
+    openLocationAt,
     action,
     select,
     numeric,
@@ -368,33 +307,12 @@ export function initLegacy() {
     drawIcons,
     icon,
   });
-  const sharing = createSharing({
-    ...shared,
-    directions: Thermal.directions,
-    current,
-    action,
-    cities,
-    addRooms,
-  });
-  const locations = SitePicker({
-    ...shared,
-    cities,
-    placeKey,
-    tab: () => studio().tab,
-    action,
-    numeric,
-    select,
-    render,
-  });
   Object.assign(legacy, {
     designer,
     insights,
     advice,
     schedule,
-    sharing,
-    locations,
     capture,
-    install: () => RiwaqInstall(dialog, arabic),
     toggleExpand: toggleExpandLegacy,
   } satisfies Legacy);
   installDispatcher();
@@ -409,28 +327,18 @@ export function LegacyHtml({ html }: { html: string }) {
   }, [html]);
   return <div data-legacy="" style={{ display: 'contents' }} ref={ref} />;
 }
-/**
- * Page shell for a legacy page: React owns `<main id="main">`, the legacy module owns its
- * children. Re-rendered on every full `render()`. Runs in a microtask so legacy code that
- * calls `flushSync` (RoomList) runs outside React's commit phase.
- */
-export function LegacyPage({ page }: { page: 'design' | 'rooms' }) {
+/** The Design Lab shell until its React conversion is merged. */
+export function LegacyPage({ page }: { page: 'design' }) {
   const renderSeq = useStudio((s) => s.renderSeq);
   useEffect(() => {
     let live = true;
-    let release: (() => void) | undefined;
     queueMicrotask(() => {
       if (!live) return;
       RiwaqScene.release();
       if (page === 'design') legacy.designer.render();
-      else {
-        release = roomsView({ state: project, city, $, esc, action, fmt, floorPlan, impactPanel, figures });
-        drawIcons();
-      }
     });
     return () => {
       live = false;
-      release?.();
       if (page === 'design') RiwaqScene.release();
     };
   }, [renderSeq, page]);

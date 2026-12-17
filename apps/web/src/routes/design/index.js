@@ -24,6 +24,7 @@ export const createDesigner = function (api) {
     sunlight,
     tools,
     showImpact,
+    openLocationAt,
     drawIcons,
   } = api;
   const { evaluate, baseRoom, directions, wallTypes, glazing } = Thermal;
@@ -107,11 +108,8 @@ export const createDesigner = function (api) {
  <div class="method-row"><span>Compare with your starting design at the same location.</span>${btn('baseline', 'Use current design as baseline', 'flag', 'textbtn')}</div>`;
     $('site-coords').onsubmit = (e) => {
       e.preventDefault();
-      const lat = e.currentTarget.elements.lat.value,
-        lon = e.currentTarget.elements.lon.value;
-      document.querySelector('.lab-heading [data-action="location"]').click();
-      $('query').value = lat + ', ' + lon;
-      modal.querySelector('[data-action="search"]').click();
+      const { lat, lon } = e.currentTarget.elements;
+      openLocationAt(lat.valueAsNumber, lon.valueAsNumber);
     };
     update();
   }

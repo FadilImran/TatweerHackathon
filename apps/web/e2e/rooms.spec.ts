@@ -99,3 +99,14 @@ test('quick locations, coordinate search and draggable map pin update the locati
   await page.getByRole('button', { name: /Use Abu Dhabi weather/ }).click();
   await expect(page.locator('#city')).toContainText('nearby weather');
 });
+
+test('design site coordinates open the location picker at the requested pin', async ({ page }) => {
+  await page.locator('nav a[href$=design]').click();
+  const site = page.locator('#site-coords');
+  await site.locator('[name=lat]').fill('24.45');
+  await site.locator('[name=lon]').fill('54.39');
+  await site.getByRole('button', { name: 'Analyse site' }).click();
+  await expect(page.locator('#dialog-title')).toHaveText('Choose a building site');
+  await expect(page.locator('#rates [name=latitude]')).toHaveValue('24.45');
+  await expect(page.locator('#rates [name=longitude]')).toHaveValue('54.39');
+});
