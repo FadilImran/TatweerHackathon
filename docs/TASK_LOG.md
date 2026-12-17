@@ -70,7 +70,10 @@ This log starts with the local startup and accounts request. Add a new task sect
 
 - [x] **Phase 0. Test setup.** `E2E_PORT_BASE` and `E2E_WEB_PORT` move the Playwright ports so agents can run suites side by side. The defaults are unchanged. Verified on alternate ports, 9 of 9 passed.
 - [ ] **Phase 1a. Studio core.** Move `app/studio.js` to React: a state store, Studio, Rooms and Design page shells, a React dialog host, and the studio dialogs (edit room, choose room, scan and review, help, refine 3D, window, home plan, confirm). Feature modules not yet converted keep working through a temporary bridge.
-- [ ] **Phase 1b. Engines to TypeScript.** `features/twin/scene`, `features/scan/{vision,geometry,reconstruction}`, `workers/stitch`, `routes/rooms/data`, `i18n`. No behaviour change.
+- [x] **Phase 1b. Engines to TypeScript.** `features/twin/scene`, `features/scan/{vision,geometry,reconstruction}`, `workers/stitch`, `routes/rooms/data` and `i18n` are now TypeScript, with no behaviour change and no caller edits. Shared scan types are in `features/scan/types.ts`, and `@types/three` is a dev dependency. Merged into `riwaq-system`. Verified after the merge: typecheck, lint, 86 of 86 unit tests, the web build and 9 of 9 browser tests pass.
+  - **Follow-ups found while typing (not fixed).**
+    - Imported room files and share links pass `tariff` and `carbon` through without validation in `routes/rooms/data.ts`. These should be checked against the `Settings` schema.
+    - Reconstructed AC objects have no `source` frame, although `packages/model/src/house.ts` declares it required. This is harmless today.
 - [ ] **Phase 2a. Design lab.** `routes/design`
 - [ ] **Phase 2b. Tools strip.** `features/impact`, `features/sunpath`, `routes/advisor`, `routes/bills`, `routes/connect`
 - [ ] **Phase 2c. Rooms, location and sharing.** `routes/rooms`, `features/house`, `features/location`, `features/sharing`, `lib/offline`
