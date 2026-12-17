@@ -8,8 +8,7 @@
  *
  * Legacy modules created by `initLegacy()` and the `deps` they receive:
  *   createDesigner   routes/design        → `legacy.designer`   (render, update)
- *   createInsights   features/impact      → `legacy.insights`   (bar, open) — pulls in
- *                    routes/advisor, routes/bills, routes/connect, features/sunpath
+ *   legacy.insights.bar()                 → Design Lab adapter until Phase 2a uses <ToolStrip/>
  *   createSharing    features/sharing     → `legacy.sharing`    (share, previewImport)
  *   SitePicker       features/location    → `legacy.locations`  (open, automatic, label)
  *   roomsView        routes/rooms/render + features/house → rendered by <LegacyPage page="rooms">
@@ -37,7 +36,7 @@
  *   confirmAction, addRooms, scan, startScan, remember, save, render, notify, current, room,
  *   target, city, cities, placeKey, state (=project), tab
  *                                                        → import from app/commands and app/store
- *   LegacyHtml             StudioPage tool strip        → render the converted <ToolStrip/>
+ *   LegacyHtml             Design Lab tool strip        → render the converted <ToolStrip/>
  *   LegacyPage             DesignPage, RoomsPage        → render the converted page body
  *   data-action / data-tool / data-period / data-turn / data-room / data-delete clicks and the
  *   #sun-time / #sun-date / [data-room-side] inputs are dispatched ONLY inside elements marked
@@ -49,7 +48,7 @@ import { createIcons, icons } from 'lucide';
 import { Thermal } from '@riwaq/model';
 import type { Room } from '@riwaq/shared';
 import { createSharing } from '../features/sharing';
-import { createInsights } from '../features/impact';
+import { openTool, toolLabels } from '../features/impact/ToolStrip';
 import { createDesigner } from '../routes/design';
 import { SitePicker } from '../features/location';
 import { RiwaqScene } from '../features/twin/scene';
@@ -82,7 +81,6 @@ import {
   render,
   save,
   studio,
-  target,
   useStudio,
   type Stats,
 } from './store';
@@ -90,7 +88,7 @@ import {
 /* eslint-disable @typescript-eslint/no-explicit-any -- legacy modules are untyped JavaScript */
 type Legacy = {
   designer: { render(): void; update(): void };
-  insights: { bar(): string; open(id: string): void };
+  insights: { bar(): string };
   sharing: { share(): void; previewImport(data: unknown): void };
   locations: { open(): void; automatic(): void; label(): void };
   install(): void;
@@ -238,7 +236,7 @@ function installDispatcher() {
     const button = (e.target as Element).closest?.<HTMLElement>('button,[data-action]');
     if (!button?.closest('[data-legacy]')) return;
     const d = button.dataset;
-    if (d.tool) legacy.insights.open(d.tool);
+    if (d.tool) openTool(d.tool);
     if (d.action && Object.hasOwn(commands, d.action)) {
       e.preventDefault();
       commands[d.action]();
@@ -286,14 +284,30 @@ export function initLegacy() {
     drawIcons,
     icon,
   };
-  const insights = createInsights({
-    ...shared,
-    target,
-    render,
-    numeric,
-    select,
-    checkbox,
-  });
+  // Only the unconverted Design Lab needs an HTML host. The dialogs and Studio strip are React.
+  const toolIcons: Record<string, string> = {
+    annual: 'chart-column',
+    package: 'layers',
+    solar: 'sun',
+    billing: 'receipt',
+    comfort: 'thermometer-sun',
+    service: 'wrench',
+    sunpath: 'camera',
+    advisor: 'messages-square',
+    connect: 'wifi',
+    report: 'printer',
+  };
+  const insights = {
+    bar: () =>
+      '<div class="tool-strip" aria-label="Cooling tools">' +
+      toolLabels
+        .map(
+          ([id, en, ar]) =>
+            '<button data-tool="' + id + '">' + icon(toolIcons[id]) + (arabic() ? ar : en) + '</button>',
+        )
+        .join('') +
+      '</div>',
+  };
   const designer = createDesigner({
     ...shared,
     action,

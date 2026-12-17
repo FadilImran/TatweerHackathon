@@ -34,10 +34,10 @@ import {
   skipGuide,
 } from '../../app/commands';
 import { clock, digits, fmt, unitText, unitType } from '../../app/format';
-import { LegacyHtml, legacy } from '../../app/legacy';
 import { openEquipment } from '../../features/advice';
 import { SchedulePanel } from '../../features/schedule';
 import { openLargeCode, openRecorder } from '../../features/scan/capture';
+import { ToolStrip } from '../../features/impact/ToolStrip';
 import { city, current, evaluate, useProject, useStudio, type Entry, type Stats } from '../../app/store';
 import { CoolingSettings } from './Controls';
 import { Curve } from './Curve';
@@ -204,7 +204,7 @@ export function StudioPage() {
         <Sunlight hidden={!(['room', 'photo'].includes(view) && hasCanvas(entry, view))} />
         <CoolingSettings room={r} />
       </div>
-      <LegacyHtml html={legacy.insights.bar()} />
+      <ToolStrip />
       <ImpactPanel now={summary} base={base} subject="room settings" />
       <div className="bottom-grid">
         <section className="panel below chart">

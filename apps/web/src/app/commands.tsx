@@ -1,5 +1,6 @@
 import { Thermal } from '@riwaq/model';
 import type { Project as Saved } from '@riwaq/shared';
+import { openTool } from '../features/impact/ToolStrip';
 import { RoomScan } from '../features/scan/vision';
 import * as Reconstruction from '../features/scan/reconstruction';
 import { installLanguage } from '../i18n';
@@ -386,7 +387,7 @@ export function reset() {
 export const commands: Record<string, () => void> = {
   undo,
   homePlan,
-  package: () => legacy.insights.open('package'),
+  package: () => openTool('package'),
   nextStep,
   skipGuide,
   guide: startGuide,
