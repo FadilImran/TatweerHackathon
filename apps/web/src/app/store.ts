@@ -7,6 +7,7 @@ import { persist, snapshot as accountSnapshot, useSync } from '../lib/sync';
 import type { LocalProject, LocalRoom } from '../lib/db';
 import type { Reconstruction as ScanReconstruction } from '../features/scan/types';
 import type { SceneObject } from '../features/twin/scene';
+import { defaultDesign, type Drawing, type Survey } from '../routes/design/designModel';
 
 /**
  * Studio state.
@@ -41,7 +42,13 @@ export type Entry = Omit<LocalRoom, 'reconstruction'> & {
   aspect?: number;
   solar?: unknown;
 };
-export type Lab = NonNullable<LocalProject['lab']> & Record<string, unknown> & { locationMode?: string };
+export type Lab = NonNullable<LocalProject['lab']> & {
+  locationMode?: string;
+  site?: Survey | null;
+  building?: Survey | null;
+  drawing?: Drawing | null;
+  independent?: boolean;
+};
 export type Project = Omit<LocalProject, 'rooms' | 'lab'> & {
   rooms: Entry[];
   lab: Lab;
@@ -64,21 +71,22 @@ type StudioState = {
   shadowDate: string;
   canUndo: boolean;
   toast: string;
-  /** Latest figures pushed by a legacy page through showImpact (design lab). */
+  /** Latest Design Lab figures for the mobile impact bar. */
   impact?: { now: Stats; base: Stats };
   dialog: DialogView | null;
 };
 
 export const cities: Record<string, City> = { ...presets };
 const starter = Thermal.baseRoom();
-export const project = {
+export const project: Project = {
   rooms: [{ base: starter, plan: { ...starter, temp: 24, shade: true, inverter: true }, sample: true }],
   active: 0,
   place: 'liwa',
   tariff: 0.27,
   carbon: 0.3,
   period: 'year',
-} as unknown as Project;
+  lab: { base: defaultDesign(), plan: defaultDesign(), place: 'liwa', site: null, building: null, saved: [] },
+};
 export const initialRooms: Entry[] = structuredClone(project.rooms);
 
 export const useStudio = create<StudioState>(() => ({

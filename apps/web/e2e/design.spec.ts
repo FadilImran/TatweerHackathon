@@ -45,7 +45,21 @@ test('design edits are saved as alternatives, can be loaded, and can be removed'
 });
 
 test('design sun and shadow controls update the preview time', async ({ page }) => {
-  await expect(page.locator('#lab-canvas')).toBeVisible();
+  await page.locator('nav a[href$="studio"]').click();
+  await expect(page.locator('#room-canvas')).toBeVisible();
+  await page.locator('nav a[href$="design"]').click();
+  const preview = page.locator('#lab-canvas');
+  await expect(preview).toBeVisible();
+  await expect
+    .poll(() => preview.evaluate((host) => !!host.querySelector('canvas') || !!host.textContent))
+    .toBe(true);
+  const canvas = preview.locator('canvas');
+  if (await canvas.count()) {
+    const snapshot = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+    const original = await snapshot();
+    await page.getByRole('button', { name: 'Rotate view' }).click();
+    await expect.poll(snapshot).not.toBe(original);
+  }
   const before = await page.locator('#sun-hour').textContent();
   await page.locator('#sun-time').fill('9.5');
   await expect(page.locator('#sun-hour')).not.toHaveText(before ?? '');

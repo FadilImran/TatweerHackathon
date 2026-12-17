@@ -280,10 +280,6 @@ export function changeView(view: string) {
   useStudio.setState({ view });
 }
 export function toggleExpand() {
-  if (studio().tab === 'design') {
-    legacy.toggleExpand();
-    return;
-  }
   const expanded = !studio().expanded;
   document.body.classList.toggle('expanded-view', expanded);
   useStudio.setState({ expanded });
@@ -345,7 +341,7 @@ export function route(next: Tab) {
 }
 
 function resetLab(data?: object) {
-  const lab = project.lab as Record<string, unknown>;
+  const lab = project.lab as unknown as Record<string, unknown>;
   for (const key of Object.keys(lab)) delete lab[key];
   Object.assign(lab, structuredClone(initialLab), data);
 }
