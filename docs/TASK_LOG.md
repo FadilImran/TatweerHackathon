@@ -84,8 +84,9 @@ This log starts with the local startup and accounts request. Add a new task sect
 - [x] **Phase 1b. Engines to TypeScript.** `features/twin/scene`, `features/scan/{vision,geometry,reconstruction}`, `workers/stitch`, `routes/rooms/data` and `i18n` are now TypeScript, with no behaviour change and no caller edits. Shared scan types are in `features/scan/types.ts`, and `@types/three` is a dev dependency. Merged into `riwaq-system`. Verified after the merge: typecheck, lint, 86 of 86 unit tests, the web build and 9 of 9 browser tests pass.
   - [x] **Fixed: unchecked imported rates.** `importData` in `routes/rooms/data.ts` now keeps an imported tariff of 0–99 AED/kWh and carbon of 0–10 kg/kWh, and drops anything else, including strings, NaN and Infinity. These are the same bounds the sharing module used when applying them. Unit tests cover valid, boundary and malformed values.
   - [x] **Fixed: reconstruction source type.** `source` is optional on reconstruction objects in `packages/model/src/house.ts`, matching suggested AC objects, which have no source frame. Ordering doors by source is unchanged.
-- [ ] **Phase 2a. Design lab.** `routes/design`
-- [ ] **Phase 2b. Tools strip.** `features/impact`, `features/sunpath`, `routes/advisor`, `routes/bills`, `routes/connect`
-- [ ] **Phase 2c. Rooms, location and sharing.** `routes/rooms`, `features/house`, `features/location`, `features/sharing`, `lib/offline`
-- [ ] **Phase 2d. Room advice, schedule and recorder.** `features/advice`, `features/schedule`, `features/scan/capture`
+- [ ] **Phase 2a. Design lab.** `routes/design`. Owner: Codex, on branch `phase-2a-design`.
+- [ ] **Phase 2b. Tools strip.** `features/impact`, `features/sunpath`, `routes/advisor`, `routes/bills`, `routes/connect`. Owner: Codex, on branch `phase-2b-tools`.
+- [ ] **Phase 2c. Rooms, location and sharing.** `routes/rooms`, `features/house`, `features/location`, `features/sharing`, `lib/offline`. Owner: Codex, on branch `phase-2c-rooms`.
+- [ ] **Phase 2d. Room advice, schedule and recorder.** `features/advice`, `features/schedule`, `features/scan/capture`. Owner: Claude.
+- [x] **Handover written.** [HANDOVER.md](../HANDOVER.md) splits Phase 2 between Codex (2a to 2c) and Claude (2d, merges and Phase 3). [AGENTS.md](../AGENTS.md) points Codex to it.
 - [ ] **Phase 3. Clean-up.** Remove the bridge, the global click handler, the `flushSync` mounts and the `lucide` DOM icons. Confirm no `.js` UI files remain. Run the full checks and update the docs.
