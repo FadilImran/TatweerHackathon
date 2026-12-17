@@ -3,7 +3,7 @@ import { AirVent, Blinds, BrickWall, Minus, PanelsTopLeft, Plus, RotateCcw, Spar
 import type { Room } from '@riwaq/shared';
 import { resetPlan, updateTemp } from '../../app/commands';
 import { how, setToggle, toggleOn } from '../../app/format';
-import { legacy } from '../../app/legacy';
+import { openAdvice } from '../../features/advice';
 import { commit, current, save } from '../../app/store';
 
 const controls = [
@@ -87,7 +87,7 @@ export function CoolingSettings({ room }: { room: Room }) {
           </label>
         ))}
       </div>
-      <button data-action="recommend" className="btn rec-button" onClick={() => legacy.advice.advice()}>
+      <button data-action="recommend" className="btn rec-button" onClick={() => openAdvice()}>
         <Sparkles />
         Explore cooling recommendations
       </button>
