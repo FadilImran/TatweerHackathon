@@ -86,6 +86,9 @@ test('sun camera releases video and orientation tracking when leaving the page',
       } as MediaStreamTrack,
     ];
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => stream });
+    // Some Chromium builds ask for motion-sensor permission, which headless runs never grant.
+    // Grant it so the test behaves the same in every browser.
+    Object.assign(DeviceOrientationEvent, { requestPermission: async () => 'granted' });
   });
   await tool(page, 'sunpath').click();
   const camera = page.locator('#use-camera');

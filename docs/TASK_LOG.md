@@ -166,3 +166,10 @@ This log starts with the local startup and accounts request. Add a new task sect
   - **By eye:** I looked at screenshots of the guest build on desktop and a phone, with no page errors.
   - **Checks:** typecheck, lint, 88 of 88 unit tests, the build and 51 of 51 browser tests pass.
 
+## Task 12. Fix the failing CI browser test
+
+- **What was wrong.** The Pages deploys succeeded. The red ✗ came from the separate CI workflow, which had failed on every push since the React migration merge. In each failing run, one browser test failed on GitHub's Linux runner: `tools.spec.ts`, "sun camera releases video and orientation tracking". The other 49 passed.
+- **Cause.** That runner's Chromium offers `DeviceOrientationEvent.requestPermission()`, and a headless run never grants it. The sun camera therefore correctly fell back to "Use manual controls", while the test expected sensor tracking. Locally, Edge does not offer the permission request, so the test passed. Running the suite with the browser forced to UTC ruled out the time zone.
+- **Fix.** The test now grants the motion-sensor permission explicitly, so it behaves the same in every browser. The app is unchanged.
+- **Verified locally.** 11 of 11 tool tests pass. Confirming on CI needs a push.
+
