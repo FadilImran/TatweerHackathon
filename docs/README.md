@@ -21,6 +21,7 @@ See [Development and deployment](DEVELOPMENT.md). The [original architecture pla
 | [Implementation status](IMPLEMENTATION_STATUS.md) | Completed work, test evidence, live verification gaps and pending engineering |
 | [What Riwaq does](riwaq-overview.png) ([SVG](riwaq-overview.svg)) | A one-page overview: who it helps, how it works, twelve things you can do and what users get |
 | [Architecture status diagram](architecture-status.png) ([SVG](architecture-status.svg)) | The planned system, coloured by what is done, built but unverified, and remaining |
+| [Hosting plan](HOSTING_PLAN.md) | Step-by-step plan and code changes to host the full system on Render or Railway, with email sign-in and AI keys |
 | [Future work](FUTURE_WORK.md) | The plan for regional analytics for utilities and planners, which is not in the current system |
 | [Production plan](PRODUCTION_PLAN.md) | Release scope, staging, data handling, validation and pilot acceptance checks |
 | [Task log](TASK_LOG.md) | Requested changes, progress, verification and follow-up work |

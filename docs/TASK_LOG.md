@@ -227,3 +227,16 @@ This log starts with the local startup and accounts request. Add a new task sect
   - **Code comment:** a stale comment about saved scans.
 - **Verified.** Typecheck, lint, 91 of 91 unit tests, the web build and 52 of 52 browser tests pass. The OpenAPI reference is regenerated, and every relative Markdown link resolves.
 
+## Task 17. Hosting plan for Render or Railway
+
+- **Done.** [HOSTING_PLAN.md](HOSTING_PLAN.md) plans hosting the full system on Render or Railway, keeping email sign-in, with AI keys added later.
+  - **Code changes, each with a check:**
+    - serve the web app from the API;
+    - a Content Security Policy that allows WebAssembly, blobs, map tiles and place search;
+    - production config rules that require SMTP but not Redis;
+    - the in-process job runner in production, with the startup session wipe limited to local mode, so deploys don't sign users out;
+    - `trustProxy`, binding to `0.0.0.0`, and migrations on deploy;
+    - build settings, a production test run, and platform config files.
+  - **Platform and operations:** email provider set-up, step-by-step deploys on Render and on Railway, an environment-variable table, the AI-key item, a live-site checklist, and operations during judging.
+  - **Three blockers found while preparing it:** Helmet's default security policy would block the app; tying the session wipe to the job runner would sign everyone out on every deploy; and without `trustProxy`, the rate limit would be shared by all visitors.
+
