@@ -48,16 +48,15 @@ test.describe('in-app recorder with a camera', () => {
     await expect(page.locator('#start-lens')).toBeVisible();
     await modal(page).getByRole('button', { name: 'Open camera' }).click();
     await expect(page.locator('#record-clip')).toBeVisible();
-    const live = () =>
-      page.evaluate(() => {
-        const video = document.querySelector<HTMLVideoElement>('#live');
-        const stream = video?.srcObject as MediaStream | null | undefined;
-        return !!stream?.getTracks().some((t) => t.readyState === 'live');
-      });
+    // Keep a handle on the camera stream, then check every track ends once the dialog closes.
+    const stream = await page.evaluateHandle(
+      () => document.querySelector<HTMLVideoElement>('#live')!.srcObject as MediaStream,
+    );
+    const live = () => stream.evaluate((s) => s.getTracks().some((t) => t.readyState === 'live'));
     expect(await live()).toBe(true);
     await page.keyboard.press('Escape');
     await expect(modal(page)).not.toHaveAttribute('open');
-    expect(await live()).toBe(false);
+    await expect.poll(live, { timeout: 2000 }).toBe(false);
   });
 });
 
