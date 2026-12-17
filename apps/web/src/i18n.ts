@@ -1,16 +1,25 @@
 import { i18n, ar as lookupData } from '@riwaq/i18n';
-export function installLanguage() {
+/** English and Arabic text of a node, so it can be restored when switching back. */
+interface Original {
+  en: string;
+  arabic: string;
+}
+export interface Language {
+  toggle: () => void;
+  translate: (text: string) => string;
+}
+export function installLanguage(): Language {
   const lookup = new Map(Object.entries(lookupData));
   const alternatives = [...lookup.keys()]
     .sort((a, b) => b.length - a.length)
     .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const pattern = new RegExp('(?<![A-Za-z])(?:' + alternatives.join('|') + ')(?![A-Za-z])', 'gi');
-  const originals = new WeakMap();
+  const originals = new WeakMap<CharacterData | Attr, Original>();
   let ar = false;
-  function translate(text) {
-    return text.replace(pattern, (match) => lookup.get(match.toLowerCase()) || match);
+  function translate(text: string) {
+    return text.replace(pattern, (match: string) => lookup.get(match.toLowerCase()) || match);
   }
-  function localize(node) {
+  function localize(node: CharacterData) {
     if (
       !node.isConnected ||
       !node.parentElement ||
@@ -29,7 +38,7 @@ export function installLanguage() {
       node.data = arabic;
     }
   }
-  function labels(el) {
+  function labels(el: Element) {
     if (!el.hasAttribute || el.hasAttribute('translate')) return;
     for (const k of ['aria-label', 'placeholder', 'title', 'alt']) {
       const attr = el.getAttributeNode(k);
@@ -47,29 +56,29 @@ export function installLanguage() {
       }
     }
   }
-  function visit(root) {
-    if (root.nodeType === 3) return localize(root);
+  function visit(root: Node) {
+    if (root.nodeType === 3) return localize(root as Text);
     if (root.nodeType !== 1) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) localize(walker.currentNode);
-    labels(root);
-    root.querySelectorAll('[aria-label],[placeholder],[title],[alt]').forEach(labels);
+    while (walker.nextNode()) localize(walker.currentNode as Text);
+    labels(root as Element);
+    (root as Element).querySelectorAll('[aria-label],[placeholder],[title],[alt]').forEach(labels);
   }
   const observer = new MutationObserver((mutations) => {
     if (!ar) return;
     for (const m of mutations) {
-      if (m.type === 'attributes') labels(m.target);
-      else if (m.type === 'characterData') localize(m.target);
+      if (m.type === 'attributes') labels(m.target as Element);
+      else if (m.type === 'characterData') localize(m.target as CharacterData);
       else for (const node of m.addedNodes) visit(node);
     }
   });
-  function set(value) {
+  function set(value: boolean) {
     ar = value;
     void i18n.changeLanguage(ar ? 'ar' : 'en');
     document.documentElement.lang = ar ? 'ar' : 'en';
     document.documentElement.dir = ar ? 'rtl' : 'ltr';
     document.title = ar ? 'رواق · استوديو التبريد' : 'Riwaq · Cooling studio';
-    document.querySelector('.language').textContent = ar ? 'English' : 'العربية';
+    document.querySelector('.language')!.textContent = ar ? 'English' : 'العربية';
     visit(document.body);
   }
   observer.observe(document.body, {

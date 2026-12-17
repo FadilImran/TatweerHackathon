@@ -1,10 +1,19 @@
+import type {
+  Feature,
+  GeometryFrame,
+  GeometryResult,
+  Origin,
+  ReconstructedObject,
+  RoomExtent,
+  Sample,
+} from './types';
 const W = 112,
   H = 72;
-export function sample(canvas) {
+export function sample(canvas: CanvasImageSource): Sample {
   const mini = document.createElement('canvas');
   mini.width = W;
   mini.height = H;
-  const ctx = mini.getContext('2d');
+  const ctx = mini.getContext('2d')!;
   ctx.drawImage(canvas, 0, 0, W, H);
   const pixels = ctx.getImageData(0, 0, W, H).data;
   const gray = new Float32Array(W * H);
@@ -17,8 +26,8 @@ export function sample(canvas) {
 }
 // Register consecutive views by normalized cross correlation. Require overlap in
 // both brightness and edge structure to avoid joining unrelated rooms.
-export function match(a, b) {
-  function score(dx, dy, stride) {
+export function match(a: Sample, b: Sample): { x: number; y: number } | null {
+  function score(dx: number, dy: number, stride: number) {
     let total = 0,
       aa = 0,
       bb = 0,
@@ -55,7 +64,7 @@ export function match(a, b) {
     return light * 0.58 + edge * 0.42 - 0.04 * (Math.abs(dx) / W + Math.abs(dy) / H);
   }
   let best = { x: 0, y: 0, value: -1 };
-  function search(x0, y0, rx, ry, step, stride) {
+  function search(x0: number, y0: number, rx: number, ry: number, step: number, stride: number) {
     for (let y = y0 - ry; y <= y0 + ry; y += step)
       for (let x = x0 - rx; x <= x0 + rx; x += step) {
         const value = score(x, y, stride);
@@ -69,18 +78,24 @@ export function match(a, b) {
   return best.value > 0.43 ? { x: best.x / W, y: best.y / H } : null;
 }
 
-export function geometry(frames, turn = 0, room = {}) {
+// Association state; quality, depths and widths are removed before returning.
+interface WorkingObject extends ReconstructedObject {
+  quality?: number;
+  depths?: number[];
+  widths?: number[];
+}
+export function geometry(frames: GeometryFrame[], turn = 0, room: RoomExtent = {}): GeometryResult {
   let section = 0;
-  const origins = [{ x: 0, y: 0, section }];
+  const origins: Origin[] = [{ x: 0, y: 0, section }];
   for (let i = 1; i < frames.length; i++) {
     const delta = match(frames[i - 1].sample, frames[i].sample),
-      last = origins.at(-1);
+      last = origins.at(-1)!;
     if (delta) origins.push({ x: last.x + delta.x, y: last.y + delta.y, section });
     else origins.push({ x: 0, y: 0, section: ++section });
   }
   const tangents = frames.map((f) => 0.65 * Math.min(1, f.aspect));
   const headings = [0],
-    objects = [];
+    objects: WorkingObject[] = [];
   const deg = 180 / Math.PI;
   for (let i = 1; i < frames.length; i++) {
     const p = origins[i],
@@ -105,7 +120,7 @@ export function geometry(frames, turn = 0, room = {}) {
   const offsets = origins.map((p, i) =>
     Math.max(-22, Math.min(22, -Math.atan((p.y * 2 * tangents[i]) / frames[i].aspect) * deg)),
   );
-  const physicalWidths = {
+  const physicalWidths: Record<string, number> = {
     Bed: 1.73,
     Sofa: 2.15,
     Chair: 0.86,
@@ -116,12 +131,12 @@ export function geometry(frames, turn = 0, room = {}) {
     Wardrobe: 1.1,
   };
   for (const [i, f] of frames.entries()) {
-    const features = f.features.map((o) => ({ ...o, source: i }));
+    const features: (Feature & { source?: number })[] = f.features.map((o) => ({ ...o, source: i }));
     if (f.acPoint) features.push({ label: 'AC', x: f.acPoint[0], y: f.acPoint[1], size: 0.02 });
-    const used = new Set();
+    const used = new Set<WorkingObject>();
     for (const item of features) {
       const angle = headings[i] + Math.atan((item.x - 0.5) * 2 * tangents[i]) * deg;
-      const distance = (o) => Math.abs(((o.angle - angle + 5580) % 360) - 180);
+      const distance = (o: WorkingObject) => Math.abs(((o.angle - angle + 5580) % 360) - 180);
       let existing = objects
         .filter(
           (o) =>
@@ -135,11 +150,11 @@ export function geometry(frames, turn = 0, room = {}) {
       if (!existing) {
         existing = { ...item, angle, quality, sightings: 0, depths: [], widths: [] };
         objects.push(existing);
-      } else if (quality > existing.quality) Object.assign(existing, item, { angle, quality });
+      } else if (quality > existing.quality!) Object.assign(existing, item, { angle, quality });
       used.add(existing);
       existing.sightings++;
-      if (item.depth) existing.depths.push(item.depth * Math.hypot(1, (item.x - 0.5) * 2 * tangents[i]));
-      if (item.widthHint) existing.widths.push(item.widthHint);
+      if (item.depth) existing.depths!.push(item.depth * Math.hypot(1, (item.x - 0.5) * 2 * tangents[i]));
+      if (item.widthHint) existing.widths!.push(item.widthHint);
     }
   }
   // Drop small isolated detections in longer sweeps, but retain the
@@ -155,19 +170,19 @@ export function geometry(frames, turn = 0, room = {}) {
       objects.splice(j, 1);
   }
   const anchor =
-    objects.filter((o) => o.label === 'Window').sort((a, b) => b.quality - a.quality)[0]?.angle || 0;
-  const median = (a) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    objects.filter((o) => o.label === 'Window').sort((a, b) => b.quality! - a.quality!)[0]?.angle || 0;
+  const median = (a: number[]) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
   for (const o of objects) {
     o.angle = (((o.angle - anchor) % 360) + 360) % 360;
     if (physicalWidths[o.label]) {
       const ray = o.angle / deg;
-      const dist = median(o.depths);
+      const dist = median(o.depths!);
       if (dist && room.width && room.depth) {
         const radius = dist * Math.hypot(Math.sin(ray) / room.width, Math.cos(ray) / room.depth);
         o.radius = Math.round(100 * Math.min(0.44, Math.max(0.06, radius))) / 100;
       }
-      if (o.widths.length) {
-        const ratio = median(o.widths) / physicalWidths[o.label];
+      if (o.widths!.length) {
+        const ratio = median(o.widths!) / physicalWidths[o.label];
         o.scale = Math.round(20 * Math.min(1.35, Math.max(0.65, 0.45 + 0.55 * ratio))) / 20;
       }
     }
