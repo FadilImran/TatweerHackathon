@@ -40,6 +40,7 @@ import { openLargeCode, openRecorder } from '../../features/scan/capture';
 import { ToolStrip } from '../../features/impact/ToolStrip';
 import { city, current, evaluate, useProject, useStudio, type Entry, type Stats } from '../../app/store';
 import { useTour } from '../../features/tour/Tour';
+import { useSync } from '../../lib/sync';
 import { CoolingSettings } from './Controls';
 import { Curve } from './Curve';
 import { ImpactPanel } from './ImpactPanel';
@@ -77,6 +78,7 @@ function Guide({ step }: { step: number }) {
 }
 
 function TitleBar({ entry, r }: { entry: Entry; r: Room }) {
+  const signedIn = useSync((s) => !!s.user);
   return (
     <div className="room-banner">
       <div className="room-info">
@@ -84,8 +86,8 @@ function TitleBar({ entry, r }: { entry: Entry; r: Room }) {
           {entry.sample
             ? 'Explore an example'
             : entry.reconstruction
-              ? entry.kept
-                ? 'Your room scan · saved on device'
+              ? signedIn
+                ? 'Your room scan · 3D layout saved, no images kept'
                 : 'Your room scan · clears on reload'
               : 'Your cooling plan'}
         </div>

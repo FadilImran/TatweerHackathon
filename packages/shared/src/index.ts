@@ -131,6 +131,35 @@ const reading = z.object({
   energy: z.number().nonnegative(),
   stage: z.enum(['before', 'after']),
 });
+const colour = z.int().min(0).max(0xffffff);
+/**
+ * One detected object of a scanned room, as numbers and a label only. Unknown keys are
+ * stripped, so image crops and other photo data can never reach the account.
+ */
+export const twinObject = z.object({
+  label: z
+    .string()
+    .trim()
+    .min(1)
+    .max(40)
+    .regex(/^[\p{L}\p{N} ._-]+$/u),
+  angle: z.number().min(-1080).max(1080),
+  size: z.number().min(0).max(2),
+  radius: z.number().min(0).max(1).optional(),
+  scale: z.number().min(0.1).max(5).optional(),
+  color: colour.optional(),
+  bounds: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+  position: z.tuple([z.number().min(-1).max(2), z.number().min(-1).max(2)]).optional(),
+});
+/** The image-free 3D twin of a scanned room: layout, colours and scan metadata, never pixels. */
+export const twin = z.object({
+  objects: z.array(twinObject).max(80),
+  finishes: z.object({ wall: colour.optional(), floor: colour.optional() }).optional(),
+  turn: z.number().min(-1).max(1).optional(),
+  count: z.int().min(0).max(1000).optional(),
+  confirmed: z.boolean().optional(),
+});
+export type Twin = z.infer<typeof twin>;
 export const workspace = z.object({
   active: z.int().min(0).max(99),
   period: z.enum(['year', 'month', 'day']),
@@ -144,6 +173,7 @@ export const workspace = z.object({
     })
     .optional(),
   readings: z.record(z.uuid(), z.array(reading).max(120)).optional(),
+  twins: z.record(z.uuid(), twin).optional(),
 });
 export type Workspace = z.infer<typeof workspace>;
 export const project = Home.extend({

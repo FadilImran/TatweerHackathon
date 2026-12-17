@@ -62,7 +62,9 @@ Three.js, Leaflet, the camera and the vision pipeline stay imperative behind ref
 
 ## Storage, identity and sync
 
-[db.ts](../apps/web/src/lib/db.ts) defines the account-scoped Dexie queue and project binding. Guest projects and scan images stay in memory. [sync.ts](../apps/web/src/lib/sync.ts) saves the project, creates a filtered sync snapshot, queues eligible edits in IndexedDB and checks that the current session matches the sync binding before sending them.
+[db.ts](../apps/web/src/lib/db.ts) defines the account-scoped Dexie queue and project binding. Guest projects stay in memory. Scan media (videos, photos, sampled frames, fixture crops, panoramas and projected wall photos) stays in memory for every user and is never written to the account or IndexedDB. [sync.ts](../apps/web/src/lib/sync.ts) saves the project, creates a filtered sync snapshot, queues eligible edits in IndexedDB and checks that the current session matches the sync binding before sending them.
+
+For signed-in users the project workspace also carries `workspace.twins`, keyed by room ID. Each entry is an image-free 3D layout: detected object types, bearings, distances from the room centre, sizes, scale, colours, user-moved positions, wall and floor colours, scan sweep direction, frame count and AC confirmation. The [shared schema](../packages/shared/src/index.ts) strips any image fields from it. After a reload the room is rebuilt as a 3D model from this layout, without the photo-based views.
 
 1. Signing in establishes a session and opens the most recently used saved project. Edits automatically queue account saves.
 2. A queued change includes the home ID and version. The server validates the payload and checks ownership before applying eligible changes inside a database transaction.

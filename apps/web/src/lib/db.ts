@@ -6,6 +6,7 @@ export type LocalRoom = {
   base: Room;
   side?: number;
   scanned?: boolean;
+  confirmed?: boolean | null;
   reconstruction?: unknown;
   image?: string;
   readings?: NonNullable<Workspace['readings']>[string];

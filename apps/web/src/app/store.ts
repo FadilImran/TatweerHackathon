@@ -31,7 +31,6 @@ export type Reconstruction = Omit<ScanReconstruction, 'objects'> & { objects: Sc
 export type Entry = Omit<LocalRoom, 'reconstruction'> & {
   sample?: boolean;
   edited?: boolean;
-  kept?: boolean;
   scanned?: boolean;
   reconstruction?: Reconstruction;
   image?: string;

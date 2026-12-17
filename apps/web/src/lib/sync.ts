@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { project, preset, type Change, type Project } from '@riwaq/shared';
+import { project, preset, twin, twinObject, type Change, type Project, type Twin } from '@riwaq/shared';
 import { api, type User } from './api';
 import { preferences, queue, type LocalProject, type Binding } from './db';
 
@@ -25,6 +25,30 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let switching = false;
 let baseline: string | undefined;
 
+type ScanParts = { objects?: unknown[]; finishes?: unknown; turn?: unknown; count?: unknown };
+/**
+ * The image-free 3D twin of a scanned room: detected objects as numbers and labels, wall and
+ * floor colours and scan metadata. Photos, frames, crops and panoramas are never included;
+ * the schema strips any other field, and objects that fail validation are skipped.
+ */
+export function twinOf(room: LocalProject['rooms'][number]): Twin | undefined {
+  const rec = room.reconstruction as ScanParts | undefined;
+  if (!rec) return undefined;
+  const objects = (rec.objects ?? []).flatMap((o) => {
+    const parsed = twinObject.safeParse(o);
+    return parsed.success ? [parsed.data] : [];
+  });
+  const finishes = twin.shape.finishes.safeParse(rec.finishes);
+  const parsed = twin.safeParse({
+    objects,
+    finishes: finishes.success ? finishes.data : undefined,
+    turn: typeof rec.turn === 'number' ? rec.turn : undefined,
+    count: typeof rec.count === 'number' ? rec.count : undefined,
+    confirmed: room.confirmed,
+  });
+  return parsed.success ? parsed.data : undefined;
+}
+
 export function snapshot(state: LocalProject, name: string, place: string, designPlace: string) {
   const rooms = state.rooms.map((r) => {
     r.id ??= crypto.randomUUID();
@@ -41,6 +65,12 @@ export function snapshot(state: LocalProject, name: string, place: string, desig
       lab: state.lab && { ...state.lab, place: preset.parse(designPlace) },
       readings: Object.fromEntries(
         state.rooms.filter((r) => r.readings?.length).map((r) => [r.id, r.readings]),
+      ),
+      twins: Object.fromEntries(
+        state.rooms.flatMap((r) => {
+          const t = twinOf(r);
+          return t ? [[r.id, t]] : [];
+        }),
       ),
     },
   });

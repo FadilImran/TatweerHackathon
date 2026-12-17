@@ -50,3 +50,40 @@ test('password accounts recover autosaved projects and can delete projects and c
   await page.keyboard.press('Escape');
   await expect(page.locator('#temp')).toHaveValue('24');
 });
+
+test('a signed-in scan keeps an image-free 3D twin across reloads', async ({ page }) => {
+  await passwordForm(page, 'twin_' + Date.now(), true);
+  await page.locator('.room-actions [data-action=scan]').first().click();
+  await page.locator('#media').setInputFiles('public/assets/living.png');
+  await expect(page.locator('#dialog-title')).toHaveText('Review your scan', { timeout: 45000 });
+  const saved = page.waitForRequest(
+    (r) =>
+      r.url().endsWith('/v1/sync') &&
+      r.method() === 'POST' &&
+      /"twins":\{"[0-9a-f-]{36}"/.test(r.postData() ?? ''),
+  );
+  await page.getByRole('button', { name: 'Create cooling plan' }).click();
+  const body = (await saved).postData() ?? '';
+  // The account receives the layout as numbers and labels only: no image data of any kind.
+  expect(body).toContain('"twins"');
+  expect(body).not.toMatch(/data:image|blob:|"image"|"strips"|"views"/);
+  await expect(page.locator('.eyebrow').first()).toHaveText(
+    'Your room scan · 3D layout saved, no images kept',
+  );
+  await page.locator('[data-action=refine]').click();
+  const objects = await page.locator('#modal fieldset.object-row').count();
+  expect(objects).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+
+  await page.reload();
+  await expect(page.locator('#temp')).toBeVisible();
+  await expect(page.locator('.eyebrow').first()).toHaveText(
+    'Your room scan · 3D layout saved, no images kept',
+  );
+  await expect(page.locator('#room-canvas, .canvas-viewport').first()).toBeVisible();
+  // Photo-based views need the images, which were never stored.
+  for (const view of ['inside', 'photo', 'walk'])
+    await expect(page.locator(`[data-view=${view}]`)).toHaveCount(0);
+  await page.locator('[data-action=refine]').click();
+  await expect(page.locator('#modal fieldset.object-row')).toHaveCount(objects);
+});

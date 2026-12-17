@@ -57,7 +57,7 @@ export function ScanPickerDialog(props: {
       <p className="privacy">
         <Icon icon={ShieldCheck} />
         {
-          ' Your images are analysed on this device. Captured images clear on reload. Signed-in projects save the room settings.'
+          ' Your images are analysed on this device and never saved. Signed-in projects keep the room settings and an image-free 3D layout.'
         }
       </p>
       <div className="modal-actions">

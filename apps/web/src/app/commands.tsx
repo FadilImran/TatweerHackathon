@@ -350,7 +350,27 @@ function resetLab(data?: object) {
 /** Load a saved account project (lib/sync → `studio.reload`). */
 export function reload(data: Saved) {
   const saved = data.workspace;
-  project.rooms = data.rooms.map((r) => ({ ...r, readings: saved?.readings?.[r.id] }));
+  project.rooms = data.rooms.map((r) => {
+    const twin = saved?.twins?.[r.id];
+    return {
+      ...r,
+      readings: saved?.readings?.[r.id],
+      // The image-free 3D twin returns without photos: no strips or views were ever saved.
+      ...(twin && {
+        scanned: true,
+        confirmed: twin.confirmed,
+        reconstruction: {
+          objects: twin.objects,
+          finishes: twin.finishes ?? {},
+          turn: twin.turn ?? 0,
+          count: twin.count ?? 0,
+          strips: [],
+          views: [],
+          alignedSections: 0,
+        },
+      }),
+    };
+  });
   project.active = Math.min(saved?.active ?? 0, project.rooms.length - 1);
   project.period = saved?.period ?? 'year';
   project.place = data.place;

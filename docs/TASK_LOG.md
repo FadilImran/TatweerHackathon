@@ -195,3 +195,17 @@ This log starts with the local startup and accounts request. Add a new task sect
   - **Local copy.** Local `master` is renamed and tracks `origin/legacy-prototype`, and `origin/HEAD` points to `riwaq-system`.
   - **Docs.** `DEVELOPMENT.md` and the architecture diagram describe the new branch layout.
 
+## Task 15. Save an image-free 3D twin of scanned rooms
+
+- **Done.**
+  - **Schema.** `packages/shared` defines `twin` and `twinObject`, stored as `workspace.twins` keyed by room ID, with no database migration. A twin holds each detected object's type, direction, distance, size, scale, colour and moved position, plus the wall and floor colours, the scan's turn direction, its frame count and whether the AC was confirmed.
+  - **Images are stripped.** The schema removes unknown fields, so image crops and photo data can never be saved. Invalid objects are dropped one by one, so a bad value can't block a save.
+  - **Sync and restore.** `lib/sync.ts` adds `twinOf()` and saves twins with signed-in projects. `commands.reload()` rebuilds scanned rooms from them. After a reload or on another device, the 3D twin returns with its furniture layout and colours, and the photo-based views (Inside, Walls, Panorama) are gone, because images were never stored.
+  - **Nothing stored.** Videos, photos, frames, crops and panoramas are not saved anywhere, in the account or on the device. The unused on-device scan option (`kept`) is removed.
+  - **Labels.** Signed-in scans show "3D layout saved, no images kept", and the scan dialog's privacy note is updated.
+  - **Docs.** A subagent updated `README.md`, `LOCAL_SETUP.md`, `PRODUCT_GUIDE.md`, `IMPLEMENTATION_STATUS.md` and `CODE_GUIDE.md`. I regenerated the OpenAPI reference.
+- **Verified.**
+  - **Unit tests:** new tests in `packages/shared/test/twin.test.ts` confirm that image data is stripped, that bad objects are rejected and that twins are keyed by room ID.
+  - **Browser test:** a new test in `account-storage.spec.ts` signs in and scans a room. It checks the saved project has a twin but no image data, then reloads and checks that the twin and its objects return without the photo views.
+  - **Checks:** typecheck, lint, 91 of 91 unit tests and 52 of 52 browser tests pass.
+
