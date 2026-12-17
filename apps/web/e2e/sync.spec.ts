@@ -5,7 +5,9 @@ async function signIn(page: Page) {
   await page.locator('input[type=email]').fill('test@example.com');
   await page.getByRole('button', { name: 'Send code' }).click();
   await expect(page.locator('[name=code]')).toBeVisible();
-  const otp = await (await page.request.get('http://127.0.0.1:3102/code')).text();
+  const otp = await (
+    await page.request.get(`http://127.0.0.1:${Number(process.env.E2E_PORT_BASE || 3100) + 2}/code`)
+  ).text();
   await page.locator('[name=code]').fill(otp);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.locator('#temp')).toBeVisible();

@@ -8,7 +8,9 @@ export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, envDir, 'VITE_'), ...process.env };
   const proxy = {
     '/v1': {
-      target: process.env.RIWAQ_TEST_API ? 'http://127.0.0.1:3101' : 'http://127.0.0.1:' + (env.PORT || 3000),
+      target: process.env.RIWAQ_TEST_API
+        ? 'http://127.0.0.1:' + (Number(process.env.E2E_PORT_BASE || 3100) + 1)
+        : 'http://127.0.0.1:' + (env.PORT || 3000),
       ws: true,
     },
   };

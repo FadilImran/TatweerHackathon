@@ -54,3 +54,25 @@ This log starts with the local startup and accounts request. Add a new task sect
 - **Done.** The header name is now a button that opens a profile panel with the account's display name, email or username, sign-in method and join date. Any signed-in user can set or clear a display name, and the panel has a **Sign out** button. Added the `users.display_name` column (migration `0003_profile`) and `PATCH /v1/auth/me`, accepting up to 40 characters with no control characters. Sign-in and `/auth/me` responses now return the full profile. The footer **Account & sync** dialog and the panel share one sign-out helper. The OpenAPI reference has been regenerated.
 - **Verified.** API tests cover setting, trimming, clearing and rejecting display names and require a session. In the running app, editing the name updated the header, Escape and outside clicks closed the panel, and signing out returned to the sign-in page with the session ended. Checked in English, Arabic and a 390px phone layout.
 - **Remaining.** The Playwright suite was not re-run because its pinned browser build is not installed. A React `flushSync` warning at startup comes from existing code in `Controls.tsx` and `RoomList.tsx`, not from this change.
+
+## Task 6. Finish the React migration
+
+**Goal.** Every part of the web interface renders through React components. Remove the HTML template strings, the shared `data-action` click handler and the hand-built dialogs. Code that drives Three.js, Leaflet, the camera or the vision pipeline stays imperative behind React components. That is the standard React pattern for those libraries, and those files move from JavaScript to TypeScript.
+
+**Scope decisions.**
+- **Translations.** The existing on-page Arabic translator (`i18n.js`) stays in place. Moving every string to i18next keys is a separate follow-up.
+- **Visible behaviour.** It must not change, including element IDs and `data-action` names that the browser tests use. Where a test selector has to change, the test changes with it.
+- **Verification.** Each step must pass typecheck, lint, the unit and integration tests, the web build and the Playwright suite. Locally, the suite runs with Edge through `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+
+**Baseline.** Before any change, all 9 browser tests passed with Edge.
+
+### Plan and progress
+
+- [x] **Phase 0. Test setup.** `E2E_PORT_BASE` and `E2E_WEB_PORT` move the Playwright ports so agents can run suites side by side. The defaults are unchanged. Verified on alternate ports, 9 of 9 passed.
+- [ ] **Phase 1a. Studio core.** Move `app/studio.js` to React: a state store, Studio, Rooms and Design page shells, a React dialog host, and the studio dialogs (edit room, choose room, scan and review, help, refine 3D, window, home plan, confirm). Feature modules not yet converted keep working through a temporary bridge.
+- [ ] **Phase 1b. Engines to TypeScript.** `features/twin/scene`, `features/scan/{vision,geometry,reconstruction}`, `workers/stitch`, `routes/rooms/data`, `i18n`. No behaviour change.
+- [ ] **Phase 2a. Design lab.** `routes/design`
+- [ ] **Phase 2b. Tools strip.** `features/impact`, `features/sunpath`, `routes/advisor`, `routes/bills`, `routes/connect`
+- [ ] **Phase 2c. Rooms, location and sharing.** `routes/rooms`, `features/house`, `features/location`, `features/sharing`, `lib/offline`
+- [ ] **Phase 2d. Room advice, schedule and recorder.** `features/advice`, `features/schedule`, `features/scan/capture`
+- [ ] **Phase 3. Clean-up.** Remove the bridge, the global click handler, the `flushSync` mounts and the `lucide` DOM icons. Confirm no `.js` UI files remain. Run the full checks and update the docs.
