@@ -30,6 +30,15 @@ test('share and import validate settings and leave location, bills and imagery b
   assert.doesNotMatch(JSON.stringify(share), /secret|private|image|latitude|cityDevice|readings/);
   assert.deepEqual(R.importData(share), share);
   assert.throws(() => R.importData({ ...share, plan: { ...r, temp: 50 } }), /Target/);
+  assert.equal(R.importData(share).tariff, 0.27);
+  assert.equal(R.importData(share).carbon, 0.3);
+  for (const bad of ['0.5', -1, 1e9, Number.NaN, Infinity, null, { valueOf: () => 1 }]) {
+    const imported = R.importData({ ...share, tariff: bad, carbon: bad });
+    assert.equal(imported.tariff, undefined);
+    assert.equal(imported.carbon, undefined);
+  }
+  assert.equal(R.importData({ ...share, tariff: 99, carbon: 10 }).tariff, 99);
+  assert.equal(R.importData({ ...share, tariff: 99, carbon: 10 }).carbon, 10);
   const example = { plan: r, base: r };
   assert.deepEqual(R.withoutRoomScans({ rooms: [raw], active: 0 }, [example]).rooms, [example]);
   assert.equal(R.withoutRoomScans({ rooms: [raw, example], active: 1 }, []).active, 0);

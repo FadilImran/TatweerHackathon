@@ -26,13 +26,20 @@ interface ScanFields {
   acPoint?: unknown;
   confirmed?: unknown;
 }
-/** A shared or imported room. Tariff and carbon are passed through unvalidated. */
+/** A shared or imported room. Tariff and carbon are dropped (undefined) when outside their allowed range. */
 export interface RoomTransfer {
   plan: Room;
   base: Room;
   place: string;
-  tariff: unknown;
-  carbon: unknown;
+  tariff: number | undefined;
+  carbon: number | undefined;
+}
+/** Accepted ranges for imported rates: AED per kWh and kg CO₂ per kWh. */
+export const importLimits = { tariff: 99, carbon: 10 } as const;
+function rate(value: unknown, max: number) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max
+    ? value
+    : undefined;
 }
 export interface ShareState {
   place: string;
@@ -146,8 +153,8 @@ function importData(input: unknown): RoomTransfer {
     plan: clean(data.plan),
     base: clean(data.base),
     place: String(data.place),
-    tariff: data.tariff,
-    carbon: data.carbon,
+    tariff: rate(data.tariff, importLimits.tariff),
+    carbon: rate(data.carbon, importLimits.carbon),
   };
 }
 function shareData(entry: object, state: ShareState): RoomTransfer {

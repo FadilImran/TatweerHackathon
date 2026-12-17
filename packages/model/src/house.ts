@@ -6,7 +6,8 @@ type Entry = {
   base?: Room;
   side?: number;
   reconstruction?: {
-    objects: { label: string; source: number; angle?: number; x?: number }[];
+    // Detected objects keep the frame they came from. A suggested AC has no source frame.
+    objects: { label: string; source?: number; angle?: number; x?: number }[];
     views?: { angle: number }[];
   };
 };
@@ -60,7 +61,7 @@ function layout(entries: Entry[], field: 'plan' | 'base' = 'plan') {
         prior = spaces[index - 1];
       const exit = prev.reconstruction?.objects
         .filter((o) => o.label === 'Door')
-        .sort((a, b) => b.source - a.source)[0];
+        .sort((a, b) => (b.source ?? -1) - (a.source ?? -1))[0];
       const heading = exit?.angle ?? prev.reconstruction?.views?.at(-1)?.angle;
       const preferred = entry.side ?? (heading == null ? 1 : (Math.round(heading / 90) + prior.r.facing) % 4);
       let placed = false;
