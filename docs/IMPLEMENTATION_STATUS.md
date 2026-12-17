@@ -29,7 +29,7 @@ The local startup and account-storage changes passed the production web build, t
 
 ## Engineering work still open
 
-- **React migration.** Some studio, design, 3D, chart, map and dialog code still renders through JavaScript. Migrate components in stages with feature regression coverage. This work can proceed alongside a controlled pilot.
+- **React migration: done (December 2026).** The whole web interface renders through React and TypeScript components, with 50 browser tests covering the migrated flows. Three.js, Leaflet, the camera and the vision pipeline stay imperative behind components. One follow-up remains: move on-page translation to i18next keys. See the [task log](TASK_LOG.md).
 - **Cloud workflows.** The regular sync flow covers manual rooms and preset locations. The API supports consented scan upload, while the regular browser flow saves scans locally. Decide whether cloud media management, cloud bill entry and design project sync are part of a release.
 - **Accounts and synchronization.** Define the user-facing account deletion flow and verify what happens to saved objects and queued jobs. Review conflict recovery across tabs, devices and account changes before a broad launch.
 - **Device and model validation.** Extend browser and phone coverage beyond the current Chromium suite. Benchmark memory and capture quality. Compare modeled results with representative buildings and review the inputs and intended uses with a domain expert.

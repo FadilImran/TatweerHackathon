@@ -41,7 +41,15 @@ flowchart LR
 
 [main.tsx](../apps/web/src/main.tsx) creates the React root and TanStack router, initializes providers and gates the studio behind the first-visit screen. [Welcome.tsx](../apps/web/src/routes/settings/Welcome.tsx) checks for an existing session and offers guest entry. [SignInForm.tsx](../apps/web/src/routes/settings/SignInForm.tsx) is shared with the [account panel](../apps/web/src/routes/settings/Account.tsx). Guest entry is temporary, while account authentication is a server session.
 
-The studio is React. The [store](../apps/web/src/app/store.ts) holds the single project object and its `commit()`/`render()`/`save()` path, [commands](../apps/web/src/app/commands.tsx) hold the studio actions and dialogs, and [dialog.tsx](../apps/web/src/app/dialog.tsx) hosts every dialog. The [Studio page](../apps/web/src/routes/studio/StudioPage.tsx) wraps the imperative 3D scene in a component. Feature modules that still render HTML strings, such as the [design lab](../apps/web/src/routes/design/index.js), the [room list](../apps/web/src/routes/rooms/render.js) and the [impact tools](../apps/web/src/features/impact/index.js), run through the temporary [legacy bridge](../apps/web/src/app/legacy.tsx) until they are converted. Its header comment lists what each converted module should use instead.
+The web interface is React throughout. The [store](../apps/web/src/app/store.ts) holds the single project object and its `commit()`/`render()`/`save()` path. [Commands](../apps/web/src/app/commands.tsx) hold the studio actions, and [dialog.tsx](../apps/web/src/app/dialog.tsx) hosts every dialog. Each page and feature is a component:
+
+- **Studio:** the [Studio page](../apps/web/src/routes/studio/StudioPage.tsx).
+- **Design lab:** the [design lab](../apps/web/src/routes/design/DesignPage.tsx).
+- **Rooms:** the [rooms page](../apps/web/src/routes/rooms/RoomsPage.tsx).
+- **Tools:** the [tool strip and tool dialogs](../apps/web/src/features/impact).
+- **Location picker:** the [location picker](../apps/web/src/features/location/SitePicker.tsx).
+
+Three.js, Leaflet, the camera and the vision pipeline stay imperative behind refs and effects. Arabic text is still applied by the on-page translator in [i18n.ts](../apps/web/src/i18n.ts).
 
 [Vite's configuration](../apps/web/vite.config.ts) generates the PWA manifest and Workbox service worker. It precaches app assets and caches vision and OCR files after use. Local processing is isolated in [web workers](../apps/web/src/workers). The scan flow samples media frames, runs segmentation, derives geometric hints, and reconstructs visual previews with browser APIs. OCR loads English and Arabic trained data to suggest a value for confirmation.
 

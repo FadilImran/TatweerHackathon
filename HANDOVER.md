@@ -1,5 +1,7 @@
 # Handover: React migration, Phase 2
 
+> **Completed.** All four groups (2a–2d) were merged into `riwaq-system`. The merge also deleted the temporary bridge, `app/legacy.tsx`. This guide is kept as a record. For current conventions, see [AGENTS.md](AGENTS.md); for the work log, see [docs/TASK_LOG.md](docs/TASK_LOG.md).
+
 This guide covers the second phase of moving the Riwaq web app to React. You can work from it without any earlier conversation. Read [AGENTS.md](AGENTS.md) for the repository conventions first.
 
 ## Where things stand

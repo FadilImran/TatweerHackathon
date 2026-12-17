@@ -12,14 +12,19 @@ Riwaq is a cooling-planning web app for homes in the UAE. It is a pnpm and Turbo
 
 For where each part lives, read [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md).
 
-## Current work
+## Web app structure
 
-The React migration of the web app is in progress. **Read [HANDOVER.md](HANDOVER.md) before changing anything in `apps/web/src`.** It explains the temporary bridge in `apps/web/src/app/legacy.tsx`, who owns which files, and the test ports for each task.
+The web app is React and TypeScript throughout; the migration finished in December 2026. [HANDOVER.md](HANDOVER.md) is kept as a record of how it was split.
+- **Building new UI.** New interface code goes in `.tsx` components. Open dialogs with `openDialog` from `apps/web/src/app/dialog.tsx`. Read and change shared state through `apps/web/src/app/store.ts`.
+- **Imperative libraries.** Wrap Three.js, Leaflet or camera code in a component with a ref and effects.
+- **Translation.** Keep each translatable sentence in a single text node, because the on-page Arabic translator (`apps/web/src/i18n.ts`) matches whole phrases.
 
 ## Conventions
 
 - **Running pnpm on this Windows machine.** pnpm is not on PATH. Run it as `npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm <args>`.
-- **Checks before committing.** Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm --filter @riwaq/web build`. Then run the Playwright suite, with environment variables and ports from HANDOVER.md.
+- **Checks before committing.** Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm --filter @riwaq/web build`. Then build the web app and run the Playwright suite with `pnpm --filter @riwaq/web e2e`.
+  - **Browser.** On this machine, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`.
+  - **Ports.** Set `E2E_PORT_BASE` and `E2E_WEB_PORT` to unused ports when running several suites at once.
 - **Formatting.** Format with Prettier (`.prettierrc`). The code is TypeScript first. Avoid `any`; use `unknown` and narrow it.
 - **The owner's servers.** The owner runs the app locally on ports 3000 and 5173. Do not use those ports, and do not stop processes you did not start.
 - **Database.** Schema changes go through Drizzle in `packages/db`. Generate a migration with `pnpm --filter @riwaq/db exec drizzle-kit generate --name <name>`.
