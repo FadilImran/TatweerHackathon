@@ -4,6 +4,7 @@ import {
   createRouter,
   createRootRoute,
   createRoute,
+  Navigate,
   Outlet,
   useRouterState,
 } from '@tanstack/react-router';
@@ -70,7 +71,12 @@ const root = createRootRoute({ component: Entry });
 const pages = (['/', '/studio', '/rooms', '/design'] as const).map((path) =>
   createRoute({ getParentRoute: () => root, path, component: () => null }),
 );
-const router = createRouter({ routeTree: root.addChildren(pages), basepath: base });
+const router = createRouter({
+  routeTree: root.addChildren(pages),
+  basepath: base,
+  // Unknown paths (an old bookmark, /index.html from an installed app) open the studio.
+  defaultNotFoundComponent: () => <Navigate to="/studio" replace />,
+});
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;

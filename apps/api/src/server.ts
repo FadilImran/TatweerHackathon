@@ -1,6 +1,6 @@
 import { config } from './config';
 import { buildApp } from './app';
-import { openDatabase } from '@riwaq/db';
+import { openDatabase, sessions } from '@riwaq/db';
 import { jobQueue } from '@riwaq/shared';
 import { Redis } from 'ioredis';
 import { Queue } from 'bullmq';
@@ -17,6 +17,9 @@ const localJobs =
   c.NODE_ENV === 'development' && c.LOCAL_SERVICES === 'true' && !queue
     ? startLocalJobs(database.db)
     : undefined;
+// The local system signs everyone out when it stops: each launch starts from the sign-in page.
+// A page refresh keeps the session, because the API keeps running.
+if (localJobs) await database.db.delete(sessions);
 const server = await buildApp({ config: c, db: database.db, redis, queue, localJobs });
 for (const signal of ['SIGTERM', 'SIGINT'] as const)
   process.once(signal, async () => {

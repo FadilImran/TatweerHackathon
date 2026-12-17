@@ -14,7 +14,8 @@ export function SignInForm({ onSignIn }: { onSignIn: (user: User) => void }) {
   const [error, setError] = useState('');
   const options = useQuery({
     queryKey: ['auth-options'],
-    queryFn: ({ signal }) => api<{ uaepass: boolean }>('/auth/options', 'GET', undefined, signal),
+    queryFn: ({ signal }) =>
+      api<{ uaepass: boolean; localCodes?: boolean }>('/auth/options', 'GET', undefined, signal),
   });
   const form = useForm<{ email: string; code?: string }>({
     resolver: zodResolver(accountEmail.extend({ code: verifyCode.shape.code.optional() })),
@@ -105,6 +106,14 @@ export function SignInForm({ onSignIn }: { onSignIn: (user: User) => void }) {
                 {...form.register('code')}
               />
             </label>
+          )}
+          {sent && options.data?.localCodes && (
+            <p className="sub" role="status">
+              {tr(
+                'No email server is set up, so no email is sent. The six-digit code appears in the window where Riwaq is running, on the line “Local Riwaq sign-in code”.',
+                'لم يتم إعداد خادم بريد، لذلك لا يُرسل بريد إلكتروني. يظهر الرمز المكون من ستة أرقام في النافذة التي يعمل فيها رواق، في السطر “Local Riwaq sign-in code”.',
+              )}
+            </p>
           )}
           <button className="btn primary" disabled={form.formState.isSubmitting}>
             {sent ? tr('Sign in', 'تسجيل الدخول') : tr('Send code', 'إرسال الرمز')}

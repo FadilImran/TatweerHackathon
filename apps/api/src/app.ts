@@ -21,6 +21,20 @@ import { chatRoutes, providerRoutes } from './modules/chat';
 import { deviceRoutes, relay } from './modules/devices';
 import { services } from './modules/services';
 import { type Context, fail } from './lib/context';
+const loopback = ['localhost', '127.0.0.1', '[::1]'];
+/**
+ * Browser origins the API accepts. Outside production, a loopback WEB_ORIGIN also accepts the
+ * other loopback names on the same port, so opening http://127.0.0.1:5173 instead of
+ * http://localhost:5173 does not reject sign-in and other requests.
+ */
+export function allowedOrigins(webOrigin: string, env: string) {
+  const origins = new Set([webOrigin]);
+  const url = new URL(webOrigin);
+  if (env !== 'production' && loopback.includes(url.hostname))
+    for (const host of loopback) origins.add(`${url.protocol}//${host}${url.port ? ':' + url.port : ''}`);
+  return origins;
+}
+
 export async function buildApp(ctx: Context, deliver?: (email: string, code: string) => Promise<void>) {
   const c = ctx.config;
   const app = Fastify({
@@ -37,22 +51,21 @@ export async function buildApp(ctx: Context, deliver?: (email: string, code: str
     const e = err as { statusCode?: number; code?: string };
     const status = err instanceof ZodError ? 400 : e.code === '23505' ? 409 : (e.statusCode ?? 500);
     if (status >= 500) req.log.error({ status, route: req.routeOptions.url }, 'Request failed');
-    reply
-      .code(status)
-      .send({
-        error:
-          status >= 500
-            ? 'Service unavailable'
-            : status === 403
-              ? 'Forbidden'
-              : status === 401
-                ? 'Sign in required'
-                : 'Request rejected',
-      });
+    reply.code(status).send({
+      error:
+        status >= 500
+          ? 'Service unavailable'
+          : status === 403
+            ? 'Forbidden'
+            : status === 401
+              ? 'Sign in required'
+              : 'Request rejected',
+    });
   });
   await app.register(helmet);
+  const origins = allowedOrigins(c.WEB_ORIGIN, c.NODE_ENV);
   await app.register(cors, {
-    origin: c.WEB_ORIGIN,
+    origin: [...origins],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
@@ -71,7 +84,7 @@ export async function buildApp(ctx: Context, deliver?: (email: string, code: str
         reply.header('Cache-Control', 'no-store');
         if (
           req.headers.origin &&
-          req.headers.origin !== c.WEB_ORIGIN &&
+          !origins.has(req.headers.origin) &&
           !['GET', 'HEAD', 'OPTIONS'].includes(req.method)
         )
           fail(403, 'Origin rejected');

@@ -129,3 +129,29 @@ This log starts with the local startup and accounts request. Add a new task sect
 - **Done. Product overview.** [riwaq-overview.png](riwaq-overview.png) and its [SVG](riwaq-overview.svg) cover who Riwaq helps, how it works, the twelve tools and the outcomes, using the app's own Lucide icons. The architecture diagram now shows the Pages demo as partial deployment and lists the start files.
 - **Done. Docs.** `README.md`, `LOCAL_SETUP.md` (double-click quick start), `DEVELOPMENT.md` (Pages workflow and setup), `IMPLEMENTATION_STATUS.md` and `AGENTS.md` are updated.
 
+## Task 9. Fix the "Not Found" screen and email codes with the start file
+
+- **Done. "Not Found" screen.**
+  - **Cause.** The router only defines `/`, `/studio`, `/design` and `/rooms`. Any other path, for example `/index.html` from a bookmark, an installed app or a restored tab, showed TanStack Router's bare "Not Found".
+  - **Fix.** `main.tsx` now redirects unknown paths to `/studio`, replacing the bad URL in the history.
+- **Done. Email codes with the start file.** Both launch methods sent codes successfully in testing, so the following changes cover the likely causes:
+  - **Already-running detection.** The start file checked only IPv4. On Windows `localhost` is IPv6, so it never saw a running Riwaq and started a second system next to the first. That rebuilt the web app the first copy was serving and left the second API without a port. It now asks Riwaq's health endpoint first and opens the running copy. If a port is held by something else, it checks IPv4 and IPv6 and explains which port is blocked.
+  - **Where the code is.** Without SMTP, codes are printed in the Riwaq window, which is easy to miss with the start file. `/auth/options` now reports `localCodes`, and the sign-in form then says where to find the code.
+  - **Loopback origins.** Outside production, the API accepts `localhost`, `127.0.0.1` and `[::1]` on the configured web port. Opening the app by IP therefore no longer rejects sign-in as a cross-origin request. Production still requires the exact `WEB_ORIGIN`. New unit tests are in `apps/api/test/origins.test.ts`.
+- **Verified.**
+  - **Both launch methods** were run on the default ports with a scratch database. `/index.html` now opens the studio, email-code requests succeed, the hint appears and the code is printed.
+  - **Start file:** a second launch reuses the running copy, and a port blocked by another program gives a clear error.
+  - **Checks:** typecheck, lint, 88 of 88 unit tests, no OpenAPI changes, the build and 50 of 50 browser tests pass.
+- **Not committed.** The owner asked to hold the commit until they approve.
+
+## Task 10. Sign out when the application closes
+
+- **Done.**
+  - **Sign-out on restart.** When the local system starts (`LOCAL_SERVICES=true` in development), `apps/api/src/server.ts` deletes every session left from the previous run. Each launch therefore starts at the sign-in page, and refreshing while Riwaq runs keeps you signed in.
+  - **Browser-session cookie.** The sign-in cookie no longer has a `maxAge`, so closing the browser also signs out. The server still caps a session at 7 days.
+  - **Production** keeps its sessions across API restarts, because the startup clean-up only runs in local mode.
+- **Verified.**
+  - **Behaviour:** on a scratch database, refreshing kept the session. The cookie is a browser-session cookie. After restarting Riwaq, the old cookie landed on the sign-in page.
+  - **Checks:** typecheck, lint, 88 of 88 unit tests and 50 of 50 browser tests pass.
+- **Not committed.** This waits for the owner's approval, together with Task 9.
+

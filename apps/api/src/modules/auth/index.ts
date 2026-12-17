@@ -67,7 +67,8 @@ export function authentication(
     await db
       .insert(sessions)
       .values({ hash: hash(token), userId: user.id, expiresAt: new Date(Date.now() + maxAge * 1000) });
-    reply.setCookie('riwaq', token, { ...cookie, maxAge });
+    // A browser-session cookie: closing the browser signs out. The server still caps it at maxAge.
+    reply.setCookie('riwaq', token, cookie);
     return profile(db, user);
   }
   async function signIn(reply: FastifyReply, email: string, authProvider = 'otp') {
@@ -145,6 +146,8 @@ export function authentication(
   });
   app.get('/auth/options', async () => ({
     uaepass: !!(c.UAE_PASS_ISSUER && c.UAE_PASS_ID && c.UAE_PASS_SECRET),
+    // Without SMTP, local development prints sign-in codes in the Riwaq window instead.
+    localCodes: !delivery && !c.SMTP_URL && c.NODE_ENV === 'development' && c.HOST === '127.0.0.1',
   }));
   if (c.UAE_PASS_ISSUER && c.UAE_PASS_ID && c.UAE_PASS_SECRET) {
     const callback = c.WEB_ORIGIN + '/v1/auth/uaepass/callback';

@@ -40,13 +40,16 @@ try {
 const webPort = Number(process.env.VITE_WEB_PORT || 5173);
 const webOrigin = process.env.WEB_ORIGIN || `http://localhost:${webPort}`;
 
-function portInUse(port) {
-  return new Promise((resolve) => {
-    const socket = connect({ port, host: '127.0.0.1' });
-    socket.once('connect', () => (socket.destroy(), resolve(true)));
-    socket.once('error', () => resolve(false));
-    socket.setTimeout(800, () => (socket.destroy(), resolve(false)));
-  });
+/** True when anything accepts connections on the port, over IPv4 or IPv6 ("localhost" may be either). */
+async function portInUse(port) {
+  const probe = (host) =>
+    new Promise((resolve) => {
+      const socket = connect({ port, host });
+      socket.once('connect', () => (socket.destroy(), resolve(true)));
+      socket.once('error', () => resolve(false));
+      socket.setTimeout(800, () => (socket.destroy(), resolve(false)));
+    });
+  return (await probe('127.0.0.1')) || (await probe('::1'));
 }
 function openBrowser(url) {
   if (process.env.RIWAQ_NO_BROWSER === '1') return;
@@ -58,13 +61,30 @@ function openBrowser(url) {
   spawn(command, args, { stdio: 'ignore', detached: true, windowsVerbatimArguments: windows }).unref();
 }
 
-// 3. Already running? Open it instead of starting a second copy.
-if (await portInUse(webPort)) {
-  say(`\nSomething is already running on port ${webPort}, probably Riwaq.`);
-  say(`Opening ${webOrigin}. To start a fresh copy, stop the other one first.`);
+// 3. Already running? Reuse a healthy Riwaq; refuse to start next to anything else on our ports.
+const apiPort = Number(process.env.PORT || 3000);
+async function riwaqHealthy() {
+  try {
+    return (await fetch(webOrigin + '/v1/health', { signal: AbortSignal.timeout(2000) })).ok;
+  } catch {
+    return false;
+  }
+}
+if (await riwaqHealthy()) {
+  say(`\nRiwaq is already running at ${webOrigin}. Opening it in your browser.`);
+  say('To restart it, close the other Riwaq window first, then run this file again.');
   openBrowser(webOrigin);
   process.exit(0);
 }
+for (const [port, role] of [
+  [webPort, 'the Riwaq web app'],
+  [apiPort, 'the Riwaq API'],
+])
+  if (await portInUse(port))
+    fail(
+      `Port ${port}, used by ${role}, is taken by another program or by a copy of Riwaq that stopped responding.\n` +
+        'Close that program (or restart the computer), then run this file again.',
+    );
 
 // 4. Install packages on the first run and whenever the lockfile changes.
 const marker = 'node_modules/.modules.yaml';
