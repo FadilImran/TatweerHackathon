@@ -1,45 +1,152 @@
 import { Thermal } from '@riwaq/model';
 import * as THREE from 'three';
+import type { Room } from '@riwaq/shared';
+import type { Bounds, CaptureView, Point, SurfaceName } from '../scan/types';
+
+/** A detected or illustrative object to place in the room model. */
+export interface SceneObject {
+  label: string;
+  /** Bearing in degrees from the main window. */
+  angle: number;
+  size: number;
+  color?: number;
+  bounds?: Bounds;
+  image?: string;
+  radius?: number;
+  scale?: number;
+  /** Normalised floor position; written back when the user drags furniture. */
+  position?: Point;
+}
+/** A captured photo at a heading. Older saved scans may lack the optional fields. */
+export type SceneView = Pick<CaptureView, 'angle' | 'aspect' | 'image'> &
+  Partial<Pick<CaptureView, 'tan' | 'pitch' | 'section' | 'aligned'>>;
+interface SceneParamsBase {
+  width: number;
+  depth: number;
+  height: number;
+  facing: number;
+  sample?: boolean;
+  photoMode?: boolean;
+  inside?: boolean;
+  captureViews?: SceneView[];
+  onChange?: () => void;
+}
+export interface RoomSceneParams extends Room, SceneParamsBase {
+  finishes?: Partial<Record<SurfaceName, number>>;
+  sizing?: { count: number };
+}
+export interface BuildingSceneParams extends SceneParamsBase {
+  floors: number;
+  wall: Room['wall'];
+  ratios: number[];
+  vegetation: number;
+  coolRoof?: boolean;
+  screen?: boolean;
+  shade?: boolean;
+  neighbour?: boolean;
+  tower?: boolean;
+  arcade?: boolean;
+  palms?: boolean;
+}
+type City = Parameters<typeof Thermal.solarPosition>[0];
+type Opening = Pick<SceneObject, 'angle'> & Partial<SceneObject>;
+interface GlassOpening {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+type WallGroup = THREE.Group & { userData: { glass?: GlassOpening[] } };
+interface Wall {
+  wall: WallGroup;
+  span: number;
+}
+interface Annotation {
+  point: THREE.Object3D;
+  button: HTMLButtonElement;
+  parent: THREE.Object3D;
+}
+interface Slot {
+  px: number;
+  pz: number;
+  halfW: number;
+  halfD: number;
+}
+interface Move {
+  g: THREE.Group;
+  best: Slot;
+  occupied: Slot[];
+  limitX: number;
+  limitZ: number;
+  o: SceneObject;
+}
+type LensView = SceneView & { section: number };
+interface Lens {
+  views: LensView[];
+  index: number;
+  yaw: number;
+  pitch: number;
+  planes: THREE.Mesh[];
+  title?: HTMLSpanElement | null;
+  go?: (i: number) => void;
+}
 
 const T = THREE;
-let scene,
-  renderer,
-  camera,
-  container,
-  observer,
+let scene: THREE.Scene | null,
+  renderer: THREE.WebGLRenderer | undefined,
+  // Orthographic for the model, perspective for the walkthrough lens.
+  camera: THREE.OrthographicCamera | THREE.PerspectiveCamera,
+  container: HTMLElement | null,
+  observer: ResizeObserver | undefined,
   spin = 0.69,
   tilt = 0.52,
   scale = 1,
-  cutaways = [],
-  annotations = [],
-  projectionMaps = [],
+  cutaways: THREE.Group[] = [],
+  annotations: Annotation[] = [],
+  projectionMaps: (THREE.Material | THREE.Texture)[] = [],
   generation = 0,
   photoMode = false;
-const materials = new Map();
+const materials = new Map<number, THREE.MeshStandardMaterial>();
 const toRad = Math.PI / 180;
-function material(color) {
+function material(color: number) {
   if (!materials.has(color)) materials.set(color, new T.MeshStandardMaterial({ color, roughness: 0.85 }));
-  return materials.get(color);
+  return materials.get(color)!;
 }
-function shape(parent, geo, color, x, y, z) {
-  const part = new T.Mesh(geo, material(color));
+function shape(
+  parent: THREE.Object3D,
+  geo: THREE.BufferGeometry,
+  color: number,
+  x: number,
+  y: number,
+  z: number,
+) {
+  const part: THREE.Mesh = new T.Mesh(geo, material(color));
   part.position.set(x, y, z);
   part.castShadow = true;
   part.receiveShadow = true;
   parent.add(part);
   return part;
 }
-function box(parent, x, y, z, w, h, d, color) {
+function box(
+  parent: THREE.Object3D,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  color: number,
+) {
   return shape(parent, new T.BoxGeometry(w, h, d), color, x, y, z);
 }
-function group(parent, x, y, z, angle = 0) {
+function group(parent: THREE.Object3D, x: number, y: number, z: number, angle = 0) {
   const g = new T.Group();
   g.position.set(x, y, z);
   g.rotation.y = angle;
   parent.add(g);
   return g;
 }
-function tree(parent, x, z, h) {
+function tree(parent: THREE.Object3D, x: number, z: number, h: number) {
   const p = group(parent, x, 0, z);
   shape(p, new T.CylinderGeometry(0.026 * h, 0.042 * h, h * 0.72, 10), 0x966c46, 0, h * 0.36, 0);
   for (let i = 0; i < 7; i++) {
@@ -54,13 +161,21 @@ function tree(parent, x, z, h) {
     );
   }
 }
-function glass(parent, x, y, z, w, h, dir) {
+function glass(parent: THREE.Object3D, x: number, y: number, z: number, w: number, h: number, dir: number) {
   box(parent, x, y, z, w + 0.06, h + 0.06, 0.068, 0x425b5d);
   box(parent, x, y, z + 0.04 * dir, w, h, 0.04, 0x85b5bd);
   box(parent, x, y, z + 0.075 * dir, 0.035, h, 0.02, 0x40575a);
   box(parent, x, y - h / 2, z + 0.07 * dir, w + 0.2, 0.07, 0.15, 0xdcd5c4);
 }
-function facadePhoto(o, wall, x, y, z, width, height) {
+function facadePhoto(
+  o: { image?: string },
+  wall: THREE.Object3D,
+  x: number,
+  y: number,
+  z: number,
+  width: number,
+  height: number,
+) {
   if (!o.image) return;
   const token = generation;
   const texture = new T.TextureLoader().load(o.image, () => {
@@ -73,7 +188,7 @@ function facadePhoto(o, wall, x, y, z, width, height) {
   mesh.position.set(x, y, z);
   wall.add(mesh);
 }
-function shadowShell(parent, walls, w, d, h) {
+function shadowShell(parent: THREE.Object3D, walls: Wall[], w: number, d: number, h: number) {
   // Cutaway walls are hidden as the viewer rotates. These matching
   // shadow casters keep all four walls and the ceiling in the light pass.
   const mat = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false, depthWrite: false });
@@ -109,10 +224,10 @@ function shadowShell(parent, walls, w, d, h) {
     const shadow = new T.Mesh(new T.ShapeGeometry(shape), mat);
     shadow.position.copy(wall.position);
     shadow.castShadow = true;
-    wall.parent.add(shadow);
+    wall.parent!.add(shadow);
   });
 }
-function palm(parent, x, z, h) {
+function palm(parent: THREE.Object3D, x: number, z: number, h: number) {
   const g = group(parent, x, 0, z);
   shape(g, new T.CylinderGeometry(0.09, 0.16, h, 9), 0x916240, 0, h / 2, 0);
   for (let i = 0; i < 11; i++) {
@@ -131,8 +246,13 @@ function palm(parent, x, z, h) {
     }
   }
 }
-let lightRig;
-function daylight(city, day, hour) {
+let lightRig: {
+  sun: THREE.DirectionalLight;
+  hemi: THREE.HemisphereLight;
+  width: number;
+  facing: number;
+} | null;
+function daylight(city: City, day: number, hour: number) {
   if (!lightRig || !scene || inside) return;
   const { sun, hemi, width, facing } = lightRig;
   const pos = Thermal.solarPosition(city, day, hour);
@@ -144,28 +264,28 @@ function daylight(city, day, hour) {
   hemi.intensity = pos.up > 0 ? 1.68 : 0.73;
   draw();
 }
-function addInterior(parent, r, objects) {
+function addInterior(parent: THREE.Object3D, r: RoomSceneParams, objects: SceneObject[]) {
   const w = r.width,
     d = r.depth,
     h = r.height;
   box(parent, 0, -0.09, 0, w + 0.28, 0.18, d + 0.28, 0xdac3a7);
   floorFinish(parent, w, d, r.finishes?.floor ?? 0xe2c19d);
   const wallColor = r.finishes?.wall ?? 0xf9ecda;
-  const walls = [];
+  const walls: Wall[] = [];
   for (let i = 0; i < 4; i++) {
     const span = i % 2 ? d : w,
       offset = (i % 2 ? w : d) / 2;
     const side = group(parent, 0, 0, 0, (-i * Math.PI) / 2);
-    const wall = group(side, 0, 0, -offset);
+    const wall: WallGroup = group(side, 0, 0, -offset);
     box(wall, 0, h / 2, -0.065, span + 0.12, h, 0.13, wallColor).castShadow = false;
     box(wall, 0, 0.06, 0.012, span, 0.12, 0.024, 0xe2d7c4);
     box(wall, 0, h - 0.055, 0.017, span, 0.095, 0.034, 0xfdf6ed);
     cutaways.push(wall);
     walls.push({ wall, span });
   }
-  const openings = objects.filter((o) => o.label === 'Window');
+  const openings: Opening[] = objects.filter((o) => o.label === 'Window');
   if (!openings.length && r.glass > 0) openings.push({ angle: 0 });
-  const along = (angle) => {
+  const along = (angle: number) => {
     const n = Math.round(angle / 90);
     const { wall, span } = walls[n % 4];
     return { wall, span, off: Math.tan((angle - 90 * n) * toRad) * 0.32 * span };
@@ -213,8 +333,8 @@ function addInterior(parent, r, objects) {
         box(wall, x, h * 0.54 + height / 2 + 0.06, 0, width + 0.24, 0.08, 0.72, 0x9d7d60);
     }
   if (!photoMode) shadowShell(parent, walls, w, d, h);
-  const counts = {},
-    occupied = [];
+  const counts: Record<string, number> = {},
+    occupied: Slot[] = [];
   for (const o of (photoMode ? [] : [...objects]).sort((a, b) => b.size - a.size)) {
     const index = counts[o.label] || 0;
     counts[o.label] = index + 1;
@@ -250,23 +370,25 @@ function addInterior(parent, r, objects) {
     const s =
       Math.min(1, w / 3, d / 3) *
       Math.min(o.scale ?? 1, (Math.min(w, d) - 0.14) / (2.15 * Math.min(1, w / 3, d / 3)));
-    const size = {
-      Bed: [1.73, 2],
-      Sofa: [2.15, 0.86],
-      Chair: [0.86, 0.86],
-      Plant: [0.88, 0.88],
-      Table: [1.24, 0.68],
-      Desk: [1.24, 0.68],
-      Fridge: [1.1, 0.66],
-      Wardrobe: [1.1, 0.66],
-    }[o.label];
+    const size = (
+      {
+        Bed: [1.73, 2],
+        Sofa: [2.15, 0.86],
+        Chair: [0.86, 0.86],
+        Plant: [0.88, 0.88],
+        Table: [1.24, 0.68],
+        Desk: [1.24, 0.68],
+        Fridge: [1.1, 0.66],
+        Wardrobe: [1.1, 0.66],
+      } as Record<string, [number, number] | undefined>
+    )[o.label];
     if (!size) continue;
     const halfW = s * size[rot % 2] * 0.5,
       halfD = s * size[1 - (rot % 2)] * 0.5;
     const limitX = w / 2 - halfW - 0.06,
       limitZ = d / 2 - halfD - 0.06;
     // Find the nearest free patch to each estimated object bearing.
-    let best = null,
+    let best: Slot | null = null,
       distance = Infinity;
     for (let ix = -14; ix <= 14; ix++)
       for (let iz = -14; iz <= 14; iz++) {
@@ -333,7 +455,7 @@ function addInterior(parent, r, objects) {
         pillow2.rotation.x = -0.25;
       }
       soft(g, 0, 0.64, -0.36, len, 0.45, 0.21, tint);
-      for (let i of [-1, 1]) {
+      for (const i of [-1, 1]) {
         soft(g, i * (len / 2 - 0.08), 0.5, 0, 0.16, 0.42, 0.86, tint);
         soft(g, (i * (len - 0.34)) / 4, 0.51, 0.09, (len - 0.37) / 2, 0.16, 0.65, light);
       }
@@ -397,7 +519,7 @@ function addInterior(parent, r, objects) {
         0x90c8bb,
       );
       backing.material = new T.MeshBasicMaterial({ color: 0x79b7aa, transparent: true, opacity: 0.35 });
-      projectionMaps.push(backing.material);
+      projectionMaps.push(backing.material as THREE.Material);
       const model = box(g, 0, 0, 0, Math.min(1.08, (candidate.span / (n + 1)) * 0.92), 0.32, 0.22, 0xfafcf8);
       model.material = new T.MeshStandardMaterial({
         color: 0xd7f5f1,
@@ -405,7 +527,7 @@ function addInterior(parent, r, objects) {
         emissive: 0x147d74,
         emissiveIntensity: 0.22,
       });
-      projectionMaps.push(model.material);
+      projectionMaps.push(model.material as THREE.Material);
       box(g, 0, -0.095, 0.124, 0.57, 0.04, 0.018, 0x167e75);
       marker(stand, x, h * 0.85 + 0.28, 0.29, 'ac', 'Proposed AC', 'equipment');
     }
@@ -418,8 +540,8 @@ function addInterior(parent, r, objects) {
       const dir = new T.Vector3(i * 0.25, 0, 1).normalize();
       const origin = new T.Vector3(i * w * 0.13, 0, -(side % 2 ? w : d) * 0.38);
       const arrow = new T.ArrowHelper(dir, origin, Math.min(w, d) * 0.58, 0x16978c, 0.27, 0.22);
-      arrow.line.material.transparent = true;
-      arrow.line.material.opacity = 0.56;
+      (arrow.line.material as THREE.LineBasicMaterial).transparent = true;
+      (arrow.line.material as THREE.LineBasicMaterial).opacity = 0.56;
       axis.add(arrow);
     }
   }
@@ -435,7 +557,7 @@ function addInterior(parent, r, objects) {
   );
   if (photoMode && r.captureViews?.length) paintWalls(walls, r, generation);
 }
-function addBuilding(parent, b) {
+function addBuilding(parent: THREE.Object3D, b: BuildingSceneParams) {
   const w = b.width,
     d = b.depth,
     floor = b.height,
@@ -483,7 +605,7 @@ function addBuilding(parent, b) {
       }
       box(surface, 0, bottom + floor, -0.075, span + 0.26, 0.24, 0.26, 0xfff7ec);
     }
-    for (let i of [-1, 1]) box(surface, i * (span / 2 - 0.22), h / 2, -0.08, 0.34, h, 0.2, 0xf0e1c9);
+    for (const i of [-1, 1]) box(surface, i * (span / 2 - 0.22), h / 2, -0.08, 0.34, h, 0.2, 0xf0e1c9);
   }
   box(house, 0, 0.01, -d / 2 - extent * 0.14, Math.min(w * 0.44, 3), 0.09, extent * 0.28, 0xc8b9a3);
   if (b.neighbour)
@@ -516,7 +638,15 @@ function addBuilding(parent, b) {
     );
 }
 
-function marker(parent, x, y, z, kind, label, action) {
+function marker(
+  parent: THREE.Object3D,
+  x: number,
+  y: number,
+  z: number,
+  kind: string,
+  label: string,
+  action: string,
+) {
   const point = new T.Object3D();
   point.position.set(x, y, z);
   parent.add(point);
@@ -526,12 +656,12 @@ function marker(parent, x, y, z, kind, label, action) {
   button.dataset.action = action;
   button.innerHTML = '<span class="marker-dot"></span><b>' + label + '</b>';
   button.setAttribute('aria-label', label + ' — see recommendation');
-  container.appendChild(button);
+  container!.appendChild(button);
   annotations.push({ point, button, parent });
 }
-async function paintWalls(walls, r, token) {
+async function paintWalls(walls: Wall[], r: RoomSceneParams, token: number) {
   const frames = await Promise.all(
-    r.captureViews.map(async (f) => {
+    r.captureViews!.map(async (f) => {
       const im = new Image();
       im.src = f.image;
       try {
@@ -543,12 +673,12 @@ async function paintWalls(walls, r, token) {
     }),
   );
   if (token !== generation || !container) return;
-  const usable = frames.filter(Boolean);
+  const usable = frames.filter((f) => f !== null);
   walls.forEach(({ wall, span }, i) => {
     const c = document.createElement('canvas');
     c.width = 550;
     c.height = Math.max(180, Math.min(650, Math.round((550 * r.height) / span)));
-    const ctx = c.getContext('2d');
+    const ctx = c.getContext('2d')!;
     ctx.fillStyle = '#e5d6bf';
     ctx.fillRect(0, 0, c.width, c.height);
     // Ray projection onto the declared rectangular envelope. Assumes
@@ -594,23 +724,23 @@ async function paintWalls(walls, r, token) {
   draw();
 }
 
-let inside = null,
+let inside: Lens | null = null,
   zoom = 1,
-  moves = [],
-  extras = [],
+  moves: Move[] = [],
+  extras: THREE.Group[] = [],
   placement = false;
-function interiorLens(frames, token) {
+function interiorLens(frames: SceneView[], token: number) {
   camera = new T.PerspectiveCamera(50, 1, 0.05, 20);
-  const views = frames.map((f, i) => ({ ...f, section: f.section ?? (f.aligned ? 0 : i) }));
-  const active = (inside = { views, index: 0, yaw: 0, pitch: 0, planes: [] });
-  scene.background = new T.Color(0x20352f);
+  const views: LensView[] = frames.map((f, i) => ({ ...f, section: f.section ?? (f.aligned ? 0 : i) }));
+  const active: Lens = (inside = { views, index: 0, yaw: 0, pitch: 0, planes: [] });
+  scene!.background = new T.Color(0x20352f);
   const caption = document.createElement('div');
   caption.className = 'lens-caption';
   caption.innerHTML =
     '<button type="button" aria-label="Previous angle">‹</button><span></span><button type="button" aria-label="Next angle">›</button>';
-  container.appendChild(caption);
+  container!.appendChild(caption);
   active.title = caption.querySelector('span');
-  active.go = (i) => {
+  active.go = (i: number) => {
     const j = (i + views.length) % views.length;
     active.index = j;
     const frame = views[j];
@@ -618,8 +748,8 @@ function interiorLens(frames, token) {
     active.pitch = frame.pitch || 0;
     draw();
   };
-  caption.firstElementChild.onclick = () => active.go(active.index - 1);
-  caption.lastElementChild.onclick = () => active.go(active.index + 1);
+  (caption.firstElementChild as HTMLButtonElement).onclick = () => active.go!(active.index - 1);
+  (caption.lastElementChild as HTMLButtonElement).onclick = () => active.go!(active.index + 1);
   if (views.length === 1) caption.querySelectorAll('button').forEach((b) => (b.hidden = true));
   const centre = views.findIndex(
     (f, i) => i >= Math.floor(views.length / 2) && f.section === views[0].section,
@@ -654,23 +784,24 @@ function interiorLens(frames, token) {
     m.rotation.copy(rot);
     m.position.set(0, 0, -2).applyEuler(rot);
     m.frustumCulled = false;
-    scene.add(m);
+    scene!.add(m);
     active.planes.push(m);
     projectionMaps.push(texture, mat);
   }
 }
-function drawLens(width, height) {
-  const v = inside,
+function drawLens(width: number, height: number) {
+  const v = inside!,
     f = v.views[v.index];
+  const view = camera as THREE.PerspectiveCamera;
   const span = f.tan || 0.65;
-  camera.aspect = width / height;
-  camera.fov = T.MathUtils.clamp(
-    (2 * Math.atan(Math.min((span / f.aspect) * 1.1, (span / camera.aspect) * 1.55) / zoom)) / toRad,
+  view.aspect = width / height;
+  view.fov = T.MathUtils.clamp(
+    (2 * Math.atan(Math.min((span / f.aspect) * 1.1, (span / view.aspect) * 1.55) / zoom)) / toRad,
     17,
     86,
   );
-  camera.rotation.set(v.pitch * toRad, -v.yaw * toRad, 0, 'YXZ');
-  camera.updateProjectionMatrix();
+  view.rotation.set(v.pitch * toRad, -v.yaw * toRad, 0, 'YXZ');
+  view.updateProjectionMatrix();
   let nearest = 360;
   const visibleSegment = v.views.filter((a) => a.section === f.section);
   v.planes.forEach((p, i) => {
@@ -681,16 +812,16 @@ function drawLens(width, height) {
     p.renderOrder = 360 - distance;
     nearest = Math.min(distance, nearest);
   });
-  v.title.textContent =
+  v.title!.textContent =
     nearest > Math.atan(span) / toRad + 6
       ? 'Outside scan · use arrows'
       : v.views.length === 1
         ? 'Photo · drag to look around'
         : `${visibleSegment.length === v.views.length ? 'View' : 'Section ' + (f.section + 1) + ' · view'} ${v.index + 1} / ${v.views.length}`;
-  renderer.render(scene, camera);
+  renderer!.render(scene!, view);
 }
-function look(delta, vertical) {
-  const v = inside;
+function look(delta: number, vertical: number) {
+  const v = inside!;
   v.yaw = (v.yaw + delta + 360) % 360;
   const first = v.views[v.index];
   let best = Infinity,
@@ -717,7 +848,17 @@ function look(delta, vertical) {
   draw();
 }
 // Round upholstery edges without requiring a mesh library.
-function soft(parent, x, y, z, w, h, d, color, r = 0.08) {
+function soft(
+  parent: THREE.Object3D,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  color: number,
+  r = 0.08,
+) {
   const geo = new T.BoxGeometry(w, h, d, 8, 6, 6),
     pos = geo.attributes.position;
   r = Math.min(r, w * 0.45, h * 0.45, d * 0.45);
@@ -734,10 +875,10 @@ function soft(parent, x, y, z, w, h, d, color, r = 0.08) {
   geo.computeVertexNormals();
   return shape(parent, geo, color, x, y, z);
 }
-function floorFinish(parent, w, d, color) {
+function floorFinish(parent: THREE.Object3D, w: number, d: number, color: number) {
   const c = document.createElement('canvas');
   c.width = c.height = 768;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d')!;
   ctx.fillStyle = '#' + color.toString(16).padStart(6, '0');
   ctx.fillRect(0, 0, 768, 768);
   let seed = 19;
@@ -783,8 +924,8 @@ function release() {
   observer?.disconnect();
   if (scene)
     scene.traverse((p) => {
-      p.geometry?.dispose();
-      p.shadow?.dispose();
+      (p as { geometry?: THREE.BufferGeometry }).geometry?.dispose();
+      (p as { shadow?: THREE.LightShadow }).shadow?.dispose();
     });
   materials.forEach((m) => m.dispose());
   materials.clear();
@@ -797,30 +938,31 @@ function draw() {
   const width = container.clientWidth,
     height = container.clientHeight;
   if (!width || !height) return;
-  renderer.setSize(width, height, false);
+  renderer!.setSize(width, height, false);
   if (inside) {
     drawLens(width, height);
     return;
   }
+  const view = camera as THREE.OrthographicCamera;
   const size = (scale * Math.max(1, (height / width) * 1.47)) / zoom;
-  camera.left = (-size * width) / height;
-  camera.right = -camera.left;
-  camera.top = size;
-  camera.bottom = -size;
-  camera.position.set(
+  view.left = (-size * width) / height;
+  view.right = -view.left;
+  view.top = size;
+  view.bottom = -size;
+  view.position.set(
     90 * Math.sin(spin) * Math.cos(tilt),
     90 * Math.sin(tilt),
     90 * Math.cos(spin) * Math.cos(tilt),
   );
-  camera.lookAt(0, 0, 0);
-  camera.updateProjectionMatrix();
+  view.lookAt(0, 0, 0);
+  view.updateProjectionMatrix();
   cutaways.forEach((wall, i) => (wall.visible = Math.cos(spin + (i * Math.PI) / 2) > -0.01));
-  renderer.render(scene, camera);
-  const occupied = [];
+  renderer!.render(scene!, view);
+  const occupied: { x: number; y: number; w: number }[] = [];
   for (const a of [...annotations].sort(
     (a, b) => Number(b.button.classList.contains('ac')) - Number(a.button.classList.contains('ac')),
   )) {
-    const p = a.point.getWorldPosition(new T.Vector3()).project(camera);
+    const p = a.point.getWorldPosition(new T.Vector3()).project(view);
     a.button.hidden = !a.parent.visible || Math.abs(p.x) > 0.95 || Math.abs(p.y) > 0.84;
     if (a.button.hidden) continue;
     const x = Math.max(55, Math.min(width - 55, ((p.x + 1) * width) / 2)),
@@ -840,7 +982,27 @@ function draw() {
     occupied.push({ x, y, w: a.button.offsetWidth });
   }
 }
-function show(target, params, objects, building = false, reset = false) {
+function show(
+  target: HTMLElement | null,
+  params: RoomSceneParams,
+  objects: SceneObject[],
+  building?: false,
+  reset?: boolean,
+): void;
+function show(
+  target: HTMLElement | null,
+  params: BuildingSceneParams,
+  objects: SceneObject[],
+  building: true,
+  reset?: boolean,
+): void;
+function show(
+  target: HTMLElement | null,
+  params: RoomSceneParams | BuildingSceneParams,
+  objects: SceneObject[],
+  building = false,
+  reset = false,
+) {
   if (!target) return;
   if (!renderer) {
     try {
@@ -873,9 +1035,9 @@ function show(target, params, objects, building = false, reset = false) {
   camera = new T.OrthographicCamera(-10, 10, 10, -10, 0.1, 350);
   const model = group(scene, 0, 0, 0);
   if (params.inside && params.captureViews?.length) interiorLens(params.captureViews, generation);
-  else if (building) addBuilding(model, params);
-  else addInterior(model, params, objects);
-  const high = params.height * (building ? params.floors : 1);
+  else if (building) addBuilding(model, params as BuildingSceneParams);
+  else addInterior(model, params as RoomSceneParams, objects);
+  const high = params.height * (building ? (params as BuildingSceneParams).floors : 1);
   const width = Math.max(params.width, params.depth);
   model.position.y = -high * (building ? 0.37 : 0.42);
   scale = building ? width * 0.74 + high * 0.43 : width * 0.47 + high * 0.45;
@@ -891,11 +1053,11 @@ function show(target, params, objects, building = false, reset = false) {
   sun.shadow.normalBias = 0.014;
   scene.add(sun);
   lightRig = { sun, hemi, width: Math.max(width, high), facing: building ? 0 : params.facing };
-  let last = null,
-    drag = null;
+  let last: [number, number] | null = null,
+    drag: { item: Move; plane: THREE.Plane; offset: THREE.Vector3 } | null = null;
   const raycaster = new T.Raycaster();
-  const ray = (e) => {
-    const b = renderer.domElement.getBoundingClientRect();
+  const ray = (e: PointerEvent) => {
+    const b = renderer!.domElement.getBoundingClientRect();
     raycaster.setFromCamera(
       new T.Vector2(((e.clientX - b.left) * 2) / b.width - 1, 1 - ((e.clientY - b.top) * 2) / b.height),
       camera,
@@ -912,7 +1074,9 @@ function show(target, params, objects, building = false, reset = false) {
         true,
       )[0];
       const item = moves.find(
-        (m) => m.g.children.includes(hit?.object) || m.g.children.includes(hit?.object?.parent),
+        (m) =>
+          m.g.children.includes(hit?.object as THREE.Object3D) ||
+          m.g.children.includes(hit?.object?.parent as THREE.Object3D),
       );
       if (item) {
         const plane = new T.Plane(new T.Vector3(0, 1, 0), -model.position.y);
@@ -976,7 +1140,7 @@ export const RiwaqScene = {
   daylight,
   show,
   release,
-  zoom: (n) => {
+  zoom: (n: number) => {
     zoom = T.MathUtils.clamp(zoom * n, 0.75, 2.6);
     draw();
   },
@@ -984,14 +1148,14 @@ export const RiwaqScene = {
     placement = !placement;
     return placement;
   },
-  overlay: (on) => {
+  overlay: (on: boolean) => {
     extras.forEach((g) => (g.visible = on));
     annotations.forEach((a) => (a.button.style.display = on ? '' : 'none'));
     draw();
   },
-  rotate: (delta) => {
+  rotate: (delta: number) => {
     if (inside) {
-      inside.go(inside.index + 1);
+      inside.go!(inside.index + 1);
       return;
     }
     spin += delta;
