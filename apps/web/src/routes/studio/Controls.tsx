@@ -1,27 +1,25 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import type { CSSProperties } from 'react';
 import { AirVent, Blinds, BrickWall, Minus, PanelsTopLeft, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import type { Room } from '@riwaq/shared';
+import { resetPlan, updateTemp } from '../../app/commands';
+import { how, setToggle, toggleOn } from '../../app/format';
+import { legacy } from '../../app/legacy';
+import { commit, current, save } from '../../app/store';
+
 const controls = [
   ['shade', 'Exterior shading', Blinds],
   ['glazing', 'Low-E windows', PanelsTopLeft],
   ['wall', 'Improved insulation', BrickWall],
   ['inverter', 'Inverter AC', AirVent],
 ] as const;
-type Toggle = (typeof controls)[number][0];
-interface Props {
-  room: Room;
-  how: Record<Toggle, string>;
-  toggleOn: (room: Room, key: Toggle) => boolean;
-  change: (key: Toggle, on: boolean) => void;
-  updateTemp: (n: number) => void;
-}
-function CoolingSettings({ room, how, toggleOn, change, updateTemp }: Props) {
+
+/** Cooling settings panel: target temperature and upgrade switches for the active room. */
+export function CoolingSettings({ room }: { room: Room }) {
   return (
-    <>
+    <aside id="cooling-controls" className="panel controls">
       <div className="row">
         <h2>Cooling settings</h2>
-        <button data-action="reset" className="textbtn">
+        <button data-action="reset" className="textbtn" onClick={resetPlan}>
           <RotateCcw />
           Reset
         </button>
@@ -29,14 +27,22 @@ function CoolingSettings({ room, how, toggleOn, change, updateTemp }: Props) {
       <div className="temp-header">
         <label htmlFor="temp">Target temperature</label>
         <div className="step">
-          <button aria-label="Decrease temperature" data-action="minus">
+          <button
+            aria-label="Decrease temperature"
+            data-action="minus"
+            onClick={() => updateTemp(room.temp - 0.5)}
+          >
             <Minus />
           </button>
           <output id="degree" htmlFor="temp">
             {room.temp}
             <small>°C</small>
           </output>
-          <button aria-label="Increase temperature" data-action="plus">
+          <button
+            aria-label="Increase temperature"
+            data-action="plus"
+            onClick={() => updateTemp(room.temp + 0.5)}
+          >
             <Plus />
           </button>
         </div>
@@ -50,7 +56,7 @@ function CoolingSettings({ room, how, toggleOn, change, updateTemp }: Props) {
         step={0.5}
         value={room.temp}
         aria-valuetext={room.temp + ' degrees Celsius'}
-        style={{ '--fill': ((room.temp - 18) / 12) * 100 + '%' } as React.CSSProperties}
+        style={{ '--fill': ((room.temp - 18) / 12) * 100 + '%' } as CSSProperties}
         onChange={(event) => updateTemp(event.currentTarget.valueAsNumber)}
       />
       <div className="ticks">
@@ -71,23 +77,20 @@ function CoolingSettings({ room, how, toggleOn, change, updateTemp }: Props) {
               role="switch"
               data-upgrade={key}
               checked={toggleOn(room, key)}
-              onChange={(e) => change(key, e.currentTarget.checked)}
+              onChange={(e) => {
+                setToggle(room, key, e.currentTarget.checked, current());
+                save();
+                commit();
+              }}
             />
             <b />
           </label>
         ))}
       </div>
-      <button data-action="recommend" className="btn rec-button">
+      <button data-action="recommend" className="btn rec-button" onClick={() => legacy.advice.advice()}>
         <Sparkles />
         Explore cooling recommendations
       </button>
-    </>
+    </aside>
   );
-}
-export function mountSettings(host: HTMLElement, props: Omit<Props, 'room'>) {
-  const root = createRoot(host);
-  return {
-    update: (room: Room) => flushSync(() => root.render(<CoolingSettings room={room} {...props} />)),
-    dispose: () => root.unmount(),
-  };
 }
