@@ -11,3 +11,4 @@ test-results/
 .local/
 **/.terraform/
 *.tfstate*
+.claude/worktrees/
