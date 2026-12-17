@@ -1,0 +1,44 @@
+# Start Riwaq locally
+
+Use Node.js 22.13 or later in the 22.x series. From the project root, install dependencies once and start the app.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm local
+```
+
+If Windows PowerShell says pnpm is unrecognized, run these from the project root.
+
+```powershell
+npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm install --frozen-lockfile
+npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm local
+```
+
+Open http://localhost:5173. The launcher builds and serves the installable web app and starts the API. For hot reload use pnpm dev. The default configuration uses embedded PostgreSQL and a local runner for PDF reports, cleanup and regional rollups. It does not require Docker. Stop the launcher with Ctrl+C.
+
+## Configure services in the root .env
+
+An ignored root `.env` holds your local settings. Use `.env.example` as the template for a fresh checkout. Restart Riwaq after changing it. Only `VITE_*` settings belong in client-facing configuration. Put credentials in server settings.
+
+| Service | Settings and behavior |
+| --- | --- |
+| Local database | Leave `DATABASE_URL` and `REDIS_URL` blank to use `.local/postgres`. Change `LOCAL_DB_DIR` to use another directory. |
+| Optional external database and jobs | Set both `DATABASE_URL` and `REDIS_URL`. The launcher applies migrations and starts the separate worker. PostgreSQL must have PostGIS available. Start the dependency services first if you use the provided Compose file. |
+| Email codes | Set `SMTP_URL` and `MAIL_FROM`. Use the SMTP address and required credentials for your provider. Percent-encode special characters in SMTP URL credentials. Without SMTP configured, loopback development prints the test code in the API terminal. |
+| Advisor | The built-in advisor works locally. For online chat set a provider's API key and model ID together. Configure `AI_PROVIDER` or the fallback order if needed. |
+| Reports and media | The default runner stores PDFs in the local database and serves them to their owner. Cloud PDFs and consented media uploads use S3-compatible storage when configured. |
+| Notifications | Live Web Push needs the separate worker, VAPID configuration, and KMS for subscription encryption. Browser push delivery uses an external push service. In local mode, the Connected services panel can display a test notification with browser permission. |
+| Home Assistant | Configure the bridge and supported Home Assistant entities. To try the loopback bridge without hardware, set `LOCAL_SIMULATE_BRIDGE=true`, then use the simulator's temporary pairing key printed at startup in the studio's Smart home tool. The simulator provides a test AC and meter. |
+| UAE PASS | The existing optional OIDC path stays in place. Leave its settings blank until the issuer credentials and callback are ready. |
+
+The embedded setup starts without external credentials. Actual SMTP delivery, live AI, UAE PASS, current weather and live push still depend on network access and the corresponding provider. See the [bridge guide](bridge/README.md) for real hardware and the [development guide](DEVELOPMENT.md) for advanced setup.
+
+## Accounts, projects, and history
+
+- **Username and password.** Choose **Create account**, enter an available username and a password, and use **Username and password** when returning. These accounts use their own identity. Signing in by email creates or opens the email account associated with that address.
+- **Email code.** Request a one-time code from the sign-in page and enter it to start your session. When SMTP is configured, check your mailbox for the code.
+- **Continue as guest.** Edit and scan rooms or use the advisor during the visit. Guest projects and chats disappear on reload or closing the tab. App code and public model files can still be cached for the installed app.
+- **Profile and sign-out.** When signed in, select your name at the top of the page to see your account details: email or username, sign-in method and join date. From there you can set a display name, which replaces the username or email shown in the header, or select **Sign out**. Signing out saves any queued edits first, then returns to the sign-in page.
+- **Saved projects.** Changes save automatically when you are signed in. When you return, the app opens the last project used on that browser, or the most recently updated one. In **Account & sync → My projects**, open a project, create a new one, delete selected projects, or delete all. Confirming deletion removes saved copies from the account. Signed-in edits can queue locally until they can reach the server. Resolve a conflicting edit with **Keep mine** or **Keep server**.
+- **Saved content.** Room settings, design alternatives and entered bill readings are saved. Scan-derived settings can be saved without storing their images. Raw media and exact custom map pins stay out of account storage. Custom locations are represented in saved projects by a nearby preset. Existing server-saved homes are available to their owner. The legacy guest-only browser store is kept untouched and is no longer loaded into the studio.
+- **Chat history.** Signed-in advisor exchanges appear in **Account & sync → Chat history**. Select exchanges to delete, or clear all saved message text. Cloud usage totals may remain for accounting. Guest chats remain temporary. Signed-in local replies need a reachable API to save their history.

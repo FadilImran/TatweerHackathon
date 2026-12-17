@@ -1,0 +1,16 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@theme {
+ --color-palm: #164e47;
+ --color-sand: #fbf6ec;
+ --font-sans: 'DM Sans', sans-serif;
+}
+.account-panel {position:fixed; inset-block-start:50%; inset-inline-start:50%; transform:translate(-50%,-50%); z-index:1500; max-block-size:88dvh; overflow:auto; width:min(94vw,32rem); background:#fbf6ec; color:#164e47; padding:1.5rem; border-radius:1.2rem; box-shadow:0 12px 48px #0003}
+[dir=rtl] .account-panel {transform:translate(50%,-50%)}
+.account-panel form,.account-panel section{display:grid; gap:.8rem;margin-block:1rem}
+.account-panel input,.account-panel select{border:1px solid #164e4760;padding:.6rem;border-radius:.5rem;width:100%}
+.account-panel button{white-space:normal}
+.account-panel p{margin-block:.7rem}
+.account-panel table{width:100%;text-align:start}
+.account-overlay{position:fixed;inset:0;background:#102c2966;z-index:1499}
+.chat-card{border:1px solid #164e4744;border-radius:.8rem;padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere;margin-block:.4rem}

@@ -1,0 +1,10 @@
+import { writeFile, mkdir } from 'node:fs/promises';
+import { config } from './config';
+import { buildApp } from './app';
+import { openDatabase } from '@riwaq/db';
+const { db, close } = await openDatabase();
+const app = await buildApp({ config: config({ NODE_ENV: 'test' }), db });
+await mkdir('../../docs/api', { recursive: true });
+await writeFile('../../docs/api/openapi.json', JSON.stringify(app.swagger(), null, 2) + '\n');
+await app.close();
+await close();

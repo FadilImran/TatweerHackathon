@@ -1,0 +1,12 @@
+.git
+.env*
+**/.env*
+**/node_modules
+**/.turbo
+**/dist
+**/test-results
+.local
+TatweerHackathon
+docs
+apps/web
+*.log

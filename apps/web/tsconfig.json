@@ -1,0 +1,15 @@
+{
+  "extends": "../../packages/config/tsconfig.json",
+  "include": [
+    "src",
+    "schema",
+    "*.ts"
+  ],
+  "compilerOptions": {
+    "types": [
+      "node",
+      "vite/client",
+      "vite-plugin-pwa/client"
+    ]
+  }
+}

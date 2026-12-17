@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#52606D"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="30" y="46" font-size="26" font-weight="800" fill="#1F2933">Riwaq · system architecture: planned vs. built</text>
+<text x="30" y="72" font-size="14" fill="#52606D">Target architecture from ARCHITECTURE_PLAN.md, coloured by current state of the workspace (17 Dec 2026)</text>
+<rect x="1000" y="92" width="28" height="18" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<text x="1036" y="106" font-size="13" fill="#323F4B">Done and tested locally</text>
+<rect x="1223" y="92" width="28" height="18" rx="4" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="1259" y="106" font-size="13" fill="#323F4B">Code built, live services unverified</text>
+<rect x="1537" y="92" width="28" height="18" rx="4" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
+<text x="1573" y="106" font-size="13" fill="#323F4B">Remaining / partial</text>
+<rect x="30" y="130" width="1300" height="250" rx="12" fill="#F7F9FB" stroke="#9AA5B1" stroke-width="1.2"/>
+<text x="46" y="156" font-size="15" font-weight="800" fill="#323F4B" letter-spacing="0.8">DEVICE</text>
+<text x="121" y="156" font-size="12.5" fill="#616E7C">  Web app / PWA · apps/web</text>
+<rect x="50" y="170" width="300" height="90" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="305.2" y="178" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="323.6" y="189.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="62" y="191" font-size="14" font-weight="700" fill="#1F2933">React + TS shell</text>
+<text x="62" y="210" font-size="12" fill="#3E4C59">Router, welcome / guest entry, sign-in and</text>
+<text x="62" y="225" font-size="12" fill="#3E4C59">account panel, English + Arabic RTL</text>
+<rect x="370" y="170" width="300" height="90" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
+<rect x="606.6" y="178" width="55.4" height="16" rx="8" fill="#C62828"/>
+<text x="634.3" y="189.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">PARTIAL</text>
+<text x="382" y="191" font-size="14" font-weight="700" fill="#1F2933">Legacy JS modules</text>
+<text x="382" y="210" font-size="12" fill="#3E4C59">~5.9k lines still plain JS (studio, 3D</text>
+<text x="382" y="225" font-size="12" fill="#3E4C59">twin, design lab, map). React migration</text>
+<text x="382" y="240" font-size="12" fill="#3E4C59">~20% done</text>
+<rect x="690" y="170" width="300" height="90" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="945.2" y="178" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="963.6" y="189.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="702" y="191" font-size="14" font-weight="700" fill="#1F2933">@riwaq/model</text>
+<text x="702" y="210" font-size="12" fill="#3E4C59">Hourly thermal sim, solar PV + battery,</text>
+<text x="702" y="225" font-size="12" fill="#3E4C59">tariffs, payback, AC sizing, outage,</text>
+<text x="702" y="240" font-size="12" fill="#3E4C59">connected rooms</text>
+<rect x="1010" y="170" width="300" height="90" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="1265.2" y="178" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="1283.6" y="189.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="1022" y="191" font-size="14" font-weight="700" fill="#1F2933">Local advisor</text>
+<text x="1022" y="210" font-size="12" fill="#3E4C59">Bilingual offline intent classifier;</text>
+<text x="1022" y="225" font-size="12" fill="#3E4C59">fallback when no AI provider is reachable</text>
+<rect x="50" y="272" width="300" height="90" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="305.2" y="280" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="323.6" y="291.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="62" y="293" font-size="14" font-weight="700" fill="#1F2933">Vision worker</text>
+<text x="62" y="312" font-size="12" fill="#3E4C59">ONNX Runtime Web + PP-MobileSeg; frame</text>
+<text x="62" y="327" font-size="12" fill="#3E4C59">sampling, segmentation, room reconstruction</text>
+<rect x="370" y="272" width="300" height="90" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="625.2" y="280" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="643.6" y="291.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="382" y="293" font-size="14" font-weight="700" fill="#1F2933">Bill OCR worker</text>
+<text x="382" y="312" font-size="12" fill="#3E4C59">Tesseract.js with English + Arabic trained</text>
+<text x="382" y="327" font-size="12" fill="#3E4C59">data, runs on device</text>
+<rect x="690" y="272" width="300" height="90" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="945.2" y="280" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="963.6" y="291.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="702" y="293" font-size="14" font-weight="700" fill="#1F2933">IndexedDB (Dexie)</text>
+<text x="702" y="312" font-size="12" fill="#3E4C59">Account-scoped project store, offline sync</text>
+<text x="702" y="327" font-size="12" fill="#3E4C59">queue, opt-in scan saving</text>
+<rect x="1010" y="272" width="300" height="90" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="1265.2" y="280" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="1283.6" y="291.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="1022" y="293" font-size="14" font-weight="700" fill="#1F2933">Installable PWA</text>
+<text x="1022" y="312" font-size="12" fill="#3E4C59">vite-plugin-pwa / Workbox; precached app,</text>
+<text x="1022" y="327" font-size="12" fill="#3E4C59">cached vision + OCR models</text>
+<rect x="30" y="430" width="1300" height="410" rx="12" fill="#F7F9FB" stroke="#9AA5B1" stroke-width="1.2"/>
+<text x="46" y="456" font-size="15" font-weight="800" fill="#323F4B" letter-spacing="0.8">CLOUD</text>
+<text x="108.5" y="456" font-size="12.5" fill="#616E7C">  apps/api · apps/worker · packages/db, ai</text>
+<rect x="50" y="470" width="830" height="225" rx="10" fill="#FFFFFF" stroke="#7B8794" stroke-width="1.2"/>
+<text x="64" y="492" font-size="14" font-weight="800" fill="#323F4B">Fastify API  /v1</text>
+<path d="M 465 380 V 468" fill="none" stroke="#52606D" stroke-width="2" marker-end="url(#ah)"/>
+<text x="478" y="403" font-size="12" font-style="italic" fill="#52606D" text-anchor="start">HTTPS REST /v1 + SSE chat stream</text>
+<text x="478" y="420" font-size="11" fill="#2E7D32" font-weight="700">✓ working locally</text>
+<rect x="65" y="503" width="255" height="85" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="238" y="511" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="275" y="522.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="77" y="524" font-size="14" font-weight="700" fill="#1F2933">Auth</text>
+<text x="77" y="543" font-size="12" fill="#3E4C59">Password + email code work locally.</text>
+<text x="77" y="558" font-size="12" fill="#3E4C59">Live SMTP delivery and UAE PASS OIDC</text>
+<text x="77" y="573" font-size="12" fill="#3E4C59">not yet verified</text>
+<rect x="335" y="503" width="255" height="85" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="545.2" y="511" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="563.6" y="522.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="347" y="524" font-size="14" font-weight="700" fill="#1F2933">Homes &amp; sync</text>
+<text x="347" y="543" font-size="12" fill="#3E4C59">Homes, rooms, scenarios, bills;</text>
+<text x="347" y="558" font-size="12" fill="#3E4C59">ownership checks, versioned</text>
+<text x="347" y="573" font-size="12" fill="#3E4C59">conflicts, account export</text>
+<rect x="605" y="503" width="255" height="85" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="815.2" y="511" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="833.6" y="522.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="617" y="524" font-size="14" font-weight="700" fill="#1F2933">Weather proxy</text>
+<text x="617" y="543" font-size="12" fill="#3E4C59">Open-Meteo forecast via API with</text>
+<text x="617" y="558" font-size="12" fill="#3E4C59">rounded coordinates; bundled 2024</text>
+<text x="617" y="573" font-size="12" fill="#3E4C59">hourly data</text>
+<rect x="65" y="598" width="255" height="85" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="238" y="606" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="275" y="617.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="77" y="619" font-size="14" font-weight="700" fill="#1F2933">Bridge relay (WS)</text>
+<text x="77" y="638" font-size="12" fill="#3E4C59">Signed pairing, schedules, meter</text>
+<text x="77" y="653" font-size="12" fill="#3E4C59">reads. Socket registry is</text>
+<text x="77" y="668" font-size="12" fill="#3E4C59">single-process only</text>
+<rect x="335" y="598" width="255" height="85" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="508" y="606" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="545" y="617.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="347" y="619" font-size="14" font-weight="700" fill="#1F2933">AI gateway</text>
+<text x="347" y="638" font-size="12" fill="#3E4C59">Claude / OpenAI / Gemini adapters,</text>
+<text x="347" y="653" font-size="12" fill="#3E4C59">tools, fallback, budgets. No live</text>
+<text x="347" y="668" font-size="12" fill="#3E4C59">key tested</text>
+<rect x="605" y="598" width="255" height="85" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="778" y="606" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="815" y="617.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="617" y="619" font-size="14" font-weight="700" fill="#1F2933">Push + analytics</text>
+<text x="617" y="638" font-size="12" fill="#3E4C59">Web Push needs worker + VAPID + KMS.</text>
+<text x="617" y="653" font-size="12" fill="#3E4C59">Regional rollups are modelled</text>
+<text x="617" y="668" font-size="12" fill="#3E4C59">estimates</text>
+<rect x="900" y="470" width="410" height="225" rx="10" fill="#FFFFFF" stroke="#7B8794" stroke-width="1.2"/>
+<text x="914" y="492" font-size="14" font-weight="800" fill="#323F4B">Worker  (BullMQ)</text>
+<rect x="915" y="503" width="380" height="85" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="1250.2" y="511" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="1268.6" y="522.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="927" y="524" font-size="14" font-weight="700" fill="#1F2933">PDF reports</text>
+<text x="927" y="543" font-size="12" fill="#3E4C59">Local runner generates and serves PDFs without Redis or</text>
+<text x="927" y="558" font-size="12" fill="#3E4C59">S3 (integration-tested)</text>
+<rect x="915" y="598" width="380" height="85" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="1213" y="606" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="1250" y="617.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="927" y="619" font-size="14" font-weight="700" fill="#1F2933">Scheduled jobs</text>
+<text x="927" y="638" font-size="12" fill="#3E4C59">Weather refresh, daily cooling coach, regional rollups,</text>
+<text x="927" y="653" font-size="12" fill="#3E4C59">retention cleanup. Needs Redis to run live</text>
+<path d="M 880 582 H 898" fill="none" stroke="#52606D" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="50" y="735" width="406" height="88" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="374" y="743" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="411" y="754.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="62" y="756" font-size="14" font-weight="700" fill="#1F2933">PostgreSQL + PostGIS</text>
+<text x="62" y="775" font-size="12" fill="#3E4C59">Drizzle schema + migrations done; embedded Postgres works</text>
+<text x="62" y="790" font-size="12" fill="#3E4C59">locally. Managed DB unproven</text>
+<rect x="477" y="735" width="406" height="88" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="801" y="743" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="838" y="754.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="489" y="756" font-size="14" font-weight="700" fill="#1F2933">Redis</text>
+<text x="489" y="775" font-size="12" fill="#3E4C59">BullMQ queue. Locally replaced by an in-process runner; not</text>
+<text x="489" y="790" font-size="12" fill="#3E4C59">run end-to-end</text>
+<rect x="904" y="735" width="406" height="88" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="1228" y="743" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="1265" y="754.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="916" y="756" font-size="14" font-weight="700" fill="#1F2933">Object storage (S3)</text>
+<text x="916" y="775" font-size="12" fill="#3E4C59">Private PDFs and consented media. MinIO in compose; cloud</text>
+<text x="916" y="790" font-size="12" fill="#3E4C59">bucket untested</text>
+<path d="M 465 695 V 733" fill="none" stroke="#52606D" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 1105 695 V 733" fill="none" stroke="#52606D" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 1320 840 V 878" fill="none" stroke="#52606D" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1310" y="864" font-size="12" font-style="italic" fill="#52606D" text-anchor="end">outbound calls</text>
+<rect x="30" y="880" width="1300" height="135" rx="12" fill="#F7F9FB" stroke="#9AA5B1" stroke-width="1.2"/>
+<text x="46" y="906" font-size="15" font-weight="800" fill="#323F4B" letter-spacing="0.8">EXTERNAL SERVICES</text>
+<rect x="50" y="918" width="236" height="80" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="204" y="926" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="241" y="937.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="62" y="939" font-size="14" font-weight="700" fill="#1F2933">AI providers</text>
+<text x="62" y="958" font-size="12" fill="#3E4C59">Claude, OpenAI, Gemini. No API</text>
+<text x="62" y="973" font-size="12" fill="#3E4C59">keys in .env yet</text>
+<rect x="306" y="918" width="236" height="80" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="497.2" y="926" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="515.6" y="937.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="318" y="939" font-size="14" font-weight="700" fill="#1F2933">Open-Meteo</text>
+<text x="318" y="958" font-size="12" fill="#3E4C59">Forecast + historical weather, CC</text>
+<text x="318" y="973" font-size="12" fill="#3E4C59">BY 4.0</text>
+<rect x="562" y="918" width="236" height="80" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="716" y="926" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="753" y="937.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="574" y="939" font-size="14" font-weight="700" fill="#1F2933">SMTP mail</text>
+<text x="574" y="958" font-size="12" fill="#3E4C59">Sign-in codes. SMTP_URL /</text>
+<text x="574" y="973" font-size="12" fill="#3E4C59">MAIL_FROM not set</text>
+<rect x="818" y="918" width="236" height="80" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="972" y="926" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="1009" y="937.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="830" y="939" font-size="14" font-weight="700" fill="#1F2933">Web Push</text>
+<text x="830" y="958" font-size="12" fill="#3E4C59">Browser push service; needs VAPID</text>
+<text x="830" y="973" font-size="12" fill="#3E4C59">+ KMS</text>
+<rect x="1074" y="918" width="236" height="80" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="1228" y="926" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="1265" y="937.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="1086" y="939" font-size="14" font-weight="700" fill="#1F2933">UAE PASS</text>
+<text x="1086" y="958" font-size="12" fill="#3E4C59">Optional OIDC login; issuer creds</text>
+<text x="1086" y="973" font-size="12" fill="#3E4C59">pending</text>
+<rect x="30" y="1040" width="1300" height="140" rx="12" fill="#F7F9FB" stroke="#9AA5B1" stroke-width="1.2"/>
+<text x="46" y="1066" font-size="15" font-weight="800" fill="#323F4B" letter-spacing="0.8">HOME (optional)</text>
+<text x="233.5" y="1066" font-size="12.5" fill="#616E7C">  apps/bridge</text>
+<rect x="110" y="1078" width="360" height="85" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="425.2" y="1086" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="443.6" y="1097.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="122" y="1099" font-size="14" font-weight="700" fill="#1F2933">Riwaq bridge agent</text>
+<text x="122" y="1118" font-size="12" fill="#3E4C59">Relay + loopback modes, schedule evaluation; tested</text>
+<text x="122" y="1133" font-size="12" fill="#3E4C59">with a simulated Home Assistant</text>
+<rect x="530" y="1078" width="360" height="85" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="808" y="1086" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="845" y="1097.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="542" y="1099" font-size="14" font-weight="700" fill="#1F2933">Home Assistant</text>
+<text x="542" y="1118" font-size="12" fill="#3E4C59">Real hardware pairing, reconnect and schedule cycle</text>
+<text x="542" y="1133" font-size="12" fill="#3E4C59">not yet tested</text>
+<rect x="950" y="1078" width="360" height="85" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
+<rect x="1228" y="1086" width="74" height="16" rx="8" fill="#B26A00"/>
+<text x="1265" y="1097.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<text x="962" y="1099" font-size="14" font-weight="700" fill="#1F2933">AC + cooling meter</text>
+<text x="962" y="1118" font-size="12" fill="#3E4C59">Live control and measured-vs-predicted savings need a</text>
+<text x="962" y="1133" font-size="12" fill="#3E4C59">real device</text>
+<path d="M 470 1120 H 528" fill="none" stroke="#52606D" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 890 1120 H 948" fill="none" stroke="#52606D" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 110 1120 H 16 V 646 H 63" fill="none" stroke="#52606D" stroke-width="2" marker-end="url(#ah)"/>
+<text x="22" y="1032" font-size="12" font-style="italic" fill="#52606D" text-anchor="start">Outbound WebSocket (no open ports at home)</text>
+<rect x="1355" y="130" width="420" height="680" rx="12" fill="#F7F9FB" stroke="#9AA5B1" stroke-width="1.2"/>
+<text x="1371" y="156" font-size="15" font-weight="800" fill="#323F4B" letter-spacing="0.8">DELIVERY &amp; OPERATIONS</text>
+<rect x="1370" y="168" width="390" height="62" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="1715.2" y="176" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="1733.6" y="187.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="1382" y="189" font-size="14" font-weight="700" fill="#1F2933">Monorepo + tooling</text>
+<text x="1382" y="208" font-size="12" fill="#3E4C59">pnpm + Turborepo, TypeScript, ESLint, Prettier, Vitest</text>
+<rect x="1370" y="238" width="390" height="62" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="1715.2" y="246" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="1733.6" y="257.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="1382" y="259" font-size="14" font-weight="700" fill="#1F2933">CI workflow</text>
+<text x="1382" y="278" font-size="12" fill="#3E4C59">Lint, typecheck, 86 tests, OpenAPI diff, build, Playwright</text>
+<text x="1382" y="293" font-size="12" fill="#3E4C59">e2e</text>
+<rect x="1370" y="308" width="390" height="62" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="1715.2" y="316" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="1733.6" y="327.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="1382" y="329" font-size="14" font-weight="700" fill="#1F2933">Containers + compose</text>
+<text x="1382" y="348" font-size="12" fill="#3E4C59">Dockerfile targets; compose with Postgres, Redis, MinIO</text>
+<rect x="1370" y="378" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
+<rect x="1709" y="386" width="43" height="16" rx="8" fill="#C62828"/>
+<text x="1730.5" y="397.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">TO DO</text>
+<text x="1382" y="399" font-size="14" font-weight="700" fill="#1F2933">Commit to git</text>
+<text x="1382" y="418" font-size="12" fill="#3E4C59">Entire new monorepo is untracked; last commit is the old</text>
+<text x="1382" y="433" font-size="12" fill="#3E4C59">static app</text>
+<rect x="1370" y="448" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
+<rect x="1696.6" y="456" width="55.4" height="16" rx="8" fill="#C62828"/>
+<text x="1724.3" y="467.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">PARTIAL</text>
+<text x="1382" y="469" font-size="14" font-weight="700" fill="#1F2933">Terraform (AWS)</text>
+<text x="1382" y="488" font-size="12" fill="#3E4C59">Has KMS, S3, RDS, ElastiCache, ECS cluster. Missing VPC,</text>
+<text x="1382" y="503" font-size="12" fill="#3E4C59">ECR, services, ingress, DNS/TLS, CDN</text>
+<rect x="1370" y="518" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
+<rect x="1709" y="526" width="43" height="16" rx="8" fill="#C62828"/>
+<text x="1730.5" y="537.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">TO DO</text>
+<text x="1382" y="539" font-size="14" font-weight="700" fill="#1F2933">Deploy web app</text>
+<text x="1382" y="558" font-size="12" fill="#3E4C59">GitHub Pages still serves the old prototype; CI does not</text>
+<text x="1382" y="573" font-size="12" fill="#3E4C59">deploy</text>
+<rect x="1370" y="588" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
+<rect x="1709" y="596" width="43" height="16" rx="8" fill="#C62828"/>
+<text x="1730.5" y="607.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">TO DO</text>
+<text x="1382" y="609" font-size="14" font-weight="700" fill="#1F2933">Staging + production</text>
+<text x="1382" y="628" font-size="12" fill="#3E4C59">UAE region, migrations on deploy, backups, restore +</text>
+<text x="1382" y="643" font-size="12" fill="#3E4C59">rollback drills</text>
+<rect x="1370" y="658" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
+<rect x="1709" y="666" width="43" height="16" rx="8" fill="#C62828"/>
+<text x="1730.5" y="677.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">TO DO</text>
+<text x="1382" y="679" font-size="14" font-weight="700" fill="#1F2933">Monitoring</text>
+<text x="1382" y="698" font-size="12" fill="#3E4C59">Sentry / OpenTelemetry not added; no readiness check or</text>
+<text x="1382" y="713" font-size="12" fill="#3E4C59">alerts</text>
+<rect x="1370" y="728" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
+<rect x="1709" y="736" width="43" height="16" rx="8" fill="#C62828"/>
+<text x="1730.5" y="747.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">TO DO</text>
+<text x="1382" y="749" font-size="14" font-weight="700" fill="#1F2933">Launch reviews</text>
+<text x="1382" y="768" font-size="12" fill="#3E4C59">Load tests, privacy + data lifecycle, licence review,</text>
+<text x="1382" y="783" font-size="12" fill="#3E4C59">device matrix</text>
+<rect x="1355" y="830" width="420" height="350" rx="12" fill="#F7F9FB" stroke="#9AA5B1" stroke-width="1.2"/>
+<text x="1371" y="856" font-size="15" font-weight="800" fill="#323F4B" letter-spacing="0.8">MIGRATION PHASES</text>
+<rect x="1370" y="866" width="390" height="35" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6" />
+<text x="1382" y="889" font-size="13.5" font-weight="700" fill="#1F2933">0  Foundations</text>
+<text x="1748" y="889" font-size="12" font-weight="700" fill="#2E7D32" text-anchor="end">done</text>
+<rect x="1370" y="909" width="390" height="35" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6" />
+<text x="1382" y="932" font-size="13.5" font-weight="700" fill="#1F2933">1  Shared model</text>
+<text x="1748" y="932" font-size="12" font-weight="700" fill="#2E7D32" text-anchor="end">done</text>
+<rect x="1370" y="952" width="390" height="35" rx="6" fill="#FDEDED" stroke="#C62828" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1382" y="975" font-size="13.5" font-weight="700" fill="#1F2933">2  React front end</text>
+<text x="1748" y="975" font-size="12" font-weight="700" fill="#C62828" text-anchor="end">~20% React</text>
+<rect x="1370" y="995" width="390" height="35" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6" />
+<text x="1382" y="1018" font-size="13.5" font-weight="700" fill="#1F2933">3  Backend + database</text>
+<text x="1748" y="1018" font-size="12" font-weight="700" fill="#2E7D32" text-anchor="end">done locally</text>
+<rect x="1370" y="1038" width="390" height="35" rx="6" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1382" y="1061" font-size="13.5" font-weight="700" fill="#1F2933">4  AI gateway</text>
+<text x="1748" y="1061" font-size="12" font-weight="700" fill="#B26A00" text-anchor="end">needs live key</text>
+<rect x="1370" y="1081" width="390" height="35" rx="6" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="1382" y="1104" font-size="13.5" font-weight="700" fill="#1F2933">5  Server features</text>
+<text x="1748" y="1104" font-size="12" font-weight="700" fill="#B26A00" text-anchor="end">needs live svcs</text>
+<rect x="1370" y="1124" width="390" height="35" rx="6" fill="#FDEDED" stroke="#C62828" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="1382" y="1147" font-size="13.5" font-weight="700" fill="#1F2933">6  Production readiness</text>
+<text x="1748" y="1147" font-size="12" font-weight="700" fill="#C62828" text-anchor="end">mostly open</text>
+<text x="30" y="1222" font-size="12.5" fill="#52606D">Checked 17 Dec 2026: 86/86 unit + integration tests, typecheck (10 packages) and lint pass. Browser e2e suite not re-run. Sources: ARCHITECTURE_PLAN.md, IMPLEMENTATION_STATUS.md, PRODUCTION_PLAN.md, TASK_LOG.md.</text>
+</svg>

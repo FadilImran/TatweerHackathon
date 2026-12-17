@@ -1,0 +1,4333 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Riwaq",
+    "version": "1.0.0"
+  },
+  "components": {
+    "schemas": {}
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_][a-z0-9_.-]{2,31}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/auth/password": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_][a-z0-9_.-]{2,31}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/auth/otp": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/auth/verify": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "email",
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/auth/options": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/weather/forecast": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^-?\\d{1,2}(?:\\.\\d{1,2})?,-?\\d{1,3}(?:\\.\\d{1,2})?$"
+            },
+            "in": "query",
+            "name": "cell",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2024"
+              ]
+            },
+            "in": "query",
+            "name": "year",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/weather/archive": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^-?\\d{1,2}(?:\\.\\d{1,2})?,-?\\d{1,3}(?:\\.\\d{1,2})?$"
+            },
+            "in": "query",
+            "name": "cell",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2024"
+              ]
+            },
+            "in": "query",
+            "name": "year",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/chat/providers": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "patch": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[^\\p{C}]*$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "displayName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/homes": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 45
+                  },
+                  "place": {
+                    "default": "liwa",
+                    "type": "string",
+                    "enum": [
+                      "liwa",
+                      "mirfa",
+                      "dhanna",
+                      "zayed",
+                      "abu",
+                      "alain",
+                      "dubai",
+                      "sharjah"
+                    ]
+                  },
+                  "settings": {
+                    "default": {
+                      "tariff": 0.27,
+                      "carbon": 0.3
+                    },
+                    "type": "object",
+                    "properties": {
+                      "tariff": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "carbon": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "rate": {
+                        "type": "string",
+                        "enum": [
+                          "flat",
+                          "nationalFlat",
+                          "nationalVilla",
+                          "expatFlat",
+                          "expatVilla"
+                        ]
+                      },
+                      "otherDaily": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000000000
+                      },
+                      "prices": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "maxLength": 30
+                        },
+                        "additionalProperties": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000000000
+                        }
+                      }
+                    },
+                    "required": [
+                      "tariff"
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/homes/delete-selected": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/homes/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "patch": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 45
+                  },
+                  "place": {
+                    "type": "string",
+                    "enum": [
+                      "liwa",
+                      "mirfa",
+                      "dhanna",
+                      "zayed",
+                      "abu",
+                      "alain",
+                      "dubai",
+                      "sharjah"
+                    ]
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "tariff": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "carbon": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "rate": {
+                        "type": "string",
+                        "enum": [
+                          "flat",
+                          "nationalFlat",
+                          "nationalVilla",
+                          "expatFlat",
+                          "expatVilla"
+                        ]
+                      },
+                      "otherDaily": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000000000
+                      },
+                      "prices": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "maxLength": 30
+                        },
+                        "additionalProperties": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000000000
+                        }
+                      }
+                    },
+                    "required": [
+                      "tariff"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/homes/{id}/snapshot": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/sync": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "changes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 45
+                            },
+                            "place": {
+                              "default": "liwa",
+                              "type": "string",
+                              "enum": [
+                                "liwa",
+                                "mirfa",
+                                "dhanna",
+                                "zayed",
+                                "abu",
+                                "alain",
+                                "dubai",
+                                "sharjah"
+                              ]
+                            },
+                            "settings": {
+                              "default": {
+                                "tariff": 0.27,
+                                "carbon": 0.3
+                              },
+                              "type": "object",
+                              "properties": {
+                                "tariff": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "carbon": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "rate": {
+                                  "type": "string",
+                                  "enum": [
+                                    "flat",
+                                    "nationalFlat",
+                                    "nationalVilla",
+                                    "expatFlat",
+                                    "expatVilla"
+                                  ]
+                                },
+                                "otherDaily": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000000
+                                },
+                                "prices": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "maxLength": 30
+                                  },
+                                  "additionalProperties": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1000000000000
+                                  }
+                                }
+                              },
+                              "required": [
+                                "tariff"
+                              ]
+                            },
+                            "rooms": {
+                              "minItems": 1,
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "base": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 45
+                                      },
+                                      "width": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 40
+                                      },
+                                      "depth": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 40
+                                      },
+                                      "height": {
+                                        "type": "number",
+                                        "minimum": 2,
+                                        "maximum": 8
+                                      },
+                                      "glass": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 320
+                                      },
+                                      "facing": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 3
+                                      },
+                                      "people": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 200
+                                      },
+                                      "exposed": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 4
+                                      },
+                                      "top": {
+                                        "type": "boolean"
+                                      },
+                                      "start": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 23
+                                      },
+                                      "end": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 23
+                                      },
+                                      "temp": {
+                                        "type": "number",
+                                        "minimum": 18,
+                                        "maximum": 30
+                                      },
+                                      "glazing": {
+                                        "type": "string",
+                                        "enum": [
+                                          "single",
+                                          "double",
+                                          "lowe"
+                                        ]
+                                      },
+                                      "wall": {
+                                        "type": "string",
+                                        "enum": [
+                                          "block",
+                                          "standard",
+                                          "insulated"
+                                        ]
+                                      },
+                                      "shade": {
+                                        "type": "boolean"
+                                      },
+                                      "fan": {
+                                        "type": "boolean"
+                                      },
+                                      "inverter": {
+                                        "type": "boolean"
+                                      },
+                                      "equipment": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 20000
+                                      },
+                                      "existing": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1000000
+                                      },
+                                      "cop": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 6
+                                      },
+                                      "filter": {
+                                        "type": "string",
+                                        "enum": [
+                                          "clean",
+                                          "dusty",
+                                          "blocked"
+                                        ]
+                                      },
+                                      "age": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 60
+                                      },
+                                      "service": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 240
+                                      },
+                                      "calibration": {
+                                        "type": "number",
+                                        "minimum": 0.2,
+                                        "maximum": 5
+                                      },
+                                      "floors": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100
+                                      },
+                                      "ratios": {
+                                        "minItems": 4,
+                                        "maxItems": 4,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        }
+                                      },
+                                      "obstruction": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100
+                                      },
+                                      "ach": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 20
+                                      },
+                                      "screen": {
+                                        "type": "boolean"
+                                      },
+                                      "arcade": {
+                                        "type": "boolean"
+                                      },
+                                      "court": {
+                                        "type": "boolean"
+                                      },
+                                      "thick": {
+                                        "type": "boolean"
+                                      },
+                                      "future": {
+                                        "type": "boolean"
+                                      },
+                                      "tower": {
+                                        "type": "boolean"
+                                      },
+                                      "night": {
+                                        "type": "boolean"
+                                      },
+                                      "precool": {
+                                        "type": "boolean"
+                                      },
+                                      "coolRoof": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "width",
+                                      "depth",
+                                      "height",
+                                      "glass",
+                                      "facing",
+                                      "people",
+                                      "exposed",
+                                      "top",
+                                      "start",
+                                      "end",
+                                      "temp",
+                                      "glazing",
+                                      "wall",
+                                      "shade",
+                                      "fan",
+                                      "inverter",
+                                      "equipment",
+                                      "existing",
+                                      "cop"
+                                    ]
+                                  },
+                                  "plan": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 45
+                                      },
+                                      "width": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 40
+                                      },
+                                      "depth": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 40
+                                      },
+                                      "height": {
+                                        "type": "number",
+                                        "minimum": 2,
+                                        "maximum": 8
+                                      },
+                                      "glass": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 320
+                                      },
+                                      "facing": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 3
+                                      },
+                                      "people": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 200
+                                      },
+                                      "exposed": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 4
+                                      },
+                                      "top": {
+                                        "type": "boolean"
+                                      },
+                                      "start": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 23
+                                      },
+                                      "end": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 23
+                                      },
+                                      "temp": {
+                                        "type": "number",
+                                        "minimum": 18,
+                                        "maximum": 30
+                                      },
+                                      "glazing": {
+                                        "type": "string",
+                                        "enum": [
+                                          "single",
+                                          "double",
+                                          "lowe"
+                                        ]
+                                      },
+                                      "wall": {
+                                        "type": "string",
+                                        "enum": [
+                                          "block",
+                                          "standard",
+                                          "insulated"
+                                        ]
+                                      },
+                                      "shade": {
+                                        "type": "boolean"
+                                      },
+                                      "fan": {
+                                        "type": "boolean"
+                                      },
+                                      "inverter": {
+                                        "type": "boolean"
+                                      },
+                                      "equipment": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 20000
+                                      },
+                                      "existing": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1000000
+                                      },
+                                      "cop": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 6
+                                      },
+                                      "filter": {
+                                        "type": "string",
+                                        "enum": [
+                                          "clean",
+                                          "dusty",
+                                          "blocked"
+                                        ]
+                                      },
+                                      "age": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 60
+                                      },
+                                      "service": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 240
+                                      },
+                                      "calibration": {
+                                        "type": "number",
+                                        "minimum": 0.2,
+                                        "maximum": 5
+                                      },
+                                      "floors": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100
+                                      },
+                                      "ratios": {
+                                        "minItems": 4,
+                                        "maxItems": 4,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        }
+                                      },
+                                      "obstruction": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100
+                                      },
+                                      "ach": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 20
+                                      },
+                                      "screen": {
+                                        "type": "boolean"
+                                      },
+                                      "arcade": {
+                                        "type": "boolean"
+                                      },
+                                      "court": {
+                                        "type": "boolean"
+                                      },
+                                      "thick": {
+                                        "type": "boolean"
+                                      },
+                                      "future": {
+                                        "type": "boolean"
+                                      },
+                                      "tower": {
+                                        "type": "boolean"
+                                      },
+                                      "night": {
+                                        "type": "boolean"
+                                      },
+                                      "precool": {
+                                        "type": "boolean"
+                                      },
+                                      "coolRoof": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "width",
+                                      "depth",
+                                      "height",
+                                      "glass",
+                                      "facing",
+                                      "people",
+                                      "exposed",
+                                      "top",
+                                      "start",
+                                      "end",
+                                      "temp",
+                                      "glazing",
+                                      "wall",
+                                      "shade",
+                                      "fan",
+                                      "inverter",
+                                      "equipment",
+                                      "existing",
+                                      "cop"
+                                    ]
+                                  },
+                                  "side": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 3
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "base",
+                                  "plan"
+                                ]
+                              }
+                            },
+                            "workspace": {
+                              "type": "object",
+                              "properties": {
+                                "active": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 99
+                                },
+                                "period": {
+                                  "type": "string",
+                                  "enum": [
+                                    "year",
+                                    "month",
+                                    "day"
+                                  ]
+                                },
+                                "lab": {
+                                  "type": "object",
+                                  "properties": {
+                                    "base": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 45
+                                        },
+                                        "width": {
+                                          "type": "number",
+                                          "minimum": 1,
+                                          "maximum": 40
+                                        },
+                                        "depth": {
+                                          "type": "number",
+                                          "minimum": 1,
+                                          "maximum": 40
+                                        },
+                                        "height": {
+                                          "type": "number",
+                                          "minimum": 2,
+                                          "maximum": 8
+                                        },
+                                        "glass": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 320
+                                        },
+                                        "facing": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 3
+                                        },
+                                        "people": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 200
+                                        },
+                                        "exposed": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 4
+                                        },
+                                        "top": {
+                                          "type": "boolean"
+                                        },
+                                        "start": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 23
+                                        },
+                                        "end": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 23
+                                        },
+                                        "temp": {
+                                          "type": "number",
+                                          "minimum": 18,
+                                          "maximum": 30
+                                        },
+                                        "glazing": {
+                                          "type": "string",
+                                          "enum": [
+                                            "single",
+                                            "double",
+                                            "lowe"
+                                          ]
+                                        },
+                                        "wall": {
+                                          "type": "string",
+                                          "enum": [
+                                            "block",
+                                            "standard",
+                                            "insulated"
+                                          ]
+                                        },
+                                        "shade": {
+                                          "type": "boolean"
+                                        },
+                                        "fan": {
+                                          "type": "boolean"
+                                        },
+                                        "inverter": {
+                                          "type": "boolean"
+                                        },
+                                        "equipment": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 20000
+                                        },
+                                        "existing": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1000000
+                                        },
+                                        "cop": {
+                                          "type": "number",
+                                          "minimum": 1,
+                                          "maximum": 6
+                                        },
+                                        "filter": {
+                                          "type": "string",
+                                          "enum": [
+                                            "clean",
+                                            "dusty",
+                                            "blocked"
+                                          ]
+                                        },
+                                        "age": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 60
+                                        },
+                                        "service": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 240
+                                        },
+                                        "calibration": {
+                                          "type": "number",
+                                          "minimum": 0.2,
+                                          "maximum": 5
+                                        },
+                                        "floors": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100
+                                        },
+                                        "ratios": {
+                                          "minItems": 4,
+                                          "maxItems": 4,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 100
+                                          }
+                                        },
+                                        "obstruction": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        },
+                                        "ach": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 20
+                                        },
+                                        "screen": {
+                                          "type": "boolean"
+                                        },
+                                        "arcade": {
+                                          "type": "boolean"
+                                        },
+                                        "court": {
+                                          "type": "boolean"
+                                        },
+                                        "thick": {
+                                          "type": "boolean"
+                                        },
+                                        "future": {
+                                          "type": "boolean"
+                                        },
+                                        "tower": {
+                                          "type": "boolean"
+                                        },
+                                        "night": {
+                                          "type": "boolean"
+                                        },
+                                        "precool": {
+                                          "type": "boolean"
+                                        },
+                                        "coolRoof": {
+                                          "type": "boolean"
+                                        },
+                                        "vegetation": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "width",
+                                        "depth",
+                                        "height",
+                                        "glass",
+                                        "facing",
+                                        "people",
+                                        "exposed",
+                                        "top",
+                                        "start",
+                                        "end",
+                                        "temp",
+                                        "glazing",
+                                        "wall",
+                                        "shade",
+                                        "fan",
+                                        "inverter",
+                                        "equipment",
+                                        "existing",
+                                        "cop"
+                                      ]
+                                    },
+                                    "plan": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 45
+                                        },
+                                        "width": {
+                                          "type": "number",
+                                          "minimum": 1,
+                                          "maximum": 40
+                                        },
+                                        "depth": {
+                                          "type": "number",
+                                          "minimum": 1,
+                                          "maximum": 40
+                                        },
+                                        "height": {
+                                          "type": "number",
+                                          "minimum": 2,
+                                          "maximum": 8
+                                        },
+                                        "glass": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 320
+                                        },
+                                        "facing": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 3
+                                        },
+                                        "people": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 200
+                                        },
+                                        "exposed": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 4
+                                        },
+                                        "top": {
+                                          "type": "boolean"
+                                        },
+                                        "start": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 23
+                                        },
+                                        "end": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 23
+                                        },
+                                        "temp": {
+                                          "type": "number",
+                                          "minimum": 18,
+                                          "maximum": 30
+                                        },
+                                        "glazing": {
+                                          "type": "string",
+                                          "enum": [
+                                            "single",
+                                            "double",
+                                            "lowe"
+                                          ]
+                                        },
+                                        "wall": {
+                                          "type": "string",
+                                          "enum": [
+                                            "block",
+                                            "standard",
+                                            "insulated"
+                                          ]
+                                        },
+                                        "shade": {
+                                          "type": "boolean"
+                                        },
+                                        "fan": {
+                                          "type": "boolean"
+                                        },
+                                        "inverter": {
+                                          "type": "boolean"
+                                        },
+                                        "equipment": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 20000
+                                        },
+                                        "existing": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1000000
+                                        },
+                                        "cop": {
+                                          "type": "number",
+                                          "minimum": 1,
+                                          "maximum": 6
+                                        },
+                                        "filter": {
+                                          "type": "string",
+                                          "enum": [
+                                            "clean",
+                                            "dusty",
+                                            "blocked"
+                                          ]
+                                        },
+                                        "age": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 60
+                                        },
+                                        "service": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 240
+                                        },
+                                        "calibration": {
+                                          "type": "number",
+                                          "minimum": 0.2,
+                                          "maximum": 5
+                                        },
+                                        "floors": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 100
+                                        },
+                                        "ratios": {
+                                          "minItems": 4,
+                                          "maxItems": 4,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 100
+                                          }
+                                        },
+                                        "obstruction": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        },
+                                        "ach": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 20
+                                        },
+                                        "screen": {
+                                          "type": "boolean"
+                                        },
+                                        "arcade": {
+                                          "type": "boolean"
+                                        },
+                                        "court": {
+                                          "type": "boolean"
+                                        },
+                                        "thick": {
+                                          "type": "boolean"
+                                        },
+                                        "future": {
+                                          "type": "boolean"
+                                        },
+                                        "tower": {
+                                          "type": "boolean"
+                                        },
+                                        "night": {
+                                          "type": "boolean"
+                                        },
+                                        "precool": {
+                                          "type": "boolean"
+                                        },
+                                        "coolRoof": {
+                                          "type": "boolean"
+                                        },
+                                        "vegetation": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "width",
+                                        "depth",
+                                        "height",
+                                        "glass",
+                                        "facing",
+                                        "people",
+                                        "exposed",
+                                        "top",
+                                        "start",
+                                        "end",
+                                        "temp",
+                                        "glazing",
+                                        "wall",
+                                        "shade",
+                                        "fan",
+                                        "inverter",
+                                        "equipment",
+                                        "existing",
+                                        "cop"
+                                      ]
+                                    },
+                                    "place": {
+                                      "type": "string",
+                                      "enum": [
+                                        "liwa",
+                                        "mirfa",
+                                        "dhanna",
+                                        "zayed",
+                                        "abu",
+                                        "alain",
+                                        "dubai",
+                                        "sharjah"
+                                      ]
+                                    },
+                                    "saved": {
+                                      "maxItems": 100,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 45
+                                          },
+                                          "plan": {
+                                            "type": "object",
+                                            "properties": {
+                                              "name": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 45
+                                              },
+                                              "width": {
+                                                "type": "number",
+                                                "minimum": 1,
+                                                "maximum": 40
+                                              },
+                                              "depth": {
+                                                "type": "number",
+                                                "minimum": 1,
+                                                "maximum": 40
+                                              },
+                                              "height": {
+                                                "type": "number",
+                                                "minimum": 2,
+                                                "maximum": 8
+                                              },
+                                              "glass": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 320
+                                              },
+                                              "facing": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 3
+                                              },
+                                              "people": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 200
+                                              },
+                                              "exposed": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 4
+                                              },
+                                              "top": {
+                                                "type": "boolean"
+                                              },
+                                              "start": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 23
+                                              },
+                                              "end": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 23
+                                              },
+                                              "temp": {
+                                                "type": "number",
+                                                "minimum": 18,
+                                                "maximum": 30
+                                              },
+                                              "glazing": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "single",
+                                                  "double",
+                                                  "lowe"
+                                                ]
+                                              },
+                                              "wall": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "block",
+                                                  "standard",
+                                                  "insulated"
+                                                ]
+                                              },
+                                              "shade": {
+                                                "type": "boolean"
+                                              },
+                                              "fan": {
+                                                "type": "boolean"
+                                              },
+                                              "inverter": {
+                                                "type": "boolean"
+                                              },
+                                              "equipment": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 20000
+                                              },
+                                              "existing": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 1000000
+                                              },
+                                              "cop": {
+                                                "type": "number",
+                                                "minimum": 1,
+                                                "maximum": 6
+                                              },
+                                              "filter": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "clean",
+                                                  "dusty",
+                                                  "blocked"
+                                                ]
+                                              },
+                                              "age": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 60
+                                              },
+                                              "service": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 240
+                                              },
+                                              "calibration": {
+                                                "type": "number",
+                                                "minimum": 0.2,
+                                                "maximum": 5
+                                              },
+                                              "floors": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 100
+                                              },
+                                              "ratios": {
+                                                "minItems": 4,
+                                                "maxItems": 4,
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 100
+                                                }
+                                              },
+                                              "obstruction": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 100
+                                              },
+                                              "ach": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 20
+                                              },
+                                              "screen": {
+                                                "type": "boolean"
+                                              },
+                                              "arcade": {
+                                                "type": "boolean"
+                                              },
+                                              "court": {
+                                                "type": "boolean"
+                                              },
+                                              "thick": {
+                                                "type": "boolean"
+                                              },
+                                              "future": {
+                                                "type": "boolean"
+                                              },
+                                              "tower": {
+                                                "type": "boolean"
+                                              },
+                                              "night": {
+                                                "type": "boolean"
+                                              },
+                                              "precool": {
+                                                "type": "boolean"
+                                              },
+                                              "coolRoof": {
+                                                "type": "boolean"
+                                              },
+                                              "vegetation": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 100
+                                              }
+                                            },
+                                            "required": [
+                                              "name",
+                                              "width",
+                                              "depth",
+                                              "height",
+                                              "glass",
+                                              "facing",
+                                              "people",
+                                              "exposed",
+                                              "top",
+                                              "start",
+                                              "end",
+                                              "temp",
+                                              "glazing",
+                                              "wall",
+                                              "shade",
+                                              "fan",
+                                              "inverter",
+                                              "equipment",
+                                              "existing",
+                                              "cop"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "plan"
+                                        ]
+                                      }
+                                    },
+                                    "checked": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "base",
+                                    "plan",
+                                    "place",
+                                    "saved"
+                                  ]
+                                },
+                                "readings": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "additionalProperties": {
+                                    "maxItems": 120,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "month": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 11
+                                        },
+                                        "year": {
+                                          "type": "integer",
+                                          "minimum": 1900,
+                                          "maximum": 2200
+                                        },
+                                        "energy": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        },
+                                        "stage": {
+                                          "type": "string",
+                                          "enum": [
+                                            "before",
+                                            "after"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "month",
+                                        "year",
+                                        "energy",
+                                        "stage"
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "required": [
+                                "active",
+                                "period"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "rooms"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "version",
+                        "data"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "changes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/homes/{id}/rooms": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "base": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 45
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "depth": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "height": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 8
+                      },
+                      "glass": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 320
+                      },
+                      "facing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      "people": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 200
+                      },
+                      "exposed": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4
+                      },
+                      "top": {
+                        "type": "boolean"
+                      },
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "temp": {
+                        "type": "number",
+                        "minimum": 18,
+                        "maximum": 30
+                      },
+                      "glazing": {
+                        "type": "string",
+                        "enum": [
+                          "single",
+                          "double",
+                          "lowe"
+                        ]
+                      },
+                      "wall": {
+                        "type": "string",
+                        "enum": [
+                          "block",
+                          "standard",
+                          "insulated"
+                        ]
+                      },
+                      "shade": {
+                        "type": "boolean"
+                      },
+                      "fan": {
+                        "type": "boolean"
+                      },
+                      "inverter": {
+                        "type": "boolean"
+                      },
+                      "equipment": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20000
+                      },
+                      "existing": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "cop": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "filter": {
+                        "type": "string",
+                        "enum": [
+                          "clean",
+                          "dusty",
+                          "blocked"
+                        ]
+                      },
+                      "age": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 60
+                      },
+                      "service": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 240
+                      },
+                      "calibration": {
+                        "type": "number",
+                        "minimum": 0.2,
+                        "maximum": 5
+                      },
+                      "floors": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "ratios": {
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "obstruction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "ach": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "screen": {
+                        "type": "boolean"
+                      },
+                      "arcade": {
+                        "type": "boolean"
+                      },
+                      "court": {
+                        "type": "boolean"
+                      },
+                      "thick": {
+                        "type": "boolean"
+                      },
+                      "future": {
+                        "type": "boolean"
+                      },
+                      "tower": {
+                        "type": "boolean"
+                      },
+                      "night": {
+                        "type": "boolean"
+                      },
+                      "precool": {
+                        "type": "boolean"
+                      },
+                      "coolRoof": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "width",
+                      "depth",
+                      "height",
+                      "glass",
+                      "facing",
+                      "people",
+                      "exposed",
+                      "top",
+                      "start",
+                      "end",
+                      "temp",
+                      "glazing",
+                      "wall",
+                      "shade",
+                      "fan",
+                      "inverter",
+                      "equipment",
+                      "existing",
+                      "cop"
+                    ]
+                  },
+                  "plan": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 45
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "depth": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "height": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 8
+                      },
+                      "glass": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 320
+                      },
+                      "facing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      "people": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 200
+                      },
+                      "exposed": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4
+                      },
+                      "top": {
+                        "type": "boolean"
+                      },
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "temp": {
+                        "type": "number",
+                        "minimum": 18,
+                        "maximum": 30
+                      },
+                      "glazing": {
+                        "type": "string",
+                        "enum": [
+                          "single",
+                          "double",
+                          "lowe"
+                        ]
+                      },
+                      "wall": {
+                        "type": "string",
+                        "enum": [
+                          "block",
+                          "standard",
+                          "insulated"
+                        ]
+                      },
+                      "shade": {
+                        "type": "boolean"
+                      },
+                      "fan": {
+                        "type": "boolean"
+                      },
+                      "inverter": {
+                        "type": "boolean"
+                      },
+                      "equipment": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20000
+                      },
+                      "existing": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "cop": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "filter": {
+                        "type": "string",
+                        "enum": [
+                          "clean",
+                          "dusty",
+                          "blocked"
+                        ]
+                      },
+                      "age": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 60
+                      },
+                      "service": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 240
+                      },
+                      "calibration": {
+                        "type": "number",
+                        "minimum": 0.2,
+                        "maximum": 5
+                      },
+                      "floors": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "ratios": {
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "obstruction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "ach": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "screen": {
+                        "type": "boolean"
+                      },
+                      "arcade": {
+                        "type": "boolean"
+                      },
+                      "court": {
+                        "type": "boolean"
+                      },
+                      "thick": {
+                        "type": "boolean"
+                      },
+                      "future": {
+                        "type": "boolean"
+                      },
+                      "tower": {
+                        "type": "boolean"
+                      },
+                      "night": {
+                        "type": "boolean"
+                      },
+                      "precool": {
+                        "type": "boolean"
+                      },
+                      "coolRoof": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "width",
+                      "depth",
+                      "height",
+                      "glass",
+                      "facing",
+                      "people",
+                      "exposed",
+                      "top",
+                      "start",
+                      "end",
+                      "temp",
+                      "glazing",
+                      "wall",
+                      "shade",
+                      "fan",
+                      "inverter",
+                      "equipment",
+                      "existing",
+                      "cop"
+                    ]
+                  },
+                  "side": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
+                },
+                "required": [
+                  "base",
+                  "plan"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/homes/{id}/rooms/{child}": {
+      "patch": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "base": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 45
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "depth": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "height": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 8
+                      },
+                      "glass": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 320
+                      },
+                      "facing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      "people": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 200
+                      },
+                      "exposed": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4
+                      },
+                      "top": {
+                        "type": "boolean"
+                      },
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "temp": {
+                        "type": "number",
+                        "minimum": 18,
+                        "maximum": 30
+                      },
+                      "glazing": {
+                        "type": "string",
+                        "enum": [
+                          "single",
+                          "double",
+                          "lowe"
+                        ]
+                      },
+                      "wall": {
+                        "type": "string",
+                        "enum": [
+                          "block",
+                          "standard",
+                          "insulated"
+                        ]
+                      },
+                      "shade": {
+                        "type": "boolean"
+                      },
+                      "fan": {
+                        "type": "boolean"
+                      },
+                      "inverter": {
+                        "type": "boolean"
+                      },
+                      "equipment": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20000
+                      },
+                      "existing": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "cop": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "filter": {
+                        "type": "string",
+                        "enum": [
+                          "clean",
+                          "dusty",
+                          "blocked"
+                        ]
+                      },
+                      "age": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 60
+                      },
+                      "service": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 240
+                      },
+                      "calibration": {
+                        "type": "number",
+                        "minimum": 0.2,
+                        "maximum": 5
+                      },
+                      "floors": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "ratios": {
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "obstruction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "ach": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "screen": {
+                        "type": "boolean"
+                      },
+                      "arcade": {
+                        "type": "boolean"
+                      },
+                      "court": {
+                        "type": "boolean"
+                      },
+                      "thick": {
+                        "type": "boolean"
+                      },
+                      "future": {
+                        "type": "boolean"
+                      },
+                      "tower": {
+                        "type": "boolean"
+                      },
+                      "night": {
+                        "type": "boolean"
+                      },
+                      "precool": {
+                        "type": "boolean"
+                      },
+                      "coolRoof": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "width",
+                      "depth",
+                      "height",
+                      "glass",
+                      "facing",
+                      "people",
+                      "exposed",
+                      "top",
+                      "start",
+                      "end",
+                      "temp",
+                      "glazing",
+                      "wall",
+                      "shade",
+                      "fan",
+                      "inverter",
+                      "equipment",
+                      "existing",
+                      "cop"
+                    ]
+                  },
+                  "plan": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 45
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "depth": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "height": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 8
+                      },
+                      "glass": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 320
+                      },
+                      "facing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      "people": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 200
+                      },
+                      "exposed": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4
+                      },
+                      "top": {
+                        "type": "boolean"
+                      },
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "temp": {
+                        "type": "number",
+                        "minimum": 18,
+                        "maximum": 30
+                      },
+                      "glazing": {
+                        "type": "string",
+                        "enum": [
+                          "single",
+                          "double",
+                          "lowe"
+                        ]
+                      },
+                      "wall": {
+                        "type": "string",
+                        "enum": [
+                          "block",
+                          "standard",
+                          "insulated"
+                        ]
+                      },
+                      "shade": {
+                        "type": "boolean"
+                      },
+                      "fan": {
+                        "type": "boolean"
+                      },
+                      "inverter": {
+                        "type": "boolean"
+                      },
+                      "equipment": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20000
+                      },
+                      "existing": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "cop": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "filter": {
+                        "type": "string",
+                        "enum": [
+                          "clean",
+                          "dusty",
+                          "blocked"
+                        ]
+                      },
+                      "age": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 60
+                      },
+                      "service": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 240
+                      },
+                      "calibration": {
+                        "type": "number",
+                        "minimum": 0.2,
+                        "maximum": 5
+                      },
+                      "floors": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "ratios": {
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "obstruction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "ach": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "screen": {
+                        "type": "boolean"
+                      },
+                      "arcade": {
+                        "type": "boolean"
+                      },
+                      "court": {
+                        "type": "boolean"
+                      },
+                      "thick": {
+                        "type": "boolean"
+                      },
+                      "future": {
+                        "type": "boolean"
+                      },
+                      "tower": {
+                        "type": "boolean"
+                      },
+                      "night": {
+                        "type": "boolean"
+                      },
+                      "precool": {
+                        "type": "boolean"
+                      },
+                      "coolRoof": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "width",
+                      "depth",
+                      "height",
+                      "glass",
+                      "facing",
+                      "people",
+                      "exposed",
+                      "top",
+                      "start",
+                      "end",
+                      "temp",
+                      "glazing",
+                      "wall",
+                      "shade",
+                      "fan",
+                      "inverter",
+                      "equipment",
+                      "existing",
+                      "cop"
+                    ]
+                  },
+                  "side": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "child",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "child",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/rooms/{id}/scenarios": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "baseline",
+                      "plan",
+                      "alternative"
+                    ]
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 45
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "depth": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "height": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 8
+                      },
+                      "glass": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 320
+                      },
+                      "facing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      "people": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 200
+                      },
+                      "exposed": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4
+                      },
+                      "top": {
+                        "type": "boolean"
+                      },
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "temp": {
+                        "type": "number",
+                        "minimum": 18,
+                        "maximum": 30
+                      },
+                      "glazing": {
+                        "type": "string",
+                        "enum": [
+                          "single",
+                          "double",
+                          "lowe"
+                        ]
+                      },
+                      "wall": {
+                        "type": "string",
+                        "enum": [
+                          "block",
+                          "standard",
+                          "insulated"
+                        ]
+                      },
+                      "shade": {
+                        "type": "boolean"
+                      },
+                      "fan": {
+                        "type": "boolean"
+                      },
+                      "inverter": {
+                        "type": "boolean"
+                      },
+                      "equipment": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20000
+                      },
+                      "existing": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "cop": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "filter": {
+                        "type": "string",
+                        "enum": [
+                          "clean",
+                          "dusty",
+                          "blocked"
+                        ]
+                      },
+                      "age": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 60
+                      },
+                      "service": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 240
+                      },
+                      "calibration": {
+                        "type": "number",
+                        "minimum": 0.2,
+                        "maximum": 5
+                      },
+                      "floors": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "ratios": {
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "obstruction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "ach": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "screen": {
+                        "type": "boolean"
+                      },
+                      "arcade": {
+                        "type": "boolean"
+                      },
+                      "court": {
+                        "type": "boolean"
+                      },
+                      "thick": {
+                        "type": "boolean"
+                      },
+                      "future": {
+                        "type": "boolean"
+                      },
+                      "tower": {
+                        "type": "boolean"
+                      },
+                      "night": {
+                        "type": "boolean"
+                      },
+                      "precool": {
+                        "type": "boolean"
+                      },
+                      "coolRoof": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "width",
+                      "depth",
+                      "height",
+                      "glass",
+                      "facing",
+                      "people",
+                      "exposed",
+                      "top",
+                      "start",
+                      "end",
+                      "temp",
+                      "glazing",
+                      "wall",
+                      "shade",
+                      "fan",
+                      "inverter",
+                      "equipment",
+                      "existing",
+                      "cop"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "settings"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/rooms/{id}/scenarios/{child}": {
+      "patch": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "baseline",
+                      "plan",
+                      "alternative"
+                    ]
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 45
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "depth": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 40
+                      },
+                      "height": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 8
+                      },
+                      "glass": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 320
+                      },
+                      "facing": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      "people": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 200
+                      },
+                      "exposed": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4
+                      },
+                      "top": {
+                        "type": "boolean"
+                      },
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "temp": {
+                        "type": "number",
+                        "minimum": 18,
+                        "maximum": 30
+                      },
+                      "glazing": {
+                        "type": "string",
+                        "enum": [
+                          "single",
+                          "double",
+                          "lowe"
+                        ]
+                      },
+                      "wall": {
+                        "type": "string",
+                        "enum": [
+                          "block",
+                          "standard",
+                          "insulated"
+                        ]
+                      },
+                      "shade": {
+                        "type": "boolean"
+                      },
+                      "fan": {
+                        "type": "boolean"
+                      },
+                      "inverter": {
+                        "type": "boolean"
+                      },
+                      "equipment": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20000
+                      },
+                      "existing": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "cop": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "filter": {
+                        "type": "string",
+                        "enum": [
+                          "clean",
+                          "dusty",
+                          "blocked"
+                        ]
+                      },
+                      "age": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 60
+                      },
+                      "service": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 240
+                      },
+                      "calibration": {
+                        "type": "number",
+                        "minimum": 0.2,
+                        "maximum": 5
+                      },
+                      "floors": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "ratios": {
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "obstruction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "ach": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "screen": {
+                        "type": "boolean"
+                      },
+                      "arcade": {
+                        "type": "boolean"
+                      },
+                      "court": {
+                        "type": "boolean"
+                      },
+                      "thick": {
+                        "type": "boolean"
+                      },
+                      "future": {
+                        "type": "boolean"
+                      },
+                      "tower": {
+                        "type": "boolean"
+                      },
+                      "night": {
+                        "type": "boolean"
+                      },
+                      "precool": {
+                        "type": "boolean"
+                      },
+                      "coolRoof": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "width",
+                      "depth",
+                      "height",
+                      "glass",
+                      "facing",
+                      "people",
+                      "exposed",
+                      "top",
+                      "start",
+                      "end",
+                      "temp",
+                      "glazing",
+                      "wall",
+                      "shade",
+                      "fan",
+                      "inverter",
+                      "equipment",
+                      "existing",
+                      "cop"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "child",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "child",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/rooms/{id}/simulate": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 45
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 40
+                  },
+                  "depth": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 40
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 2,
+                    "maximum": 8
+                  },
+                  "glass": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 320
+                  },
+                  "facing": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "people": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "exposed": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "top": {
+                    "type": "boolean"
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "temp": {
+                    "type": "number",
+                    "minimum": 18,
+                    "maximum": 30
+                  },
+                  "glazing": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "double",
+                      "lowe"
+                    ]
+                  },
+                  "wall": {
+                    "type": "string",
+                    "enum": [
+                      "block",
+                      "standard",
+                      "insulated"
+                    ]
+                  },
+                  "shade": {
+                    "type": "boolean"
+                  },
+                  "fan": {
+                    "type": "boolean"
+                  },
+                  "inverter": {
+                    "type": "boolean"
+                  },
+                  "equipment": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "existing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "cop": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 6
+                  },
+                  "filter": {
+                    "type": "string",
+                    "enum": [
+                      "clean",
+                      "dusty",
+                      "blocked"
+                    ]
+                  },
+                  "age": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 60
+                  },
+                  "service": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 240
+                  },
+                  "calibration": {
+                    "type": "number",
+                    "minimum": 0.2,
+                    "maximum": 5
+                  },
+                  "floors": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "ratios": {
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "obstruction": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "ach": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 20
+                  },
+                  "screen": {
+                    "type": "boolean"
+                  },
+                  "arcade": {
+                    "type": "boolean"
+                  },
+                  "court": {
+                    "type": "boolean"
+                  },
+                  "thick": {
+                    "type": "boolean"
+                  },
+                  "future": {
+                    "type": "boolean"
+                  },
+                  "tower": {
+                    "type": "boolean"
+                  },
+                  "night": {
+                    "type": "boolean"
+                  },
+                  "precool": {
+                    "type": "boolean"
+                  },
+                  "coolRoof": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/homes/{id}/bills": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "periodStart": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "periodEnd": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "kwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000000
+                  },
+                  "amountAed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000000
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "manual",
+                      "ocr"
+                    ]
+                  }
+                },
+                "required": [
+                  "periodStart",
+                  "periodEnd",
+                  "kwh",
+                  "amountAed",
+                  "source"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/homes/{id}/savings": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/tariffs": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/account/export": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/account": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/admin/ai/{provider}": {
+      "put": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 500
+                  },
+                  "model": {
+                    "type": "string",
+                    "pattern": "^[\\w.:-]{1,100}$"
+                  }
+                },
+                "required": [
+                  "key",
+                  "model"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "anthropic",
+                "openai",
+                "google"
+              ]
+            },
+            "in": "path",
+            "name": "provider",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "anthropic",
+                "openai",
+                "google"
+              ]
+            },
+            "in": "path",
+            "name": "provider",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/admin/ai/{provider}/test": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 500
+                  },
+                  "model": {
+                    "type": "string",
+                    "pattern": "^[\\w.:-]{1,100}$"
+                  }
+                },
+                "required": [
+                  "key",
+                  "model"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "anthropic",
+                "openai",
+                "google"
+              ]
+            },
+            "in": "path",
+            "name": "provider",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/chat/history": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/chat/history/delete-selected": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/chat/history/local": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1500
+                  },
+                  "answer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 12000
+                  }
+                },
+                "required": [
+                  "question",
+                  "answer"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/chat": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "roomId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1500
+                  },
+                  "history": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "locale": {
+                    "default": "en",
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "ar"
+                    ]
+                  }
+                },
+                "required": [
+                  "roomId",
+                  "message"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/devices/pair": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "homeId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "homeId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/meters": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/schedule": {
+      "put": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "config": {
+                    "type": "object",
+                    "properties": {
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "temp": {
+                        "type": "number",
+                        "minimum": 18,
+                        "maximum": 30
+                      },
+                      "precool": {
+                        "type": "boolean"
+                      },
+                      "offset": {
+                        "type": "number",
+                        "minimum": -12,
+                        "maximum": 14
+                      }
+                    },
+                    "required": [
+                      "start",
+                      "end",
+                      "temp",
+                      "precool",
+                      "offset"
+                    ]
+                  }
+                },
+                "required": [
+                  "active",
+                  "config"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/scans/upload-url": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "roomId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "contentType": {
+                    "type": "string",
+                    "enum": [
+                      "image/jpeg",
+                      "image/png",
+                      "video/mp4",
+                      "video/webm"
+                    ]
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 52428800
+                  },
+                  "frameCount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 36
+                  }
+                },
+                "required": [
+                  "roomId",
+                  "consent",
+                  "contentType",
+                  "bytes",
+                  "frameCount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/scans/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/push/key": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/push/subscribe": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "roomId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "ar"
+                    ]
+                  },
+                  "coachHour": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "billDay": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 28
+                  },
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "endpoint": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "keys": {
+                        "type": "object",
+                        "properties": {
+                          "p256dh": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 200
+                          },
+                          "auth": {
+                            "type": "string",
+                            "minLength": 8,
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [
+                          "p256dh",
+                          "auth"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "endpoint",
+                      "keys"
+                    ]
+                  }
+                },
+                "required": [
+                  "roomId",
+                  "locale",
+                  "coachHour",
+                  "subscription"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/reports": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "homeId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "homeId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/reports/{id}/download": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/reports/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/analytics/regions": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    }
+  }
+}

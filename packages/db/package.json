@@ -1,0 +1,26 @@
+{
+  "name": "@riwaq/db",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json",
+    "generate": "drizzle-kit generate",
+    "migrate": "node --env-file-if-exists=../../.env --import tsx src/migrate.ts"
+  },
+  "dependencies": {
+    "@riwaq/shared": "workspace:*",
+    "@riwaq/model": "workspace:*",
+    "@riwaq/climate": "workspace:*",
+    "drizzle-orm": "^0.45.0",
+    "pg": "^8.16.0",
+    "@electric-sql/pglite": "^0.3.14",
+    "@aws-sdk/client-kms": "^3.950.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.0",
+    "drizzle-kit": "^0.31.8"
+  }
+}

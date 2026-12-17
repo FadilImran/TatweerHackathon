@@ -1,3 +1,5 @@
-vendor/vision-data.js -diff
-vendor/tesseract-core-lstm.wasm.js -diff
-vendor/*.min.js -diff
+*.onnx binary
+*.wasm binary
+*.gz binary
+*.woff2 binary
+packages/climate/src/2024.json -diff

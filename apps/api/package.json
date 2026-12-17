@@ -1,0 +1,45 @@
+{
+  "name": "@riwaq/api",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json",
+    "dev": "node --env-file-if-exists=../../.env --import tsx --watch src/server.ts",
+    "start": "node --env-file-if-exists=../../.env --import tsx src/server.ts",
+    "openapi": "tsx src/openapi.ts"
+  },
+  "dependencies": {
+    "@riwaq/ai": "workspace:*",
+    "@riwaq/db": "workspace:*",
+    "@riwaq/shared": "workspace:*",
+    "@riwaq/model": "workspace:*",
+    "@riwaq/climate": "workspace:*",
+    "zod": "^4.2.0",
+    "bullmq": "^5.66.0",
+    "ioredis": "^5.8.0",
+    "web-push": "3.6.7",
+    "drizzle-orm": "^0.45.0",
+    "@aws-sdk/client-s3": "^3.950.0",
+    "fastify": "^5.6.0",
+    "@fastify/helmet": "^13.0.0",
+    "@fastify/rate-limit": "^10.3.0",
+    "@fastify/cors": "^11.1.0",
+    "@fastify/cookie": "^11.0.0",
+    "@fastify/swagger": "^9.6.0",
+    "@fastify/swagger-ui": "^5.2.0",
+    "@fastify/websocket": "^11.2.0",
+    "fastify-type-provider-zod": "^6.1.0",
+    "nodemailer": "^7.0.0",
+    "@aws-sdk/s3-request-presigner": "^3.950.0",
+    "@aws-sdk/client-kms": "^3.950.0",
+    "openid-client": "^6.8.0",
+    "@riwaq/worker": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^7.0.0",
+    "@types/web-push": "^3.6.4",
+    "@types/ws": "^8.18.0"
+  }
+}
