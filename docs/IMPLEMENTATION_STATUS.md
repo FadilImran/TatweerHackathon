@@ -7,7 +7,7 @@ The workspace contains a working development system and a browser application su
 | Area | What has been implemented | Evidence |
 | --- | --- | --- |
 | Workspace | Web, API, worker and bridge apps. Shared model, database, climate, validation, AI and localization packages. Project Markdown in `docs/`. | [Code guide](CODE_GUIDE.md) |
-| Entry and accounts | First-visit email code sign-in and **Continue as guest**. Footer account dialog, OTP sessions and ownership checks. Account export in the UI and account deletion in the API. | [API tests](../apps/api/test/api.test.ts) and [browser entry tests](../apps/web/e2e) |
+| Entry and accounts | First-visit sign-in with a username and password or an email code, plus **Continue as guest**. A profile menu in the header shows account details, takes an editable display name and has sign-out. Footer account dialog, OTP sessions and ownership checks. Account export in the UI and account deletion in the API. | [API tests](../apps/api/test/api.test.ts) and [browser entry tests](../apps/web/e2e) |
 | Cooling and design | Room and building comparisons, connected rooms, monthly results, PV and battery estimates, tariffs, upgrade payback, schedule and outage comparisons. | [Model tests](../packages/model/test) and [feature regressions](../apps/web/test/roadmap.test.js) |
 | Local capture and offline tools | On-device segmentation and reconstruction, bill OCR, opt-in scan saving and installable PWA. | [Browser suite](../apps/web/e2e/app.spec.ts) and [reconstruction tests](../apps/web/test/tour.test.js) |
 | Sync | Automatic signed-in project saving and retrieval. Local edit queue, item deletion and whole-home conflict resolution. | [API tests](../apps/api/test/api.test.ts) and [two-browser sync test](../apps/web/e2e/sync.spec.ts) |
@@ -15,7 +15,7 @@ The workspace contains a working development system and a browser application su
 | Connected services | Local PDF jobs and a Home Assistant simulator. Code for signed bridge pairing, schedules, meter reads, live notifications, retention and analytics. | [Bridge tests](../apps/bridge/test), [API tests](../apps/api/test/api.test.ts) and [PDF test](../apps/worker/test/report.test.ts) |
 | Delivery | CI workflow, TypeScript and lint checks, web build, OpenAPI output, local service definitions, containers and partial AWS infrastructure. | [CI workflow](../.github/workflows/ci.yml) and [infrastructure](../infra) |
 
-The local startup and account-storage changes passed the production web build, type checks, lint, 86 unit and integration tests, and nine browser tests. Verification used embedded PostgreSQL, an SMTP test server and a simulated Home Assistant device. The live services still require configuration and validation. See the [task log](TASK_LOG.md).
+As of the React migration on 17 December 2026, branch `riwaq-system` passes the production web build, type checks, lint, 86 unit and integration tests and 50 browser tests. The browser tests ran in Edge. Verification used embedded PostgreSQL, an SMTP test server and a simulated Home Assistant device. The live services still require configuration and validation. See the [task log](TASK_LOG.md).
 
 ## Implemented in code, pending live verification
 

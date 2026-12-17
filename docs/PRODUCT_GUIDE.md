@@ -4,7 +4,7 @@ Riwaq is a cooling-planning web app for homes and building concepts in the UAE. 
 
 ## Start a cooling plan
 
-1. Open the app and sign in with a username and password or an emailed code, or choose **Continue as guest**. Use **Account & sync** in the footer whenever you want to sign in later.
+1. Open the app and sign in with a username and password or an emailed code, or choose **Continue as guest**. Use **Account & sync** in the footer whenever you want to sign in later. Once signed in, select your name at the top of the page to see your account, change your display name or sign out.
 2. Start with the example living room or create a room manually. Set the weather location and enter the room dimensions, window area and orientation, operating hours, occupants, equipment and cooling settings.
 3. Compare the plan and baseline. Try one change first, then compare a combined package. Keep the baseline as the reference unless you deliberately set a new one.
 4. Review monthly electricity, peak demand, estimated cooling costs, operating emissions, condensate and equipment sizing. Export or share the room settings if someone else needs to review the assumptions.

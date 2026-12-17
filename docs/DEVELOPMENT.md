@@ -52,12 +52,18 @@ Environment keys work without KMS. Admin-managed keys and stored push subscripti
 | `pnpm openapi` | Regenerate [the OpenAPI description](api/openapi.json) |
 | `pnpm db:generate` | Create a Drizzle migration after changing the schema |
 
-Use an empty disposable database if setting `TEST_DATABASE_URL`. Browser tests bind loopback ports 4173, 3101 and 3102. The OTP fixture runs only with the browser tests. Never expose it as an application server. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a locally installed compatible Chromium executable.
+Use an empty disposable database if setting `TEST_DATABASE_URL`.
+
+**Browser test ports.** By default the browser tests bind loopback ports 4173 (web), 3101 (test API) and 3102 (OTP fixture). To run several suites side by side, set `E2E_PORT_BASE` and `E2E_WEB_PORT`. The API then uses the base plus 1 and the OTP fixture the base plus 2. The OTP fixture runs only with the browser tests. Never expose it as an application server.
+
+**Using an installed browser.** Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a locally installed Chromium-based browser instead of Playwright's download. For example, use Microsoft Edge at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` on Windows.
+
+The recorder tests launch Chromium with a fake camera. The schedule tests fix the browser date and mock the forecast API, so they behave the same all year.
 
 Serve the contents of `apps/web/dist` over HTTPS. Route `/studio`, `/design` and `/rooms` to `index.html` and proxy `/v1` to the API with WebSockets enabled and SSE buffering disabled. Preserve the configured base path for subdirectory hosting. Build containers from the repository root with `docker build -f infra/docker/Dockerfile --target api -t riwaq-api .`. Replace `api` with `worker` or `bridge` for those services. Mount persistent storage for the bridge state file.
 
-## Migration scope
+## Web app structure
 
-The React shell, routing, account tools, settings controls and room list coexist with the established JavaScript rendering modules for the studio, design lab, Three.js scenes, maps, graphs and dialogs. These modules use package imports and share the TypeScript model. The PWA loads vision and OCR data lazily, so use each tool once while online before an offline visit. The database stores room input objects in JSONB, with ownership and entity relationships enforced by PostgreSQL. Meter and billing tables are currently unpartitioned. The single-process WebSocket registry requires the API receiving a schedule to own that connection.
+The whole interface is React and TypeScript. That covers the studio, design lab, rooms page, tools, dialogs, header and account panel. Three.js scenes, the Leaflet map, the camera recorder and the vision pipeline stay imperative behind React components, and all of them share the TypeScript model. Arabic is applied by the on-page translator in `apps/web/src/i18n.ts`. Moving strings to i18next keys is a planned follow-up. The PWA loads vision and OCR data lazily, so use each tool once while online before an offline visit. The database stores room input objects in JSONB, with ownership and entity relationships enforced by PostgreSQL. Meter and billing tables are currently unpartitioned. The single-process WebSocket registry requires the API receiving a schedule to own that connection.
 
 CI checks the workspace and generates a web artifact. The infrastructure files provision part of the proposed AWS stack only. Deployment, partner onboarding, commercial model licensing, production telemetry, load and privacy reviews, real device testing and live provider evaluations remain release work. See the [architecture plan](ARCHITECTURE_PLAN.md) for the intended end state and [roadmap](ROADMAP.md) for the original feature list.

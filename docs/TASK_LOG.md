@@ -101,3 +101,14 @@ This log starts with the local startup and accounts request. Add a new task sect
   - **Docs.** `CODE_GUIDE.md`, `AGENTS.md` and `HANDOVER.md` describe the finished state.
   - **Recorder test.** The test now waits for the camera tracks to end after the dialog closes. The camera is released in the unmount clean-up, a moment after the close.
   - **Verified on `riwaq-system` after all merges.** Typecheck, lint, 86 of 86 unit tests, the web build and 50 of 50 browser tests pass.
+
+## Task 7. Refresh the diagram and docs, and remove old worktrees
+
+- **Done. Architecture diagram.** [architecture-status.png](architecture-status.png) and its [SVG](architecture-status.svg) are regenerated for the post-migration state.
+  - **Now done:** the React UI, migration Phase 2, and committing and pushing on `riwaq-system`.
+  - **Updated:** the CI test counts and the profile menu.
+  - **Still open:** the web deployment, now described as a Pages job needed before merging into `master`.
+- **Done. Docs.**
+  - `TECHNOLOGY_STACK.md`, `DEVELOPMENT.md` (web structure, browser-test ports and browser, fake camera and fixed date), `IMPLEMENTATION_STATUS.md` (sign-in options, profile menu, current test counts) and `PRODUCT_GUIDE.md` (profile menu) now describe the current state.
+  - `ROADMAP.md` stays as the original proposal list.
+- **Done. Worktrees.** I removed the six merged worktrees: `riwaq-2a` to `riwaq-2d`, and the two agent worktrees under `.claude/worktrees`. I also deleted their merged local branches. Each was checked first: clean, and fully contained in `riwaq-system`. `riwaq-system` and `master` remain.

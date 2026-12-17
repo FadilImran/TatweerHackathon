@@ -3,7 +3,7 @@
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#52606D"/></marker></defs>
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 <text x="30" y="46" font-size="26" font-weight="800" fill="#1F2933">Riwaq · system architecture: planned vs. built</text>
-<text x="30" y="72" font-size="14" fill="#52606D">Target architecture from ARCHITECTURE_PLAN.md, coloured by current state of the workspace (17 Dec 2026)</text>
+<text x="30" y="72" font-size="14" fill="#52606D">Target architecture from ARCHITECTURE_PLAN.md, coloured by current state of branch riwaq-system (17 Dec 2026, after the React migration)</text>
 <rect x="1000" y="92" width="28" height="18" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
 <text x="1036" y="106" font-size="13" fill="#323F4B">Done and tested locally</text>
 <rect x="1223" y="92" width="28" height="18" rx="4" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
@@ -17,15 +17,16 @@
 <rect x="305.2" y="178" width="36.8" height="16" rx="8" fill="#2E7D32"/>
 <text x="323.6" y="189.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
 <text x="62" y="191" font-size="14" font-weight="700" fill="#1F2933">React + TS shell</text>
-<text x="62" y="210" font-size="12" fill="#3E4C59">Router, welcome / guest entry, sign-in and</text>
-<text x="62" y="225" font-size="12" fill="#3E4C59">account panel, English + Arabic RTL</text>
-<rect x="370" y="170" width="300" height="90" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
-<rect x="606.6" y="178" width="55.4" height="16" rx="8" fill="#C62828"/>
-<text x="634.3" y="189.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">PARTIAL</text>
-<text x="382" y="191" font-size="14" font-weight="700" fill="#1F2933">Legacy JS modules</text>
-<text x="382" y="210" font-size="12" fill="#3E4C59">~5.9k lines still plain JS (studio, 3D</text>
-<text x="382" y="225" font-size="12" fill="#3E4C59">twin, design lab, map). React migration</text>
-<text x="382" y="240" font-size="12" fill="#3E4C59">~20% done</text>
+<text x="62" y="210" font-size="12" fill="#3E4C59">Router, welcome / guest entry, profile menu</text>
+<text x="62" y="225" font-size="12" fill="#3E4C59">with sign-out, account panel, English +</text>
+<text x="62" y="240" font-size="12" fill="#3E4C59">Arabic RTL</text>
+<rect x="370" y="170" width="300" height="90" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="625.2" y="178" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="643.6" y="189.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="382" y="191" font-size="14" font-weight="700" fill="#1F2933">React UI</text>
+<text x="382" y="210" font-size="12" fill="#3E4C59">Studio, design lab, rooms, tools and all</text>
+<text x="382" y="225" font-size="12" fill="#3E4C59">dialogs are React + TS. Arabic via on-page</text>
+<text x="382" y="240" font-size="12" fill="#3E4C59">translator; i18next keys later</text>
 <rect x="690" y="170" width="300" height="90" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
 <rect x="945.2" y="178" width="36.8" height="16" rx="8" fill="#2E7D32"/>
 <text x="963.6" y="189.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
@@ -75,9 +76,9 @@
 <rect x="238" y="511" width="74" height="16" rx="8" fill="#B26A00"/>
 <text x="275" y="522.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
 <text x="77" y="524" font-size="14" font-weight="700" fill="#1F2933">Auth</text>
-<text x="77" y="543" font-size="12" fill="#3E4C59">Password + email code work locally.</text>
-<text x="77" y="558" font-size="12" fill="#3E4C59">Live SMTP delivery and UAE PASS OIDC</text>
-<text x="77" y="573" font-size="12" fill="#3E4C59">not yet verified</text>
+<text x="77" y="543" font-size="12" fill="#3E4C59">Password, email code and profile</text>
+<text x="77" y="558" font-size="12" fill="#3E4C59">work locally. Live SMTP delivery and</text>
+<text x="77" y="573" font-size="12" fill="#3E4C59">UAE PASS OIDC not yet verified</text>
 <rect x="335" y="503" width="255" height="85" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
 <rect x="545.2" y="511" width="36.8" height="16" rx="8" fill="#2E7D32"/>
 <text x="563.6" y="522.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
@@ -218,19 +219,19 @@
 <rect x="1715.2" y="246" width="36.8" height="16" rx="8" fill="#2E7D32"/>
 <text x="1733.6" y="257.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
 <text x="1382" y="259" font-size="14" font-weight="700" fill="#1F2933">CI workflow</text>
-<text x="1382" y="278" font-size="12" fill="#3E4C59">Lint, typecheck, 86 tests, OpenAPI diff, build, Playwright</text>
-<text x="1382" y="293" font-size="12" fill="#3E4C59">e2e</text>
+<text x="1382" y="278" font-size="12" fill="#3E4C59">Lint, typecheck, 86 unit + 50 browser tests, OpenAPI diff,</text>
+<text x="1382" y="293" font-size="12" fill="#3E4C59">build</text>
 <rect x="1370" y="308" width="390" height="62" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
 <rect x="1715.2" y="316" width="36.8" height="16" rx="8" fill="#2E7D32"/>
 <text x="1733.6" y="327.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
 <text x="1382" y="329" font-size="14" font-weight="700" fill="#1F2933">Containers + compose</text>
 <text x="1382" y="348" font-size="12" fill="#3E4C59">Dockerfile targets; compose with Postgres, Redis, MinIO</text>
-<rect x="1370" y="378" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
-<rect x="1709" y="386" width="43" height="16" rx="8" fill="#C62828"/>
-<text x="1730.5" y="397.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">TO DO</text>
-<text x="1382" y="399" font-size="14" font-weight="700" fill="#1F2933">Commit to git</text>
-<text x="1382" y="418" font-size="12" fill="#3E4C59">Entire new monorepo is untracked; last commit is the old</text>
-<text x="1382" y="433" font-size="12" fill="#3E4C59">static app</text>
+<rect x="1370" y="378" width="390" height="62" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="1715.2" y="386" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="1733.6" y="397.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
+<text x="1382" y="399" font-size="14" font-weight="700" fill="#1F2933">Committed + pushed</text>
+<text x="1382" y="418" font-size="12" fill="#3E4C59">Monorepo on branch riwaq-system on GitHub; master still</text>
+<text x="1382" y="433" font-size="12" fill="#3E4C59">holds the old app</text>
 <rect x="1370" y="448" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
 <rect x="1696.6" y="456" width="55.4" height="16" rx="8" fill="#C62828"/>
 <text x="1724.3" y="467.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">PARTIAL</text>
@@ -241,8 +242,8 @@
 <rect x="1709" y="526" width="43" height="16" rx="8" fill="#C62828"/>
 <text x="1730.5" y="537.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">TO DO</text>
 <text x="1382" y="539" font-size="14" font-weight="700" fill="#1F2933">Deploy web app</text>
-<text x="1382" y="558" font-size="12" fill="#3E4C59">GitHub Pages still serves the old prototype; CI does not</text>
-<text x="1382" y="573" font-size="12" fill="#3E4C59">deploy</text>
+<text x="1382" y="558" font-size="12" fill="#3E4C59">Add a Pages deploy job before merging into master; Pages</text>
+<text x="1382" y="573" font-size="12" fill="#3E4C59">serves the old app</text>
 <rect x="1370" y="588" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
 <rect x="1709" y="596" width="43" height="16" rx="8" fill="#C62828"/>
 <text x="1730.5" y="607.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">TO DO</text>
@@ -269,9 +270,9 @@
 <rect x="1370" y="909" width="390" height="35" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6" />
 <text x="1382" y="932" font-size="13.5" font-weight="700" fill="#1F2933">1  Shared model</text>
 <text x="1748" y="932" font-size="12" font-weight="700" fill="#2E7D32" text-anchor="end">done</text>
-<rect x="1370" y="952" width="390" height="35" rx="6" fill="#FDEDED" stroke="#C62828" stroke-width="1.6" stroke-dasharray="2 4"/>
+<rect x="1370" y="952" width="390" height="35" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6" />
 <text x="1382" y="975" font-size="13.5" font-weight="700" fill="#1F2933">2  React front end</text>
-<text x="1748" y="975" font-size="12" font-weight="700" fill="#C62828" text-anchor="end">~20% React</text>
+<text x="1748" y="975" font-size="12" font-weight="700" fill="#2E7D32" text-anchor="end">done</text>
 <rect x="1370" y="995" width="390" height="35" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6" />
 <text x="1382" y="1018" font-size="13.5" font-weight="700" fill="#1F2933">3  Backend + database</text>
 <text x="1748" y="1018" font-size="12" font-weight="700" fill="#2E7D32" text-anchor="end">done locally</text>
@@ -284,5 +285,5 @@
 <rect x="1370" y="1124" width="390" height="35" rx="6" fill="#FDEDED" stroke="#C62828" stroke-width="1.6" stroke-dasharray="2 4"/>
 <text x="1382" y="1147" font-size="13.5" font-weight="700" fill="#1F2933">6  Production readiness</text>
 <text x="1748" y="1147" font-size="12" font-weight="700" fill="#C62828" text-anchor="end">mostly open</text>
-<text x="30" y="1222" font-size="12.5" fill="#52606D">Checked 17 Dec 2026: 86/86 unit + integration tests, typecheck (10 packages) and lint pass. Browser e2e suite not re-run. Sources: ARCHITECTURE_PLAN.md, IMPLEMENTATION_STATUS.md, PRODUCTION_PLAN.md, TASK_LOG.md.</text>
+<text x="30" y="1222" font-size="12.5" fill="#52606D">Checked 17 Dec 2026: 86/86 unit + integration tests, 50/50 browser tests, typecheck (10 packages), lint and build pass. Sources: ARCHITECTURE_PLAN.md, IMPLEMENTATION_STATUS.md, PRODUCTION_PLAN.md, TASK_LOG.md.</text>
 </svg>

@@ -4,10 +4,10 @@ The current stack is described below. The [architecture plan](ARCHITECTURE_PLAN.
 
 | Layer | Technology | How Riwaq uses it |
 | --- | --- | --- |
-| Workspace | Node.js 22, TypeScript, JavaScript, pnpm, Turborepo | Runs the application and shares model and validation code across packages. Some browser modules still use JavaScript. |
+| Workspace | Node.js 22, TypeScript, JavaScript, pnpm, Turborepo | Runs the application and shares model and validation code across packages. The web interface is React and TypeScript. Two unit test files are still JavaScript. |
 | Web application | React 19, Vite, TanStack Router | React renders the entry screen, shell, account tools and parts of the studio. Vite builds the client and the router serves studio, rooms and design routes. |
 | UI state and forms | TanStack Query, Zustand, React Hook Form, Zod, Radix UI | Handles server data, exposes sync state and validates forms. Radix supplies the account dialog. |
-| Styles and language | CSS, Tailwind CSS, Lucide, i18next, react-i18next | Combines existing styles with utility classes, icons and English and Arabic resources. Supports right-to-left layout. |
+| Styles and language | CSS, Tailwind CSS, Lucide (`lucide-react`), i18next, react-i18next | Combines existing styles with utility classes, icons and English and Arabic resources. Supports right-to-left layout. |
 | 3D and maps | Three.js, WebGL, Leaflet | Renders room and building previews and displays site locations. |
 | Local data and PWA | IndexedDB, Dexie, Web Storage, Workbox and Vite PWA | Persists projects, weather, queued edits and saved scans in the browser. Stores preferences and caches the application and model assets. |
 | Room scanning | Browser media APIs, Web Workers, ONNX Runtime Web, PP-MobileSeg | Samples capture frames, identifies visible features and creates inputs for approximate room geometry and visual previews. |
@@ -25,6 +25,6 @@ See the [root manifest](../package.json), [web manifest](../apps/web/package.jso
 
 ## External dependencies
 
-- Open-Meteo provides the weather series and live weather inputs. Map tiles and place search are used when selecting a site. See the [climate package](../packages/climate/src) and [site picker](../apps/web/src/features/location/index.js).
+- Open-Meteo provides the weather series and live weather inputs. Map tiles and place search are used when selecting a site. See the [climate package](../packages/climate/src) and [site picker](../apps/web/src/features/location/SitePicker.tsx).
 - Email delivery, UAE PASS and cloud AI require service configuration. Supported provider and server options are described in the [development guide](DEVELOPMENT.md) and [API config](../apps/api/src/config.ts).
 - Review provenance and distribution terms for shipped models, weather data, fonts and trained data. The repository identifies the current PP-MobileSeg-Base export and its resize modification. See the [model notice](../apps/web/public/models/mobileseg-notice.txt), [third-party notices](../apps/web/public/licenses), and [data and artwork credits](README.md#sources-and-credits).
