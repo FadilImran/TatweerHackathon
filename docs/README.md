@@ -17,7 +17,7 @@ See [Development and deployment](DEVELOPMENT.md). The [original architecture pla
 | --- | --- |
 | [Product guide](PRODUCT_GUIDE.md) | What the app does, how to use its features, and how to read the results |
 | [Code guide](CODE_GUIDE.md) | Repository layout, app entry, model, storage, sync, AI and device flows |
-| [Technology stack](TECHNOLOGY_STACK.md) | Libraries, runtimes, tooling and external services used today |
+| [Technology stack](TECHNOLOGY_STACK.md) | Libraries, runtimes, tooling and external services used today, and why each was chosen over the alternatives |
 | [Implementation status](IMPLEMENTATION_STATUS.md) | Completed work, test evidence, live verification gaps and pending engineering |
 | [What Riwaq does](riwaq-overview.png) ([SVG](riwaq-overview.svg)) | A one-page overview: who it helps, how it works, twelve things you can do and what users get |
 | [Architecture status diagram](architecture-status.png) ([SVG](architecture-status.svg)) | The planned system, coloured by what is done, built but unverified, and remaining |

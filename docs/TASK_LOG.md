@@ -240,3 +240,15 @@ This log starts with the local startup and accounts request. Add a new task sect
   - **Platform and operations:** email provider set-up, step-by-step deploys on Render and on Railway, an environment-variable table, the AI-key item, a live-site checklist, and operations during judging.
   - **Three blockers found while preparing it:** Helmet's default security policy would block the app; tying the session wipe to the job runner would sign everyone out on every deploy; and without `trustProxy`, the rate limit would be shared by all visitors.
 
+## Task 18. Justify the technology choices
+
+- **Done.** [TECHNOLOGY_STACK.md](TECHNOLOGY_STACK.md) has a new "Why these choices" section. It starts from the project's needs: one model shared by browser and server, on-device privacy, offline use, Arabic, running with no Docker, and speed. Then, for every technology in the stack, it gives the reason for the choice and the main alternatives that were passed over.
+  - **Language and workspace:** TypeScript on Node 22, pnpm and Turborepo.
+  - **Web app:** React, Vite, TanStack Router and Query, Zustand, React Hook Form with Zod, Radix, Tailwind, Lucide and i18next.
+  - **Browser features:** Three.js, Leaflet with OpenStreetMap, Dexie and Workbox.
+  - **On-device AI:** ONNX Runtime Web with PP-MobileSeg, and Tesseract.js.
+  - **Server:** Fastify, SSE and WebSockets, PostgreSQL, PGlite, Drizzle, BullMQ with the in-process runner, PDFKit and Web Push.
+  - **Accounts and AI:** sign-in (scrypt, Nodemailer, openid-client) and the multi-provider AI adapters.
+  - **Files, devices and delivery:** S3 and KMS, the Home Assistant bridge, Vitest and Playwright, ESLint and Prettier, GitHub Actions, Docker and Terraform.
+  - **External services:** Open-Meteo and OpenStreetMap.
+
