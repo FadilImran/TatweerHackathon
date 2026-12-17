@@ -4,9 +4,6 @@
   --line: #e6dac7;
   --ink: #243d35;
 }
-body {
-  background: linear-gradient(180deg, #f8f3e9, #f4eddf 680px, #f8f4ea);
-}
 header {
   background: #fffcf6;
   border-color: #e7ddce;

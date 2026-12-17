@@ -3,7 +3,7 @@
   min-block-size: 100dvh;
   place-items: center;
   padding: 1.25rem;
-  background: var(--cream);
+  /* The page background (mashrabiya over the oasis) shows through. */
 }
 
 .welcome-card {

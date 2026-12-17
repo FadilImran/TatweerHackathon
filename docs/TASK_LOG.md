@@ -173,3 +173,16 @@ This log starts with the local startup and accounts request. Add a new task sect
 - **Fix.** The test now grants the motion-sensor permission explicitly, so it behaves the same in every browser. The app is unchanged.
 - **Verified locally.** 11 of 11 tool tests pass. Confirming on CI needs a push.
 
+## Task 13. New background: a mashrabiya lattice over the Liwa oasis
+
+- **Options shown first.** The owner compared mock-ups on the real studio page:
+  - **Round 1:** dune horizon, oasis backdrop, mashrabiya pattern and desert dusk.
+  - **Round 2:** darker pattern variants.
+  - **Chosen:** C1's darker gold lattice layered over the oasis scene.
+- **Done.**
+  - **Background.** `body` in `styles/oasis.css` now layers a gold eight-point star (khatam) lattice from the new `public/assets/mashrabiya.svg`, a cream fade, and the existing `liwa.svg` oasis scene. The layers stay fixed while the page scrolls.
+  - **Readability.** `.method-row` lines and the footer credits get a soft cream backing.
+  - **Welcome screen.** It now shows the same background.
+  - **Override removed.** A leftover `body` gradient in `styles/tour.css` was overriding the change, so I removed it.
+- **Verified.** Screenshots of the welcome screen, studio and rooms page at 1920px, and of a phone in Arabic, showed no page errors. Typecheck, lint, 88 of 88 unit tests, the build and 51 of 51 browser tests pass.
+

@@ -9,8 +9,29 @@
   --gold: #b17738;
   background: #f7f0e4;
 }
+/* A mashrabiya lattice over the Liwa oasis: cream at the top, the dunes showing through lower down. */
 body {
-  background: linear-gradient(180deg, #f4e8d5 0, #f9f4ec 620px, #f7f0e4 100%);
+  background:
+    url('/assets/mashrabiya.svg') 0 0 / 100px 100px,
+    linear-gradient(
+      180deg,
+      rgb(250 244 234 / 0.92) 0%,
+      rgb(250 244 234 / 0.6) 55%,
+      rgb(250 244 234 / 0.2) 100%
+    ),
+    url('/assets/liwa.svg') center bottom / cover no-repeat,
+    #f7f0e4;
+  background-attachment: fixed;
+}
+/* Text that sits directly on the background gets a soft cream backing. */
+.method-row,
+.credits {
+  padding-inline: 16px;
+  border-radius: 14px;
+  background: rgb(255 251 244 / 0.86);
+}
+.method-row {
+  padding-block: 10px;
 }
 header {
   background: #faf3e8f5;
