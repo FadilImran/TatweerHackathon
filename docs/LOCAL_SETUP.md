@@ -1,5 +1,20 @@
 # Start Riwaq locally
 
+## Quick start: double-click
+
+1. Install the [Node.js 22 LTS](https://nodejs.org) (22.13 or newer).
+2. In the project folder, double-click the start file for your system:
+   - **Windows:** `Start_Riwaq.cmd`
+   - **macOS:** `Start_Riwaq.command`. If macOS says it can't verify the file, right-click it and choose **Open** once. If it won't run, open Terminal in the folder and run `chmod +x Start_Riwaq.command` first.
+3. Keep the window that opens. On the first run, or after an update, it installs packages, which takes a few minutes. It then creates `.env` from `.env.example` if needed and starts the database, API and web app. When the app is ready, it opens http://localhost:5173 in your browser.
+4. To stop Riwaq, press **Ctrl+C** in that window or close it.
+
+If Riwaq is already running, the start file just opens the browser. Set `RIWAQ_NO_BROWSER=1` to skip opening the browser. The start files run [scripts/start.mjs](../scripts/start.mjs), which you can also run directly with `node scripts/start.mjs`, on Linux too.
+
+A guest-mode copy of the web app is also published to GitHub Pages at https://fadilimran.github.io/TatweerHackathon/. It needs no install. Accounts, sync and the online advisor need the full system described here.
+
+## Start from a terminal
+
 Use Node.js 22.13 or later in the 22.x series. From the project root, install dependencies once and start the app.
 
 ```sh

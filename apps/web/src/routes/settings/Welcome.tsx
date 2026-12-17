@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { api, type User } from '../../lib/api';
+import { api, guestOnly, type User } from '../../lib/api';
 import { SignInForm } from './SignInForm';
 import './welcome.css';
 
@@ -12,6 +12,7 @@ export function Welcome({ onEnter }: { onEnter: () => void }) {
     queryKey: ['session'],
     queryFn: ({ signal }) => api<User>('/auth/me', 'GET', undefined, signal),
     gcTime: 0,
+    enabled: !guestOnly,
   });
 
   useEffect(() => {
@@ -37,10 +38,23 @@ export function Welcome({ onEnter }: { onEnter: () => void }) {
             {ar ? 'English' : 'العربية'}
           </button>
         </div>
-        <h1 id="welcome-title">{ar ? 'تسجيل الدخول إلى رواق' : 'Sign in to Riwaq'}</h1>
-        <p>{ar ? 'اختر طريقة تسجيل الدخول.' : 'Choose a sign-in method.'}</p>
-        <SignInForm onSignIn={onEnter} />
-        <button className="btn" type="button" onClick={onEnter}>
+        {guestOnly ? (
+          <>
+            <h1 id="welcome-title">{ar ? 'مرحبًا بك في رواق' : 'Welcome to Riwaq'}</h1>
+            <p>
+              {ar
+                ? 'هذا العرض يعمل بالكامل في متصفحك كضيف. جميع أدوات التبريد والمسح والتصميم متاحة. الحسابات والمزامنة والمستشار عبر الإنترنت تتطلب تشغيل النظام الكامل.'
+                : 'This demo runs entirely in your browser as a guest. Every cooling, scanning and design tool is available. Accounts, sync and the online advisor need the full Riwaq system.'}
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 id="welcome-title">{ar ? 'تسجيل الدخول إلى رواق' : 'Sign in to Riwaq'}</h1>
+            <p>{ar ? 'اختر طريقة تسجيل الدخول.' : 'Choose a sign-in method.'}</p>
+            <SignInForm onSignIn={onEnter} />
+          </>
+        )}
+        <button className={guestOnly ? 'btn primary' : 'btn'} type="button" onClick={onEnter}>
           {ar ? 'المتابعة كضيف' : 'Continue as guest'}
         </button>
       </section>

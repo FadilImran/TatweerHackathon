@@ -62,6 +62,28 @@ The recorder tests launch Chromium with a fake camera. The schedule tests fix th
 
 Serve the contents of `apps/web/dist` over HTTPS. Route `/studio`, `/design` and `/rooms` to `index.html` and proxy `/v1` to the API with WebSockets enabled and SSE buffering disabled. Preserve the configured base path for subdirectory hosting. Build containers from the repository root with `docker build -f infra/docker/Dockerfile --target api -t riwaq-api .`. Replace `api` with `worker` or `bridge` for those services. Mount persistent storage for the bridge state file.
 
+## Guest demo on GitHub Pages
+
+The [Pages workflow](../.github/workflows/pages.yml) runs on every push to `riwaq-system`, or manually from the Actions tab.
+
+**What it does.** It builds `apps/web` with `VITE_BASE=/<repository>/` and `VITE_GUEST_ONLY=true`. It copies `index.html` to `404.html` so that deep links such as `/design` load the app. Then it deploys the build to GitHub Pages.
+
+**What the guest build changes.** `api()` in `apps/web/src/lib/api.ts` fails immediately instead of calling a server. The welcome screen and the account dialog explain that accounts, sync and the online advisor need the full system. All local tools work as they do offline: the cooling model, scanning, bill reading, design lab, rooms, the advisor's local mode, place search and the bundled weather.
+
+**One-time setup in the repository settings.**
+1. In **Settings → Pages**, set **Source** to **GitHub Actions**.
+2. In **Settings → Environments → github-pages**, allow deployments from `riwaq-system`. By default only the default branch can deploy.
+
+The published site replaces the old static prototype that Pages served from `master`.
+
+**Local check.** To try the guest build locally, run it from PowerShell, or prefix the command with `MSYS_NO_PATHCONV=1` in Git Bash so the base path is not rewritten:
+
+```sh
+VITE_BASE=/TatweerHackathon/ VITE_GUEST_ONLY=true pnpm --filter @riwaq/web exec vite build --outDir <folder>
+```
+
+Then serve the folder under `/TatweerHackathon/`.
+
 ## Web app structure
 
 The whole interface is React and TypeScript. That covers the studio, design lab, rooms page, tools, dialogs, header and account panel. Three.js scenes, the Leaflet map, the camera recorder and the vision pipeline stay imperative behind React components, and all of them share the TypeScript model. Arabic is applied by the on-page translator in `apps/web/src/i18n.ts`. Moving strings to i18next keys is a planned follow-up. The PWA loads vision and OCR data lazily, so use each tool once while online before an offline visit. The database stores room input objects in JSONB, with ownership and entity relationships enforced by PostgreSQL. Meter and billing tables are currently unpartitioned. The single-process WebSocket registry requires the API receiving a schedule to own that connection.

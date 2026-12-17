@@ -3,3 +3,6 @@
 *.gz binary
 *.woff2 binary
 packages/climate/src/2024.json -diff
+*.cmd text eol=crlf
+*.command text eol=lf
+*.sh text eol=lf

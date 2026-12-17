@@ -1,0 +1,50 @@
+name: Deploy guest demo to GitHub Pages
+
+# Publishes the web app as a static guest-mode demo. GitHub Pages cannot run the API, so the
+# build sets VITE_GUEST_ONLY: every cooling, scanning and design tool works in the browser,
+# while sign-in, sync and the online advisor need the full system (see docs/LOCAL_SETUP.md).
+on:
+  push:
+    branches: [riwaq-system]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the guest-mode web app
+        run: pnpm --filter @riwaq/web build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_GUEST_ONLY: 'true'
+      # GitHub Pages has no SPA rewrites: serve the app for deep links such as /design.
+      - run: cp apps/web/dist/index.html apps/web/dist/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -3,7 +3,7 @@ import { ChevronDown, LogOut, Pencil } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, type User } from '../lib/api';
+import { api, guestOnly, type User } from '../lib/api';
 import { signOut } from '../lib/sync';
 
 /** Friendly label for an account: the chosen name, or the part of an email before the @. */
@@ -25,6 +25,7 @@ export function ProfileMenu() {
   const { data: user } = useQuery({
     queryKey: ['session'],
     queryFn: ({ signal }) => api<User>('/auth/me', 'GET', undefined, signal),
+    enabled: !guestOnly,
   });
   const name = displayName(user?.name);
   if (!user || !name) return null;

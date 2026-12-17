@@ -3,7 +3,7 @@ import { Cloud, X } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, type User } from '../../lib/api';
+import { api, guestOnly, type User } from '../../lib/api';
 import { activate, signOut, useSync } from '../../lib/sync';
 import { Projects } from './Projects';
 import { ChatHistory } from './ChatHistory';
@@ -16,7 +16,12 @@ function Settings() {
   const { i18n } = useTranslation();
   const tr = (en: string, ar: string) => (i18n.language === 'ar' ? ar : en);
   const queryClient = useQueryClient();
-  const session = useQuery({ queryKey: ['session'], queryFn: () => api<User>('/auth/me'), gcTime: 0 });
+  const session = useQuery({
+    queryKey: ['session'],
+    queryFn: () => api<User>('/auth/me'),
+    gcTime: 0,
+    enabled: !guestOnly,
+  });
   const user = session.data;
   const binding = useSync((state) => state.binding);
   const [error, setError] = useState('');
@@ -33,6 +38,15 @@ function Settings() {
       );
     }
   }
+  if (guestOnly)
+    return (
+      <p>
+        {tr(
+          'This online demo runs in guest mode. To sign in, sync projects across devices and use the online advisor, run the full Riwaq system with the start script described in the project README.',
+          'يعمل هذا العرض عبر الإنترنت في وضع الضيف. لتسجيل الدخول ومزامنة المشاريع واستخدام المستشار عبر الإنترنت، شغّل نظام رواق الكامل باستخدام ملف التشغيل الموضح في ملف README للمشروع.',
+        )}
+      </p>
+    );
   if (session.isPending) return <p>…</p>;
   return (
     <>

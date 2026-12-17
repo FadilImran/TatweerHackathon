@@ -112,3 +112,20 @@ This log starts with the local startup and accounts request. Add a new task sect
   - `TECHNOLOGY_STACK.md`, `DEVELOPMENT.md` (web structure, browser-test ports and browser, fake camera and fixed date), `IMPLEMENTATION_STATUS.md` (sign-in options, profile menu, current test counts) and `PRODUCT_GUIDE.md` (profile menu) now describe the current state.
   - `ROADMAP.md` stays as the original proposal list.
 - **Done. Worktrees.** I removed the six merged worktrees: `riwaq-2a` to `riwaq-2d`, and the two agent worktrees under `.claude/worktrees`. I also deleted their merged local branches. Each was checked first: clean, and fully contained in `riwaq-system`. `riwaq-system` and `master` remain.
+
+## Task 8. Guest demo on GitHub Pages, double-click launchers and a product overview
+
+- **Done. GitHub Pages guest demo.**
+  - **Workflow.** [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) builds `apps/web` with `VITE_BASE=/TatweerHackathon/` and `VITE_GUEST_ONLY=true`. It adds a `404.html` copy so deep links work, and deploys on every push to `riwaq-system`.
+  - **Guest build.** `api()` fails at once instead of calling a server. The welcome screen and the account dialog explain that accounts, sync and the online advisor need the full system.
+  - **Verified locally.** The guest build ran under `/TatweerHackathon/`. The studio, advice, tools, design lab, rooms and the account note all worked. A direct `/design` link loaded, with no API requests and no page errors.
+  - **Remaining (owner).** In the repository settings, set **Pages → Source** to **GitHub Actions** and allow `riwaq-system` to deploy in **Environments → github-pages**. See [DEVELOPMENT.md](DEVELOPMENT.md#guest-demo-on-github-pages).
+- **Done. Start files.**
+  - **Files.** `Start_Riwaq.cmd` (Windows) and `Start_Riwaq.command` (macOS, marked executable) run [`scripts/start.mjs`](../scripts/start.mjs).
+  - **What it does.** It checks for Node.js 22.13 or newer and creates `.env` from `.env.example`. It installs packages on the first run or after a lockfile change, and opens the browser if Riwaq is already running. Otherwise it starts the full system and opens the browser when the app is ready.
+  - **Line endings.** `.gitattributes` keeps `.cmd` files as CRLF and `.command` files as LF.
+  - **Verified.** On Windows, the start file brought up the API and web app on test ports and reported "Riwaq is ready". The already-running check also worked.
+  - **Not verified.** The macOS file passed a syntax check but has not run on a Mac.
+- **Done. Product overview.** [riwaq-overview.png](riwaq-overview.png) and its [SVG](riwaq-overview.svg) cover who Riwaq helps, how it works, the twelve tools and the outcomes, using the app's own Lucide icons. The architecture diagram now shows the Pages demo as partial deployment and lists the start files.
+- **Done. Docs.** `README.md`, `LOCAL_SETUP.md` (double-click quick start), `DEVELOPMENT.md` (Pages workflow and setup), `IMPLEMENTATION_STATUS.md` and `AGENTS.md` are updated.
+

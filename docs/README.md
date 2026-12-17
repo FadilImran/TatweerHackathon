@@ -1,6 +1,15 @@
 # Riwaq · Cooling studio
 
-A responsive web prototype for the Tatweer Hackathon, focused on homes in Al Dhafra. Run `pnpm install` and `pnpm local` from the repository root on Node 22. On your first visit, sign in with a username and password or an emailed code, or select **Continue as guest**. Guests can sign in later through **Account & sync** in the footer. See [Development and deployment](DEVELOPMENT.md), the [architecture plan](ARCHITECTURE_PLAN.md), and the [roadmap](ROADMAP.md).
+A responsive web prototype for the Tatweer Hackathon, focused on homes in Al Dhafra. See [what Riwaq does](riwaq-overview.png) for a one-page overview.
+
+## Try it
+
+- **In the browser, no install.** Open the [guest demo](https://fadilimran.github.io/TatweerHackathon/). Every cooling, scanning and design tool runs in your browser. Accounts, sync and the online advisor need the full system.
+- **The full system on your computer.** Install the [Node.js 22 LTS](https://nodejs.org), then double-click the start file in the project folder: `Start_Riwaq.cmd` on Windows or `Start_Riwaq.command` on macOS. The first run installs packages, which takes a few minutes. The file then starts the database, API and web app and opens http://localhost:5173. See [Local startup and accounts](LOCAL_SETUP.md).
+
+In the full system, on your first visit, sign in with a username and password or an emailed code, or select **Continue as guest**. Guests can sign in later through **Account & sync** in the footer.
+
+See [Development and deployment](DEVELOPMENT.md), the [architecture plan](ARCHITECTURE_PLAN.md), and the [roadmap](ROADMAP.md).
 
 ## Documentation
 
@@ -10,6 +19,7 @@ A responsive web prototype for the Tatweer Hackathon, focused on homes in Al Dha
 | [Code guide](CODE_GUIDE.md) | Repository layout, app entry, model, storage, sync, AI and device flows |
 | [Technology stack](TECHNOLOGY_STACK.md) | Libraries, runtimes, tooling and external services used today |
 | [Implementation status](IMPLEMENTATION_STATUS.md) | Completed work, test evidence, live verification gaps and pending engineering |
+| [What Riwaq does](riwaq-overview.png) ([SVG](riwaq-overview.svg)) | A one-page overview: who it helps, how it works, the twelve tools and what users get |
 | [Architecture status diagram](architecture-status.png) ([SVG](architecture-status.svg)) | The planned system, coloured by what is done, built but unverified, and remaining |
 | [Production plan](PRODUCTION_PLAN.md) | Release scope, staging, data handling, validation and pilot acceptance checks |
 | [Task log](TASK_LOG.md) | Requested changes, progress, verification and follow-up work |
@@ -70,7 +80,7 @@ Frames and bill photos are processed locally. Signed-in projects save room setti
 
 ## Hosting and tests
 
-See [Development and deployment](DEVELOPMENT.md) for local development, tests, offline model caching and production requirements. Only publish the contents of `apps/web/dist`.
+See [Development and deployment](DEVELOPMENT.md) for local development, tests, offline model caching and production requirements. Only publish the contents of `apps/web/dist`. The [Pages workflow](../.github/workflows/pages.yml) publishes the guest demo from branch `riwaq-system`.
 
 ## Sources and credits
 
