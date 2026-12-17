@@ -7,17 +7,18 @@ import {
   DraftingCompass,
   House,
   Layers,
-  MapPin,
   Share2,
   Undo2,
 } from 'lucide-react';
+import { LocationButton } from '../features/location/SitePicker';
+import { openShare } from '../features/sharing/ShareDialog';
+import { installApp } from '../lib/offline';
 import { Account } from '../routes/settings/Account';
 import { ProfileMenu } from './ProfileMenu';
 import { Icon } from './Icon';
 import { DialogHost } from './dialog';
 import { help, scrollToImpact, startGuide, toggleLanguage, undo } from './commands';
 import { digits, periodLabel, periodView } from './format';
-import { legacy } from './legacy';
 import { city, current, evaluate, project, useProject, useStudio } from './store';
 
 /** Mobile impact bar (#mobile-impact). */
@@ -93,18 +94,14 @@ export function Layout({ children }: { children?: ReactNode }) {
             <button data-action="language" className="language" translate="no" onClick={toggleLanguage}>
               العربية
             </button>
-            <button data-action="location" className="location" onClick={() => legacy.locations.open()}>
-              <Icon icon={MapPin} />
-              <span id="city">Liwa, UAE</span>
-              <Icon icon={ChevronDown} />
-            </button>
+            <LocationButton />
             <button
               className="icon"
               data-action="share"
               aria-label="Share room or open on phone"
               title="Share room or open on phone"
               style={tab === 'design' ? { display: 'none' } : undefined}
-              onClick={() => legacy.sharing.share()}
+              onClick={openShare}
             >
               <Icon icon={Share2} />
             </button>
@@ -137,7 +134,7 @@ export function Layout({ children }: { children?: ReactNode }) {
         <button data-action="guide" onClick={startGuide}>
           Quick tour
         </button>
-        <button data-action="install" onClick={() => legacy.install()}>
+        <button data-action="install" onClick={installApp}>
           Install app
         </button>
         <button data-action="help" onClick={help}>

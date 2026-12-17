@@ -64,7 +64,7 @@ export type Figure = {
   diff: number | null;
   cls: string;
 };
-/** The four impact figures and the equivalents line, shared by React and legacy markup. */
+/** The four impact figures and the equivalents line. */
 export function impactFigures(nowStats: Totals, baseStats: Totals) {
   const now = periodView(nowStats),
     base = periodView(baseStats);

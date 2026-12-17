@@ -17,10 +17,12 @@ import {
 } from './dialogs/ScanDialogs';
 import { HelpDialog, HomePlanDialog, RefineDialog, WindowDialog } from './dialogs/InfoDialogs';
 import { readRoom } from './fields';
-import { legacy } from './legacy';
 import { openAdvice, openEquipment } from '../features/advice';
 import { requestForecast } from '../features/schedule';
 import { openLargeCode, openRecorder } from '../features/scan/capture';
+import { openLocation } from '../features/location/SitePicker';
+import { openShare, previewImport } from '../features/sharing/ShareDialog';
+import { installApp } from '../lib/offline';
 import {
   clearUndo,
   commit,
@@ -42,8 +44,8 @@ import {
 } from './store';
 
 /**
- * Studio commands. React components call these directly; the legacy bridge maps the
- * `data-action` names in legacy HTML to the same functions through `commands` below.
+ * Studio commands. React components call these directly. `commands` below also maps
+ * them by name, for the 3D scene's markers and the first-run guide.
  */
 let navigate: (tab: Tab) => void = () => {};
 let language: { toggle: () => void } | undefined;
@@ -175,7 +177,7 @@ async function createScanned(form: HTMLFormElement, groups: ScanGroup[]) {
 }
 
 export function help() {
-  openDialog('How we calculate impact', <HelpDialog editLocation={() => legacy.locations.open()} />);
+  openDialog('How we calculate impact', <HelpDialog editLocation={openLocation} />);
 }
 export function confirmAction(title: string, text: string, label: string, doIt: () => void) {
   openDialog(
@@ -333,7 +335,7 @@ export function route(next: Tab) {
     const raw = location.hash.slice(7);
     history.replaceState(history.state, '', location.pathname);
     try {
-      legacy.sharing.previewImport(JSON.parse(decodeURIComponent(raw)));
+      previewImport(JSON.parse(decodeURIComponent(raw)));
     } catch {
       notify('This room link is incomplete.');
     }
@@ -379,7 +381,7 @@ export function reset() {
   render();
 }
 
-/** Commands by their legacy `data-action` name (legacy HTML and 3D markers). */
+/** Commands by name, matching each button's `data-action` selector (guide steps and 3D markers). */
 export const commands: Record<string, () => void> = {
   undo,
   homePlan,
@@ -388,14 +390,14 @@ export const commands: Record<string, () => void> = {
   skipGuide,
   guide: startGuide,
   language: toggleLanguage,
-  install: () => legacy.install(),
+  install: installApp,
   refine: refineTwin,
   scan,
   choose,
   help,
-  share: () => legacy.sharing.share(),
+  share: openShare,
   forecast: () => void requestForecast(),
-  location: () => legacy.locations.open(),
+  location: openLocation,
   recorder: () => openRecorder(),
   phoneqr: () => openLargeCode(),
   new: () => editRoom(true),

@@ -7,15 +7,13 @@ import { useStudio } from './store';
 /**
  * React dialog system for the shared `<dialog id="modal">`.
  *
- * React renders the `<dialog>` element but never its children. Each React dialog is
- * portalled into a fresh `display: contents` wrapper, so the legacy bridge
- * (`app/legacy.tsx` → `dialog()`) can still replace the dialog's HTML at any time without
- * breaking React: the old wrapper is simply detached and unmounted afterwards.
+ * React renders the `<dialog>` element but never its children. Each dialog is portalled
+ * into a fresh `display: contents` wrapper keyed by its own id, so opening a dialog over
+ * another one unmounts the old body (and runs its clean-up) before the new one mounts.
  *
  * - `openDialog(title, body, className?)` shows a React dialog (replacing whatever is open).
  * - `closeDialog()` closes it. Escape and a click on the backdrop also close it.
  * - `onDialogClose(fn)` registers a side effect for every close (scan abort, staged frames…).
- * - Opening or closing dispatches `replaceview` on the dialog, which legacy tools listen to.
  */
 export const modal = () => document.getElementById('modal') as HTMLDialogElement;
 let seq = 0;
@@ -27,9 +25,7 @@ export function onDialogClose(fn: () => void) {
 
 export function openDialog(title: string, body: ReactNode, className = '') {
   const el = modal();
-  el.dispatchEvent(new Event('replaceview'));
   el.className = className;
-  el.removeAttribute('data-legacy');
   const container = document.createElement('div');
   container.style.display = 'contents';
   el.replaceChildren(container);
@@ -45,10 +41,8 @@ export function DialogHost() {
     const el = modal();
     const closed = () => {
       if (el.open) return;
-      el.dispatchEvent(new Event('replaceview'));
       closeHooks.forEach((fn) => fn());
       el.replaceChildren();
-      el.removeAttribute('data-legacy');
       useStudio.setState({ dialog: null });
     };
     const backdrop = (e: MouseEvent) => {

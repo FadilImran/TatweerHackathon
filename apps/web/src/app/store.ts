@@ -12,10 +12,9 @@ import { defaultDesign, type Drawing, type Survey } from '../routes/design/desig
 /**
  * Studio state.
  *
- * `project` is ONE long-lived mutable object: legacy feature modules (see app/legacy.tsx)
- * captured it at creation and mutate it in place, so its identity never changes. Every
- * change must go through `commit()` (re-render React) or `render()` (re-render and rebuild
- * the 3D view and legacy pages), usually after `save()` (persist for signed-in users).
+ * `project` is ONE long-lived mutable object, mutated in place, so its identity never
+ * changes. Every change must go through `commit()` (re-render React) or `render()`
+ * (re-render and rebuild the 3D view), usually after `save()` (persist for signed-in users).
  * `update(fn)` does mutate → save → commit in one call.
  */
 export type Tab = 'studio' | 'rooms' | 'design';
@@ -62,7 +61,7 @@ export type DialogView = { key: number; title: string; body: ReactNode; containe
 type StudioState = {
   /** Bumped by commit(): every React view of the project re-renders. */
   version: number;
-  /** Bumped by render(): the 3D view is rebuilt and legacy pages re-render. */
+  /** Bumped by render(): the 3D view is rebuilt. */
   renderSeq: number;
   tab: Tab;
   view: string;
@@ -115,7 +114,7 @@ export const arabic = () => document.documentElement.lang === 'ar';
 export function commit() {
   set((s) => ({ version: s.version + 1 }));
 }
-/** Re-render and rebuild the 3D view and the legacy pages (the old `render()`). */
+/** Re-render and rebuild the 3D view. */
 export function render() {
   set((s) => ({ version: s.version + 1, renderSeq: s.renderSeq + 1 }));
 }

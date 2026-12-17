@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ChangeEventHandler, FocusEventHandler, ReactNode } from 'react';
 import { Thermal } from '@riwaq/model';
 import type { Room } from '@riwaq/shared';
 import * as Rooms from '../routes/rooms/data';
@@ -7,11 +7,22 @@ import { hours } from './format';
 const ranges = Rooms.ranges as unknown as Record<string, [number, number]>;
 type Options = Record<string | number, string | { name: string }> | string[];
 
-export function Select(props: { name: string; label: ReactNode; options: Options; value: unknown }) {
+export function Select(props: {
+  name: string;
+  label: ReactNode;
+  options: Options;
+  value: unknown;
+  onChange?: ChangeEventHandler<HTMLSelectElement>;
+}) {
   return (
     <label className="field">
       {props.label}
-      <select name={props.name} defaultValue={String(props.value)}>
+      <select
+        name={props.name}
+        {...(props.onChange
+          ? { value: String(props.value), onChange: props.onChange }
+          : { defaultValue: String(props.value) })}
+      >
         {Object.entries(props.options).map(([k, v]) => (
           <option key={k} value={k}>
             {typeof v === 'string' ? v : v.name}
@@ -24,7 +35,9 @@ export function Select(props: { name: string; label: ReactNode; options: Options
 export function Numeric(props: {
   name: string;
   label: ReactNode;
-  value: number;
+  value: number | string;
+  onChange?: ChangeEventHandler<HTMLInputElement>;
+  onBlur?: FocusEventHandler<HTMLInputElement>;
   range?: [number, number];
   step?: number | 'any';
 }) {
@@ -38,7 +51,10 @@ export function Numeric(props: {
         min={min}
         max={max}
         step={props.step ?? 'any'}
-        defaultValue={props.value}
+        {...(props.onChange
+          ? { value: props.value, onChange: props.onChange }
+          : { defaultValue: props.value })}
+        onBlur={props.onBlur}
         required
       />
     </label>

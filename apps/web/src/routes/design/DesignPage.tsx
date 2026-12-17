@@ -22,8 +22,8 @@ import { Icon } from '../../app/Icon';
 import { commands, confirmAction, toggleExpand } from '../../app/commands';
 import { closeDialog, openDialog } from '../../app/dialog';
 import { fmt } from '../../app/format';
-import { openLegacyDesignCoordinates } from '../../app/legacy';
 import { ToolStrip } from '../../features/impact/ToolStrip';
+import { openLocationAt } from '../../features/location/SitePicker';
 import { city, evaluate, notify, project, remember, update, useProject, useStudio } from '../../app/store';
 import { RiwaqScene } from '../../features/twin/scene';
 import { ImpactPanel } from '../studio/ImpactPanel';
@@ -338,7 +338,7 @@ export function DesignPage() {
             onSubmit={(event) => {
               event.preventDefault();
               const data = new FormData(event.currentTarget);
-              openLegacyDesignCoordinates(String(data.get('lat')), String(data.get('lon')));
+              openLocationAt(Number(data.get('lat')), Number(data.get('lon')));
             }}
           >
             <label>
