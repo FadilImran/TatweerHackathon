@@ -209,3 +209,21 @@ This log starts with the local startup and accounts request. Add a new task sect
   - **Browser test:** a new test in `account-storage.spec.ts` signs in and scans a room. It checks the saved project has a twin but no image data, then reloads and checks that the twin and its objects return without the photo views.
   - **Checks:** typecheck, lint, 91 of 91 unit tests and 52 of 52 browser tests pass.
 
+## Task 16. Remove regional analytics, plan it as future work, and audit the docs
+
+- **Done. Removed regional analytics.**
+  - **Code removed:** the monthly roll-up job (worker and local runner), the `GET /v1/analytics/regions` route and its analyst-only gate, the `analyst` role checks in the web app, and the dashboard table in Account & sync.
+  - **Database:** the `analytics_rollups` table goes in migration `0004_drop_analytics`. The unused PostGIS extension and `home_locations` view are gone, and Compose and CI now use plain `postgres:16`.
+  - **Why.** The feature could not be demonstrated: there was no way to get the analyst role, and no data ever reached the five-account threshold.
+- **Done. Future work.** [FUTURE_WORK.md](FUTURE_WORK.md) plans a proper version, covering opt-in consent, a k-anonymity threshold, an analyst role and demo account, a map dashboard, seeded demo data and tests. It is linked from the README, implementation status, production and development docs.
+- **Done. Docs and diagrams.**
+  - **Analytics claims removed** from the code guide, development, implementation status, local setup, production plan and technology stack docs.
+  - **Overview diagram:** "Utilities and planners" is replaced by "Smart-home owners", and "Twelve tools" is now "Twelve things you can do", because the tool strip has 10 tools.
+  - **Architecture diagram:** the analytics box is gone and the test counts are updated.
+- **Done. Accuracy audit.** A subagent compared every doc with the code. I fixed what it found:
+  - **Stale facts:** test counts (now 91 and 52); claims that scans, weather or designs are stored on the device; "JavaScript modules carried over"; the "roadmap features" heading.
+  - **Missing information:** username and password sign-in left out of descriptions, a missing build step before `pnpm e2e`, and the pre-migration framing of the architecture plan.
+  - **Wrong details:** the sign-out-on-close scope, the guest demo's welcome screen, and the broken link to the deleted `legacy.tsx`.
+  - **Code comment:** a stale comment about saved scans.
+- **Verified.** Typecheck, lint, 91 of 91 unit tests, the web build and 52 of 52 browser tests pass. The OpenAPI reference is regenerated, and every relative Markdown link resolves.
+

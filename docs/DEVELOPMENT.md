@@ -9,7 +9,7 @@ pnpm install --frozen-lockfile
 pnpm local
 ```
 
-If pnpm is unavailable, substitute `corepack pnpm` for `pnpm`. On Windows with PowerShell script execution disabled, use `corepack.cmd pnpm` or `npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm dev`.
+If pnpm is unavailable, substitute `corepack pnpm` for `pnpm`. On Windows with PowerShell script execution disabled, use `corepack.cmd pnpm` or `npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm local`.
 
 Open [the web client](http://localhost:5173) and [the interactive API reference](http://127.0.0.1:3000/docs). The Vite dev server proxies `/v1` to the local API. Set `WEB_ORIGIN` to the exact browser origin when changing the hostname. The root `.env` file is loaded only by the server processes. The front end accepts the public build settings `VITE_BASE` and `VITE_API_URL` from the build environment. Keep credentials out of Vite settings.
 
@@ -19,7 +19,7 @@ Use the [local setup guide](LOCAL_SETUP.md) for the launcher, root environment s
 
 ## Shared services
 
-Copy `.env.example` to `.env` and enable the PostgreSQL, Redis and MinIO lines for the local stack. Do this before starting the API and worker. Host PostgreSQL needs the PostGIS extension available. The migration account must be able to enable it and create the location view.
+Copy `.env.example` to `.env` and enable the PostgreSQL, Redis and MinIO lines for the local stack. Do this before starting the API and worker.
 
 ```sh
 docker compose -f infra/compose.yaml up -d
@@ -27,7 +27,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The launcher starts the separate worker when both the PostgreSQL and Redis URLs are configured. The worker shares the server database and Redis queue. It refreshes forecasts, schedules the coach and bill reminders, renders optional PDF reports, computes aggregate estimates and removes expired data. Counts below five distinct home owners are suppressed. The regional figures are modeled annual differences grouped by preset station and snapshot month. They do not represent measured utility savings.
+The launcher starts the separate worker when both the PostgreSQL and Redis URLs are configured. The worker shares the server database and Redis queue. It refreshes forecasts, schedules the coach and bill reminders, renders optional PDF reports and removes expired data. Regional analytics are not part of the current system; see [future work](FUTURE_WORK.md).
 
 MinIO credentials in the example are for local testing only. Configure bucket CORS for the app origin and PUT requests if enabling the scan API. Keep storage private. Configure automatic expiry for scans after 30 days and reports after one day, including objects orphaned by deletion. Scan upload URLs require a per-request consent flag, a supported MIME type, signed length and a maximum size of 50 MiB. The web client has no automatic media upload. Add quarantine and scanning at the bucket before enabling production uploads.
 
@@ -48,7 +48,7 @@ Environment keys work without KMS. Admin-managed keys and stored push subscripti
 | `pnpm test` | Run Vitest including an isolated database and simulated devices |
 | `pnpm build` | Check backend source and build the installable client in `apps/web/dist` |
 | `pnpm --filter @riwaq/web exec playwright install chromium` | Install the test browser once |
-| `pnpm e2e` | Run Playwright against the production web build and isolated test API |
+| `pnpm e2e` | Run Playwright against the production web build and isolated test API. Run `pnpm build` first. |
 | `pnpm openapi` | Regenerate [the OpenAPI description](api/openapi.json) |
 | `pnpm db:generate` | Create a Drizzle migration after changing the schema |
 

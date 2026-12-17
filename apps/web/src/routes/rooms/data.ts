@@ -113,7 +113,7 @@ function withoutRoomScans<E extends ScanFields, S extends { rooms?: E[]; active:
   projectState: S,
   initialRooms: E[],
 ): Omit<S, 'rooms' | 'active'> & { rooms: E[]; active: number } {
-  // Never put scans in localStorage. Only explicitly saved scans enter IndexedDB.
+  // Scans are never stored: not in localStorage, IndexedDB or the account (only the image-free twin syncs).
   const activeRoom = projectState.rooms?.[projectState.active];
   const rooms = (projectState.rooms || []).filter(
     (entry) =>

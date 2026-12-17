@@ -2,7 +2,6 @@ import { and, eq, gt } from 'drizzle-orm';
 import { reports, type Database } from '@riwaq/db';
 import { render } from '@riwaq/worker/reports';
 import { cleanup } from '@riwaq/worker/cleanup';
-import { rollup } from '@riwaq/worker/analytics';
 
 export function startLocalJobs(db: Database) {
   let running: Promise<void> | undefined;
@@ -31,7 +30,6 @@ export function startLocalJobs(db: Database) {
         if (!stopped && Date.now() >= maintenanceAt) {
           maintenanceAt = Date.now() + 60 * 60 * 1000;
           await cleanup(db);
-          await rollup(db);
         }
       }
     })()

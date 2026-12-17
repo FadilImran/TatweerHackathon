@@ -1,6 +1,6 @@
 # Riwaq code guide
 
-Riwaq is a pnpm workspace. The browser and server import a shared model so the same inputs can be evaluated in the browser, by the API and by background jobs. The web interface combines React components with JavaScript modules carried over during the migration.
+Riwaq is a pnpm workspace. The browser and server import a shared model so the same inputs can be evaluated in the browser, by the API and by background jobs. The web interface is React and TypeScript throughout.
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ flowchart LR
 | --- | --- |
 | [apps/web](../apps/web) | App entry, interactive cooling tools, translations, local persistence, web workers and browser tests |
 | [apps/api](../apps/api) | HTTP and WebSocket routes, accounts, authorization, data sync, AI orchestration and service access |
-| [apps/worker](../apps/worker) | Recurring weather and notification jobs, reports, regional rollups and retention cleanup |
+| [apps/worker](../apps/worker) | Recurring weather and notification jobs, reports and retention cleanup |
 | [apps/bridge](../apps/bridge) | Relay and local bridge modes, schedule evaluation, Home Assistant requests and meter readings |
 | [packages/model](../packages/model) | Thermal simulation, solar and outage calculations, upgrade planning, AC sizing, payback and connected-room modeling |
 | [packages/shared](../packages/shared) | Common types, Zod schemas and constants used across processes |
@@ -70,12 +70,12 @@ For signed-in users the project workspace also carries `workspace.twins`, keyed 
 2. A queued change includes the home ID and version. The server validates the payload and checks ownership before applying eligible changes inside a database transaction.
 3. An edit with an outdated version yields a conflict. **Keep mine** submits the local copy against the latest known version. **Keep server** loads the server snapshot. The conflict covers the home as a whole.
 
-[app.ts](../apps/api/src/app.ts) assembles the Fastify plugins and route groups under `/v1`. [Authentication](../apps/api/src/modules/auth/index.ts) issues email codes and manages session cookies. [Home routes](../apps/api/src/modules/homes/index.ts) handle homes, room settings, scenarios, bills, simulation and account data operations. [Schema](../packages/db/schema/index.ts) and [migration](../packages/db/migrations/0000_riwaq.sql) define the underlying relational records. Use the [generated OpenAPI reference](api/openapi.json) for HTTP paths and schemas.
+[app.ts](../apps/api/src/app.ts) assembles the Fastify plugins and route groups under `/v1`. [Authentication](../apps/api/src/modules/auth/index.ts) handles username and password accounts, email codes, the optional UAE PASS login, profiles and session cookies. [Home routes](../apps/api/src/modules/homes/index.ts) handle homes, room settings, scenarios, bills, simulation and account data operations. [Schema](../packages/db/schema/index.ts) and [migrations](../packages/db/migrations) define the underlying relational records. Use the [generated OpenAPI reference](api/openapi.json) for HTTP paths and schemas.
 
 ## AI, jobs and equipment
 
 - **Advisor.** The local classifier is in [packages/ai/src/offline](../packages/ai/src/offline). For cloud chat, the [browser stream client](../apps/web/src/routes/advisor/stream.ts) sends a question and room ID. The [chat route](../apps/api/src/modules/chat/index.ts) authorizes the room and selects an available provider. The [agent](../packages/ai/src/agent.ts) runs validated, read-only tools and streams results and text back. See [provider adapters](../packages/ai/src/providers) and [model tools](../packages/ai/src/tools).
-- **Background work.** The [worker entry](../apps/worker/src/index.ts) registers BullMQ jobs for weather, notifications, reports, rollups and data cleanup. Reports can write PDF output to object storage. The [service routes](../apps/api/src/modules/services/index.ts) expose the corresponding requests and status checks.
+- **Background work.** The [worker entry](../apps/worker/src/index.ts) registers BullMQ jobs for weather, notifications, reports and data cleanup. Reports can write PDF output to object storage. The [service routes](../apps/api/src/modules/services/index.ts) expose the corresponding requests and status checks.
 - **Home Assistant.** The [device module](../apps/api/src/modules/devices/index.ts) handles pairing, relay connections, schedules and meter reads. In outbound mode, the [bridge](../apps/bridge/src/relay.ts) connects to the API, authenticates using a signed challenge, stores its received schedule and calls Home Assistant locally. An optional loopback mode is also documented in the [bridge guide](bridge/README.md).
 
 For commands, environment variables and local service setup, use the [development guide](DEVELOPMENT.md).

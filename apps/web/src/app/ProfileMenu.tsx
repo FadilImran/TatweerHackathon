@@ -69,8 +69,7 @@ function ProfileDetails({ user, name }: { user: User; name: string }) {
         new Date(user.createdAt),
       )
     : '';
-  const role =
-    user.role === 'admin' ? tr('Admin', 'مسؤول') : user.role === 'analyst' ? tr('Analyst', 'محلل') : '';
+  const role = user.role === 'admin' ? tr('Admin', 'مسؤول') : '';
 
   function startEditing() {
     setDraft(user.displayName ?? '');

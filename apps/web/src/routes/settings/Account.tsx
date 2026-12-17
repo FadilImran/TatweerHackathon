@@ -8,7 +8,6 @@ import { activate, signOut, useSync } from '../../lib/sync';
 import { Projects } from './Projects';
 import { ChatHistory } from './ChatHistory';
 import { Admin } from '../admin/Admin';
-import { Dashboard } from '../dashboard/Dashboard';
 import { Connected } from '../connect/Connected';
 import { SignInForm } from './SignInForm';
 
@@ -59,15 +58,10 @@ function Settings() {
         />
       ) : (
         <section>
-          {user.role !== 'analyst' && (
-            <>
-              <Projects />
-              <ChatHistory />
-              {binding?.owner === user.id && binding.version > 0 && <Connected homeId={binding.id} />}
-            </>
-          )}
+          <Projects />
+          <ChatHistory />
+          {binding?.owner === user.id && binding.version > 0 && <Connected homeId={binding.id} />}
           {user.role === 'admin' && <Admin />}
-          {['admin', 'analyst'].includes(user.role) && <Dashboard />}
           <button
             className="btn"
             onClick={() =>

@@ -16,10 +16,6 @@ export async function openDatabase(url?: string, dir?: string, initialize = fals
     if (initialize) {
       await migrate(db, { migrationsFolder });
       await seed(db);
-      await pool.query('CREATE EXTENSION IF NOT EXISTS postgis');
-      await pool.query(
-        'CREATE OR REPLACE VIEW home_locations AS SELECT homes.id, ST_SetSRID(ST_MakePoint(round(lon::numeric,2)::float,round(lat::numeric,2)::float),4326) AS location FROM homes JOIN locations ON homes.place=locations.id',
-      );
     }
     return { db, close: () => pool.end() };
   }

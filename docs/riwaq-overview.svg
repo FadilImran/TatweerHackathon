@@ -53,9 +53,9 @@
 <text x="936" y="580" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="start">Start from a nominal AC size, a suggested</text><text x="936" y="601" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="start">placement and a printable report for the</text><text x="936" y="622" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="start">customer.</text>
 <rect x="1325" y="474" width="395" height="168" rx="20" fill="#fffdf8" stroke="#ead9bf" stroke-width="1.2" filter="url(#shadow)"/>
 <circle cx="1375" cy="524" r="28" fill="url(#iconbg)"/>
-<g transform="translate(1361 510) scale(1.1666666666666667)" fill="none" stroke="#fbf6ec" stroke-width="1.7142857142857142" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></g>
-<text x="1419" y="531" font-size="20" font-weight="800" fill="#1d3b35">Utilities and planners</text>
-<text x="1351" y="580" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="start">See where cooling demand and peaks come from,</text><text x="1351" y="601" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="start">using modelled, privacy-aware regional</text><text x="1351" y="622" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="start">estimates.</text>
+<g transform="translate(1361 510) scale(1.1666666666666667)" fill="none" stroke="#fbf6ec" stroke-width="1.7142857142857142" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></g>
+<text x="1419" y="531" font-size="20" font-weight="800" fill="#1d3b35">Smart-home owners</text>
+<text x="1351" y="580" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="start">Run AC schedules through Home Assistant and</text><text x="1351" y="601" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="start">compare measured savings with the model.</text>
 <text x="80" y="702" font-size="14" font-weight="800" letter-spacing="3" fill="#d9893b">HOW IT WORKS</text>
 <text x="80" y="740" font-size="30" font-weight="800" fill="#1d3b35" letter-spacing="-0.5">Four steps from a room to a cooling plan</text>
 <path d="M236 836 C 420 790, 520 880, 651 836 S 900 792, 1066 836 S 1330 880, 1481 836" fill="none" stroke="#d9893b" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
@@ -84,7 +84,7 @@
 <text x="1481" y="916" font-size="20" font-weight="800" fill="#1d3b35" text-anchor="middle">Act on the results</text>
 <text x="1481" y="944" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="middle">Get upgrades ranked by savings, with kWh,</text><text x="1481" y="965" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="middle">AED, CO₂, peak load, payback and the right</text><text x="1481" y="986" font-size="15" fill="#5f6f6a" font-weight="400" text-anchor="middle">AC size.</text>
 <text x="80" y="1046" font-size="14" font-weight="800" letter-spacing="3" fill="#d9893b">WHAT YOU CAN DO</text>
-<text x="80" y="1084" font-size="30" font-weight="800" fill="#1d3b35" letter-spacing="-0.5">Twelve tools in one studio</text>
+<text x="80" y="1084" font-size="30" font-weight="800" fill="#1d3b35" letter-spacing="-0.5">Twelve things you can do in one studio</text>
 <rect x="80" y="1106" width="395" height="90" rx="16" fill="#fffdf8" stroke="#ead9bf" stroke-width="1.2" filter="url(#shadow)"/>
 <rect x="98" y="1125" width="52" height="52" rx="14" fill="#1f7a68" fill-opacity="0.13"/>
 <g transform="translate(111 1138) scale(1.0833333333333333)" fill="none" stroke="#1f7a68" stroke-width="1.8461538461538463" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="M12 8a4 4 0 0 0-1.645 7.647"/><path d="M2 12h2"/><path d="M20 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/><path d="m4.93 4.93 1.41 1.41"/><path d="m6.34 17.66-1.41 1.41"/></g>

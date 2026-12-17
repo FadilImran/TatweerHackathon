@@ -4446,15 +4446,6 @@
           }
         }
       }
-    },
-    "/v1/analytics/regions": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "Default Response"
-          }
-        }
-      }
     }
   }
 }

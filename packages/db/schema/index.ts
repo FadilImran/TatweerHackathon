@@ -197,18 +197,6 @@ export const consents = pgTable('consents', {
   grantedAt: at(),
   withdrawnAt: timestamp({ withTimezone: true }),
 });
-export const analytics = pgTable(
-  'analytics_rollups',
-  {
-    cell: text().notNull(),
-    period: date().notNull(),
-    homes: integer().notNull(),
-    kwhSaved: doublePrecision().notNull(),
-    peakKwReduced: doublePrecision().notNull(),
-    co2Avoided: doublePrecision().notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.cell, t.period] })],
-);
 export const reports = pgTable('reports', {
   id: id(),
   homeId: homeId(),

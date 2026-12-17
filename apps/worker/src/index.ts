@@ -5,7 +5,6 @@ import { jobQueue } from '@riwaq/shared';
 import { sendNotifications } from './jobs/daily-coach';
 import { refresh } from './jobs/weather-refresh';
 import { render } from './jobs/report-render';
-import { rollup } from './jobs/analytics-rollup';
 import { cleanup } from './jobs/retention-cleanup';
 
 const { REDIS_URL, DATABASE_URL } = process.env;
@@ -19,14 +18,12 @@ const tasks: Record<string, (payload: { id: string }) => Promise<void>> = {
   'daily-coach': () => sendNotifications(db, redis, false),
   'bill-reminder': () => sendNotifications(db, redis, true),
   'report-render': ({ id }) => render(db, id),
-  'analytics-rollup': () => rollup(db),
   'retention-cleanup': () => cleanup(db),
 };
 for (const [name, pattern] of Object.entries({
   'weather-refresh': '0 * * * *',
   'daily-coach': '5,25,45 * * * *',
   'bill-reminder': '10,30,50 * * * *',
-  'analytics-rollup': '0 1 * * *',
   'retention-cleanup': '15 * * * *',
 })) {
   await queue.upsertJobScheduler(

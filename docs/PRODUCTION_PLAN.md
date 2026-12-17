@@ -1,6 +1,6 @@
 # From prototype to production
 
-A realistic first release is a cooling-planning product for residents and designers. The guest studio is a viable starting scope. Accounts, online AI, cloud media, notifications, device automation and regional reporting each bring service dependencies and can be rolled out separately.
+A realistic first release is a cooling-planning product for residents and designers. The guest studio is a viable starting scope. Accounts, online AI, cloud media, notifications and device automation each bring service dependencies and can be rolled out separately. Regional analytics are planned separately in [future work](FUTURE_WORK.md).
 
 ## 1. Define the release
 
@@ -40,7 +40,7 @@ A realistic first release is a cooling-planning product for residents and design
 | Accounts and sync | Live OTP delivery, deployed session behavior, update conflicts across devices, retry and reconnect, and both conflict resolution choices. Test actual UAE PASS login if included. |
 | AI advisor | Real provider calls and bilingual questions, model tool results, fallback, limits, request privacy and representative provider spend. |
 | Hardware and push | Pair and reconnect supported physical devices, observe schedule updates and stop behavior, validate meter readings, and receive notifications on supported devices. |
-| Reports and analytic dashboards | Generate and download reports through the worker and storage, recover failed jobs, and review aggregate data quality and cohort privacy. |
+| Reports | Generate and download reports through the worker and storage, and recover failed jobs. |
 
 **Exit check.** Every enabled integration has end-to-end evidence in staging. Remaining integrations are tracked against a later release.
 

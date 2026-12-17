@@ -78,7 +78,7 @@ export function snapshot(state: LocalProject, name: string, place: string, desig
 
 export function persist(data: Project) {
   const { user, binding, studio } = get();
-  if (!user || !studio || switching || user.role === 'analyst') return;
+  if (!user || !studio || switching) return;
   const fingerprint = JSON.stringify(data);
   if (!binding && fingerprint === baseline) return;
   const next = binding ?? { owner: user.id, id: crypto.randomUUID(), name: data.name, version: 0 };
@@ -166,7 +166,6 @@ export async function activate(user: User) {
     const draft = studio.snapshot('My home');
     const changed = baseline !== undefined && baseline !== JSON.stringify(draft);
     set({ user, binding: undefined, conflict: undefined, status: '' });
-    if (user.role === 'analyst') return;
     const remembered = await preferences.get(user.id);
     const pending = remembered && (await queue.get(remembered.id));
     if (pending?.owner === user.id) {

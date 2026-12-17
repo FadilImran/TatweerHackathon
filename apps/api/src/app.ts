@@ -97,19 +97,6 @@ export async function buildApp(ctx: Context, deliver?: (email: string, code: str
       await v1.register(async (instance) => {
         const secured = instance.withTypeProvider<ZodTypeProvider>();
         secured.addHook('onRequest', authorize);
-        secured.addHook('onRequest', async (req) => {
-          if (
-            req.user.role === 'analyst' &&
-            ![
-              '/v1/analytics/regions',
-              '/v1/auth/me',
-              '/v1/auth/logout',
-              '/v1/account',
-              '/v1/account/export',
-            ].includes(req.routeOptions.url ?? '')
-          )
-            fail(403, 'Aggregate access only');
-        });
         account(secured, ctx);
         homeRoutes(secured, ctx);
         chatRoutes(secured, ctx);

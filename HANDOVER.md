@@ -7,7 +7,7 @@ This guide covers the second phase of moving the Riwaq web app to React. You can
 ## Where things stand
 
 - **The core is in React.** Phase 1 is merged on branch `riwaq-system`. The studio core runs on React: a zustand store, React dialogs and the Studio page. The old `apps/web/src/app/studio.js` is gone. The scan, 3D-scene and translation engines are now TypeScript.
-- **The rest runs through a bridge.** The remaining feature modules still build HTML strings and are wired in through a temporary bridge, [apps/web/src/app/legacy.tsx](apps/web/src/app/legacy.tsx). Its header comment lists every bridge export, which module uses it, and what converted code should use instead. Read it before you start.
+- **The rest runs through a bridge.** The remaining feature modules still build HTML strings and are wired in through a temporary bridge, `apps/web/src/app/legacy.tsx` (deleted in Phase 3). Its header comment lists every bridge export, which module uses it, and what converted code should use instead. Read it before you start.
 - **Every check passes on `riwaq-system`:** typecheck, lint, 86 unit tests, the web build and 26 Playwright tests.
 
 ## Who does what

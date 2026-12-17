@@ -26,7 +26,6 @@
   },
   "exports": {
     "./reports": "./src/jobs/report-render.ts",
-    "./cleanup": "./src/jobs/retention-cleanup.ts",
-    "./analytics": "./src/jobs/analytics-rollup.ts"
+    "./cleanup": "./src/jobs/retention-cleanup.ts"
   }
 }

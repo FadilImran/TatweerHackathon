@@ -1,6 +1,6 @@
 # Riwaq architecture migration plan
 
-This document describes the migration target. Consult the [code guide](CODE_GUIDE.md) and [technology stack](TECHNOLOGY_STACK.md) for the current implementation, and the [production plan](PRODUCTION_PLAN.md) for release work.
+This is the original migration plan, written before the move from the static prototype (now on branch `legacy-prototype`). References to current or today's files mean that prototype. For the system as built, consult the [code guide](CODE_GUIDE.md) and [technology stack](TECHNOLOGY_STACK.md) for the current implementation, and the [production plan](PRODUCTION_PLAN.md) for release work.
 
 This plan converts Riwaq from a static JavaScript site into an application with a separate front end, backend API and database. It covers the technology for each part, the target directory layout, the multi-provider AI chatbot, the data model and a phased migration.
 

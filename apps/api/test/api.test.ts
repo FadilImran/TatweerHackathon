@@ -51,7 +51,6 @@ afterAll(async () => {
 });
 test('guest access and administrator boundaries', async () => {
   expect((await app.inject('/v1/homes')).statusCode).toBe(401);
-  expect((await app.inject({ url: '/v1/analytics/regions', headers: { cookie: bob } })).statusCode).toBe(403);
   expect(
     (await app.inject({ url: '/v1/admin/ai/google', method: 'DELETE', headers: { cookie: bob } })).statusCode,
   ).toBe(403);

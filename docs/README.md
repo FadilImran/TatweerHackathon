@@ -9,7 +9,7 @@ A responsive web prototype for the Tatweer Hackathon, focused on homes in Al Dha
 
 In the full system, on your first visit, sign in with a username and password or an emailed code, or select **Continue as guest**. Guests can sign in later through **Account & sync** in the footer.
 
-See [Development and deployment](DEVELOPMENT.md), the [architecture plan](ARCHITECTURE_PLAN.md), and the [roadmap](ROADMAP.md).
+See [Development and deployment](DEVELOPMENT.md). The [original architecture plan](ARCHITECTURE_PLAN.md) and [original roadmap](ROADMAP.md) are kept for reference.
 
 ## Documentation
 
@@ -19,8 +19,9 @@ See [Development and deployment](DEVELOPMENT.md), the [architecture plan](ARCHIT
 | [Code guide](CODE_GUIDE.md) | Repository layout, app entry, model, storage, sync, AI and device flows |
 | [Technology stack](TECHNOLOGY_STACK.md) | Libraries, runtimes, tooling and external services used today |
 | [Implementation status](IMPLEMENTATION_STATUS.md) | Completed work, test evidence, live verification gaps and pending engineering |
-| [What Riwaq does](riwaq-overview.png) ([SVG](riwaq-overview.svg)) | A one-page overview: who it helps, how it works, the twelve tools and what users get |
+| [What Riwaq does](riwaq-overview.png) ([SVG](riwaq-overview.svg)) | A one-page overview: who it helps, how it works, twelve things you can do and what users get |
 | [Architecture status diagram](architecture-status.png) ([SVG](architecture-status.svg)) | The planned system, coloured by what is done, built but unverified, and remaining |
+| [Future work](FUTURE_WORK.md) | The plan for regional analytics for utilities and planners, which is not in the current system |
 | [Production plan](PRODUCTION_PLAN.md) | Release scope, staging, data handling, validation and pilot acceptance checks |
 | [Task log](TASK_LOG.md) | Requested changes, progress, verification and follow-up work |
 | [Local startup and accounts](LOCAL_SETUP.md) | One-command startup, environment settings, sign-in and account storage |
@@ -32,7 +33,7 @@ See [Development and deployment](DEVELOPMENT.md), the [architecture plan](ARCHIT
 
 Open [the recorder](https://fadilimran.github.io/TatweerHackathon/#record) or scan the QR code in the desktop banner. Start the camera and record a slow, level turn from the centre of the room. The browser requests camera access only after the user taps Open camera. The recorder uses no audio, stops after one minute and lets you preview or retake. On mobile browsers without inline recording, use native camera capture or upload a saved video. Analysis and viewing run on the phone. Signed-in projects automatically save the reviewed room inputs and an image-free 3D layout of each scanned room. The video, frames and walkthrough previews are never saved. They stay available during the visit and are gone on reload. The QR code carries only the application URL. It does not transfer scans across devices.
 
-On first use the app requests device location with permission. The pin can be moved by tapping the map, dragging the marker, choosing a city or entering a coordinate pair. A manual location overrides automatic detection. Building sites can be changed independently. The browser stores chosen coordinates and weather locally. The API sends rounded coordinates to Open-Meteo for weather requests. Place searches send the search terms to the geocoder. Opening the map requests surrounding tiles from OpenStreetMap. If unavailable, a coordinate grid and manual entry remain available. If weather cannot load, the app identifies nearby weather or uses a labelled example. Map rendering uses Leaflet 1.9.4 under the bundled BSD license.
+On first use the app requests device location with permission. The pin can be moved by tapping the map, dragging the marker, choosing a city or entering a coordinate pair. A manual location overrides automatic detection. Building sites can be changed independently. Chosen coordinates and loaded weather are kept for the visit. Signed-in projects save a nearby preset instead of an exact custom pin. The API sends rounded coordinates to Open-Meteo for weather requests. Place searches send the search terms to the geocoder. Opening the map requests surrounding tiles from OpenStreetMap. If unavailable, a coordinate grid and manual entry remain available. If weather cannot load, the app identifies nearby weather or uses a labelled example. Map rendering uses Leaflet 1.9.4 under the bundled BSD license.
 
 In scan review choose a full turn only for a complete rotation in one direction. The Inside viewer projects the actual captured frames onto view planes at estimated angles. Partial views may leave gaps. The 3D view uses separate detected regions, observed colours, perspective and apparent floor contact estimates (level camera around 1.5 m high). Estimated geometry can be corrected using Refine 3D and the move tool. Overlay arrows are illustrative. Changes to furniture do not affect the thermal calculation.
 
@@ -43,8 +44,8 @@ In scan review choose a full turn only for a complete rotation in one direction.
 - **Phone camera** — Select **Scan my room** and choose a photo or a saved video. Phone browsers may offer native camera capture. For a first test, record a slow 10–20 second pan showing a door, windows, AC and furniture. Use the upload option for unsupported camera controls. Browser support for HEVC and HEIC varies. JPEG or H.264 MP4 is a good starting point.
 - **Scan review** — Inspect the sampled frames, tap a frame to split or merge rooms, then expand the room details if you know the actual measurements. The first new room replaces the untouched example. Open **Explore cooling recommendations** to apply ranked upgrades.
 - **Walkthrough** — Turn in place slowly so the frames overlap. The 3D room uses all sampled views. Use Walkthrough to scroll through the stitched images or Floor plan for a schematic. Mark transitions manually in the frame strip for a multi-room video.
-- **[Building design lab](https://fadilimran.github.io/TatweerHackathon/#design)** — Select a site, search another city or enter latitude and longitude. Upload site and building surveys separately. Review the assumed geometry, glazing on each side, vegetation, shading, insulation, roof, air changes and operating schedule. Test four orientations, compare estimated savings and save alternative designs locally. The lab has its own weather location and baseline. Electricity and carbon rates are shared with Home cooling.
-- **Handoff** — Use Share to save or import a room as JSON. The QR code can include the room settings and baseline. It excludes photos. Each browser keeps its own copy. Use **My rooms** for totals or to remove a scan.
+- **[Building design lab](https://fadilimran.github.io/TatweerHackathon/#design)** — Select a site, search another city or enter latitude and longitude. Upload site and building surveys separately. Review the assumed geometry, glazing on each side, vegetation, shading, insulation, roof, air changes and operating schedule. Test four orientations, compare estimated savings and save alternative designs (kept in a signed-in project, or for the visit as a guest). The lab has its own weather location and baseline. Electricity and carbon rates are shared with Home cooling.
+- **Handoff** — Use Share to save or import a room as JSON. The QR code can include the room settings and baseline. It excludes photos. Signed-in projects sync across browsers; guest rooms last only for the visit. Use **My rooms** for totals or to remove a scan.
 
 ## Riwaq (رواق) · a shaded gallery
 
@@ -68,7 +69,7 @@ The designer's site survey averages exterior pixel fractions. Initial site shade
 
 Frames and bill photos are processed locally. Signed-in projects save room settings, design alternatives and entered bill readings. For each scanned room they also save an image-free 3D layout: detected object types, directions, distances, sizes, colours and moved positions, as numbers and labels only. After a reload the room returns as a 3D model, but the photo-based Inside, Walls and Panorama views are not available. Videos, photos, camera frames, crops, panoramas and bill photos are never saved, in the account or on the device. Share files contain validated room settings, the baseline and basic rates. Guest projects and chats are temporary. See [local startup and accounts](LOCAL_SETUP.md).
 
-## Explore the roadmap features
+## Explore the tools
 
 1. Choose a site, then scan a room or use the example. For a house walkthrough, mark each room transition in review. **My rooms** connects rectangular spaces using estimated door bearings or the last camera angle. Correct each direction below the model. The fallback favours an adjacent free position. Use **Walk inside** and the labelled doors to move between rooms. Adjacent surfaces reduce exposed area. An approximate partition conductance of 1.6 W/m²/K moves heat between different setpoints. The house plan recomputes the connected totals. Individual room tools assess the room on its own.
 2. Explore **Monthly use**, **Solar**, **Upgrade costs** and **Bills & rates**. Select a month to update the main dashboard. PV sizing matches annual cooling with 450 W panels, 2.2 m² each, hourly horizontal irradiation and an illustrative 80% yield. The battery stores surplus at 90% efficiency. Export earns no credit. Costs and simple payback assume steady prices without financing, replacement or deterioration. The app reruns the model after combining upgrades.

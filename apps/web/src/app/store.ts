@@ -151,7 +151,7 @@ export function snapshot(name: string) {
 }
 export function save() {
   const { user, binding } = useSync.getState();
-  if (!user || user.role === 'analyst') return;
+  if (!user) return;
   try {
     persist(snapshot(binding?.name ?? 'My home'));
   } catch {

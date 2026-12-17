@@ -23,7 +23,7 @@ The web app is React and TypeScript throughout; the migration finished in Decemb
 
 - **Starting the app.** Non-developers double-click `Start_Riwaq.cmd` (Windows) or `Start_Riwaq.command` (macOS), which run `scripts/start.mjs`. The GitHub Pages guest demo is built by `.github/workflows/pages.yml` with `VITE_GUEST_ONLY=true`. Keep guest-only code paths working when you add API calls.
 - **Running pnpm on this Windows machine.** pnpm is not on PATH. Run it as `npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm <args>`.
-- **Checks before committing.** Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm --filter @riwaq/web build`. Then build the web app and run the Playwright suite with `pnpm --filter @riwaq/web e2e`.
+- **Checks before committing.** Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm --filter @riwaq/web build`. Then run the Playwright suite with `pnpm --filter @riwaq/web e2e`.
   - **Browser.** On this machine, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`.
   - **Ports.** Set `E2E_PORT_BASE` and `E2E_WEB_PORT` to unused ports when running several suites at once.
 - **Formatting.** Format with Prettier (`.prettierrc`). The code is TypeScript first. Avoid `any`; use `unknown` and narrow it.

@@ -1,10 +1,10 @@
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { and, desc, eq, gt, gte } from 'drizzle-orm';
-import { analytics, consents, pushSubscriptions, reports, scans, seal, users } from '@riwaq/db';
+import { and, eq, gt } from 'drizzle-orm';
+import { consents, pushSubscriptions, reports, scans, seal, users } from '@riwaq/db';
 import { hour } from '@riwaq/shared';
 import { z } from 'zod';
-import { role, fail, id, type App, type Context } from '../../lib/context';
+import { fail, id, type App, type Context } from '../../lib/context';
 import { roomFor, owned } from '../homes';
 const destination = z.url().refine((value) => {
   const u = new URL(value);
@@ -162,14 +162,5 @@ export function services(app: App, { db, queue, config: c, localJobs }: Context)
             })
           : undefined,
     };
-  });
-  app.get('/analytics/regions', async (req) => {
-    role(req, 'analyst', 'admin');
-    return db
-      .select()
-      .from(analytics)
-      .where(gte(analytics.homes, 5))
-      .orderBy(desc(analytics.period))
-      .limit(500);
   });
 }
