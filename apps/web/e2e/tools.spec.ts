@@ -77,6 +77,35 @@ test('sun camera manual controls recalculate the direct heat preview', async ({ 
   await expect(page.locator('#direct-heat .metrics')).toHaveCount(2);
 });
 
+test('sun camera releases video and orientation tracking when leaving the page', async ({ page }) => {
+  await page.evaluate(() => {
+    const stream = new MediaStream();
+    stream.getTracks = () => [
+      {
+        stop: () => document.body.setAttribute('data-camera-stopped', 'true'),
+      } as MediaStreamTrack,
+    ];
+    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => stream });
+  });
+  await tool(page, 'sunpath').click();
+  const camera = page.locator('#use-camera');
+  await camera.click();
+  await expect(camera).toHaveText('Stop camera');
+  await page.locator('#orientation').click();
+  await expect(page.locator('#camera-status')).toContainText('Waiting for sensors');
+  await page.evaluate(() =>
+    window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 160, beta: 90 })),
+  );
+  await expect(page.locator('#bearing-value')).toHaveText('200°');
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 80, beta: 90 }));
+  });
+  await expect(page.locator('body')).toHaveAttribute('data-camera-stopped', 'true');
+  await expect(camera).toHaveText('Start camera');
+  await expect(page.locator('#bearing-value')).toHaveText('200°');
+});
+
 test('local advisor offers and applies a cooling scenario', async ({ page }) => {
   await tool(page, 'advisor').click();
   await page.locator('[data-quick="0"]').click();
