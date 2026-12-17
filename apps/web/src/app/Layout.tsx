@@ -1,8 +1,64 @@
+import type { ReactNode } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  CircleHelp,
+  DraftingCompass,
+  House,
+  Layers,
+  MapPin,
+  Share2,
+  Undo2,
+} from 'lucide-react';
 import { Account } from '../routes/settings/Account';
 import { ProfileMenu } from './ProfileMenu';
-export function Layout() {
+import { Icon } from './Icon';
+import { DialogHost } from './dialog';
+import { help, scrollToImpact, startGuide, toggleLanguage, undo } from './commands';
+import { digits, periodLabel, periodView } from './format';
+import { legacy } from './legacy';
+import { city, current, evaluate, project, useProject, useStudio } from './store';
+
+/** Mobile impact bar (#mobile-impact). */
+function MobileImpact() {
+  useProject();
+  const tab = useStudio((s) => s.tab);
+  const impact = useStudio((s) => s.impact);
+  const ready = useStudio((s) => s.version > 0);
+  const now = tab === 'design' ? impact?.now : ready ? evaluate(current().plan, city()) : undefined;
+  return (
+    <div className="mobile-impact" id="mobile-impact">
+      {now && (
+        <>
+          <div>
+            <strong>{digits(periodView(now).energy)}</strong> kWh
+          </div>
+          <div>
+            <strong>{digits(periodView(now).energy * project.carbon!)}</strong> kg CO₂
+          </div>
+          <a
+            href="#impact"
+            data-action="impact"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToImpact();
+            }}
+          >
+            {`${periodLabel()} `}
+            <Icon icon={ChevronDown} />
+          </a>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function Layout({ children }: { children?: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const tab = useStudio((s) => s.tab);
+  const canUndo = useStudio((s) => s.canUndo);
+  const toast = useStudio((s) => s.toast);
   return (
     <>
       <header>
@@ -20,48 +76,55 @@ export function Layout() {
               to="/studio"
               activeProps={{ className: 'active' }}
             >
-              <i data-lucide="house"></i>Home cooling
+              <Icon icon={House} />
+              Home cooling
             </Link>
             <Link to="/design" activeProps={{ className: 'active' }}>
-              <i data-lucide="drafting-compass"></i>Design lab
+              <Icon icon={DraftingCompass} />
+              Design lab
             </Link>
             <Link to="/rooms" activeProps={{ className: 'active' }}>
-              <i data-lucide="layers"></i>My rooms
+              <Icon icon={Layers} />
+              My rooms
             </Link>
           </nav>
           <div className="utilities">
             <ProfileMenu />
-            <button data-action="language" className="language" translate="no">
+            <button data-action="language" className="language" translate="no" onClick={toggleLanguage}>
               العربية
             </button>
-            <button data-action="location" className="location">
-              <i data-lucide="map-pin"></i>
+            <button data-action="location" className="location" onClick={() => legacy.locations.open()}>
+              <Icon icon={MapPin} />
               <span id="city">Liwa, UAE</span>
-              <i data-lucide="chevron-down"></i>
+              <Icon icon={ChevronDown} />
             </button>
             <button
               className="icon"
               data-action="share"
               aria-label="Share room or open on phone"
               title="Share room or open on phone"
+              style={tab === 'design' ? { display: 'none' } : undefined}
+              onClick={() => legacy.sharing.share()}
             >
-              <i data-lucide="share-2"></i>
+              <Icon icon={Share2} />
             </button>
             <button
               className="icon"
               data-action="help"
               aria-label="How estimates work"
               title="How estimates work"
+              onClick={help}
             >
-              <i data-lucide="circle-help"></i>
+              <Icon icon={CircleHelp} />
             </button>
           </div>
         </div>
       </header>
-      <button id="undo" hidden data-action="undo">
-        <i data-lucide="undo-2"></i>Undo
+      <button id="undo" hidden={!canUndo} data-action="undo" onClick={undo}>
+        <Icon icon={Undo2} />
+        Undo
       </button>
-      <main className="wrap" id="main"></main>
+      {children}
       <div className="wrap credits">
         <span>
           Weather data by{' '}
@@ -71,15 +134,21 @@ export function Layout() {
           · 2024 hourly archive
         </span>
         <Account />
-        <button data-action="guide">Quick tour</button>
-        <button data-action="install">Install app</button>
-        <button data-action="help">
-          Model &amp; assumptions <i data-lucide="arrow-up-right"></i>
+        <button data-action="guide" onClick={startGuide}>
+          Quick tour
+        </button>
+        <button data-action="install" onClick={() => legacy.install()}>
+          Install app
+        </button>
+        <button data-action="help" onClick={help}>
+          Model &amp; assumptions <Icon icon={ArrowUpRight} />
         </button>
       </div>
-      <div className="mobile-impact" id="mobile-impact"></div>
-      <dialog id="modal" aria-labelledby="dialog-title"></dialog>
-      <div id="toast" role="status"></div>
+      <MobileImpact />
+      <DialogHost />
+      <div id="toast" role="status">
+        {toast}
+      </div>
     </>
   );
 }

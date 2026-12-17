@@ -13,9 +13,13 @@ import { i18n } from '@riwaq/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { Layout } from './app/Layout';
 import { Welcome } from './routes/settings/Welcome';
-import { startStudio } from './app/studio';
-import { activate, setStudio } from './lib/sync';
-import { api, type User } from './lib/api';
+import { bootStudio } from './app/boot';
+import { route } from './app/commands';
+import { legacy } from './app/legacy';
+import { useStudio, type Tab } from './app/store';
+import { StudioPage } from './routes/studio/StudioPage';
+import { RoomsPage } from './routes/rooms/RoomsPage';
+import { DesignPage } from './routes/design/DesignPage';
 import 'leaflet/dist/leaflet.css';
 import './styles/tokens.css';
 import './styles/style.css';
@@ -30,29 +34,32 @@ const client = new QueryClient({
 const base = import.meta.env.BASE_URL;
 if (['#studio', '#design', '#rooms'].includes(location.hash))
   history.replaceState(null, '', base + location.hash.slice(1));
-type Page = 'studio' | 'rooms' | 'design';
-let boot: ReturnType<typeof startStudio> | undefined;
+let booted = false;
 function Shell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const [ready, setReady] = useState(false);
+  const tab = useStudio((s) => s.tab);
+  const version = useStudio((s) => s.version);
   useEffect(() => {
-    const page = path.endsWith('/design') ? 'design' : path.endsWith('/rooms') ? 'rooms' : 'studio';
-    if (!boot) {
-      boot = startStudio(page, (next: Page) => router.navigate({ to: `/${next}` }));
-      void boot.then(async (studio) => {
-        setStudio(studio);
-        const user = await api<User>('/auth/me', 'GET', undefined, AbortSignal.timeout(5000)).catch(
-          () => undefined,
-        );
-        if (user) await activate(user);
-        else studio.locate();
-      });
-    } else void boot.then((s) => s.route(page));
+    const page: Tab = path.endsWith('/design') ? 'design' : path.endsWith('/rooms') ? 'rooms' : 'studio';
+    if (booted) route(page);
+    else {
+      booted = true;
+      bootStudio(page, (next) => void router.navigate({ to: `/${next}` }));
+      setReady(true);
+    }
   }, [path]);
+  useEffect(() => {
+    if (!ready) return;
+    document.body.classList.toggle('room-list', tab === 'rooms');
+    legacy.locations.label();
+  }, [ready, tab, version]);
+  const Page = tab === 'design' ? DesignPage : tab === 'rooms' ? RoomsPage : StudioPage;
   return (
-    <>
-      <Layout />
+    <Layout>
+      {ready && <Page key={tab} />}
       <Outlet />
-    </>
+    </Layout>
   );
 }
 function Entry() {
