@@ -1,11 +1,34 @@
 import { Thermal } from '@riwaq/model';
 import * as Reconstruction from './reconstruction';
 import { runWorker } from '../../workers/run';
+import type { Room } from '@riwaq/shared';
+import type { Feature, Point, ScanFrame, SurfaceName, SurfaceSample } from './types';
+
+/** Per-pixel class ids from the segmentation worker. */
+interface Segmentation {
+  ids: Uint8Array;
+  w: number;
+  h: number;
+  count: number;
+}
+/** A starting room estimated from one group of scanned frames. */
+export interface ScanSuggestion {
+  room: Room;
+  frames: ScanFrame[];
+  visible: string[];
+  image: string;
+  point: Point | null;
+  indoor: boolean;
+  referenceWidth: number | null | undefined;
+  acPoint: Point | null;
+  possibleUnit: boolean;
+}
+type Media = HTMLVideoElement | HTMLImageElement;
 export const RoomScan = (() => {
-  function mediaEvent(el, event, signal) {
-    return new Promise((resolve, reject) => {
+  function mediaEvent(el: Media, event: string, signal: AbortSignal) {
+    return new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(fail, 18000);
-      function finish(error) {
+      function finish(error?: Error) {
         clearTimeout(timeout);
         el.removeEventListener(event, ready);
         el.removeEventListener('error', fail);
@@ -27,18 +50,18 @@ export const RoomScan = (() => {
       signal.addEventListener('abort', cancel);
     });
   }
-  function capture(el) {
-    const w = el.videoWidth || el.naturalWidth,
-      h = el.videoHeight || el.naturalHeight;
+  function capture(el: Media) {
+    const w = (el as HTMLVideoElement).videoWidth || (el as HTMLImageElement).naturalWidth,
+      h = (el as HTMLVideoElement).videoHeight || (el as HTMLImageElement).naturalHeight;
     const scale = Math.min(1, 960 / Math.max(w, h));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(w * scale));
     canvas.height = Math.max(1, Math.round(h * scale));
-    canvas.getContext('2d').drawImage(el, 0, 0, canvas.width, canvas.height);
+    canvas.getContext('2d')!.drawImage(el, 0, 0, canvas.width, canvas.height);
     return canvas;
   }
   // ADE20K labels for visible features, not measurements of physical dimensions.
-  const labels = {
+  const labels: Record<number, string> = {
     7: 'Bed',
     8: 'Window',
     14: 'Door',
@@ -55,14 +78,14 @@ export const RoomScan = (() => {
 
   // A slim dark vent below a light, wide housing is only a candidate.
   // Never derive a unit's capacity or efficiency from this visual cue.
-  function possibleAC(canvas, ids, w, h) {
+  function possibleAC(canvas: HTMLCanvasElement, ids: Uint8Array, w: number, h: number): Point | null {
     const sample = document.createElement('canvas');
     const width = 240,
       height = Math.round((width * canvas.height) / canvas.width);
     if (height < 55 || height > 620) return null;
     sample.width = width;
     sample.height = height;
-    const ctx = sample.getContext('2d');
+    const ctx = sample.getContext('2d')!;
     ctx.drawImage(canvas, 0, 0, width, height);
     const rgba = ctx.getImageData(0, 0, width, height).data;
     const light = new Uint8Array(width * height);
@@ -70,7 +93,7 @@ export const RoomScan = (() => {
       light[i] = (rgba[4 * i] + 2 * rgba[4 * i + 1] + rgba[4 * i + 2]) / 4;
     }
     let confidence = 0,
-      center = null;
+      center: Point | null = null;
     for (const length of [27, 40, 60, 90, 120]) {
       const rise = Math.round(length * 0.19);
       for (let y = rise + 2; y < height * 0.59; y++) {
@@ -111,7 +134,7 @@ export const RoomScan = (() => {
     }
     return center;
   }
-  function doorScale(ids, w, h, aspect) {
+  function doorScale(ids: Uint8Array, w: number, h: number, aspect: number) {
     let top = h,
       bottom = 0,
       left = w,
@@ -145,11 +168,11 @@ export const RoomScan = (() => {
     return metres >= 2 && metres <= 10 ? Math.round(metres * 10) / 10 : null;
   }
 
-  async function analyse(canvas, network) {
+  async function analyse(canvas: HTMLCanvasElement, network: Worker): Promise<ScanFrame> {
     const square = document.createElement('canvas');
     const size = 512;
     square.width = square.height = size;
-    const ctx = square.getContext('2d');
+    const ctx = square.getContext('2d')!;
     ctx.drawImage(canvas, 0, 0, size, size);
     const rgba = ctx.getImageData(0, 0, size, size).data;
     const plane = size * size,
@@ -160,7 +183,7 @@ export const RoomScan = (() => {
       for (let i = 0; i < plane; i++)
         data[channel * plane + i] = (rgba[i * 4 + channel] / 255 - means[channel]) / deviations[channel];
     }
-    const { ids, w, h, count } = await runWorker(
+    const { ids, w, h, count } = await runWorker<Segmentation>(
       network,
       { data, size, base: new URL(import.meta.env.BASE_URL + 'models/', location.href).href },
       [data.buffer],
@@ -176,11 +199,11 @@ export const RoomScan = (() => {
         y += Math.floor(i / w);
       }
     }
-    const point = areas[8] > pixels * 0.008 ? [x / areas[8] / w, y / areas[8] / h] : null;
+    const point: Point | null = areas[8] > pixels * 0.008 ? [x / areas[8] / w, y / areas[8] / h] : null;
     for (let i = 0; i < count; i++) areas[i] /= pixels;
     const visible = Object.keys(labels)
-      .filter((i) => areas[i] > 0.008)
-      .map((i) => labels[i]);
+      .filter((i) => areas[+i] > 0.008)
+      .map((i) => labels[+i]);
     let type = 'Room';
     if (areas[71] + areas[50] > 0.02) type = 'Kitchen';
     else if (areas[7] > 0.05) type = 'Bedroom';
@@ -190,14 +213,14 @@ export const RoomScan = (() => {
     const windowRatio = point ? Math.min(0.7, Math.max(0.05, areas[8] / Math.max(0.2, wallFraction))) : null;
     const acPoint = possibleAC(canvas, ids, w, h);
     const referenceWidth = doorScale(ids, w, h, canvas.width / canvas.height);
-    const features = [];
+    const features: Feature[] = [];
     const palette = ctx.getImageData(0, 0, size, size).data;
 
     // Isolate distinct instances (two chairs or windows in the same frame
     // must not collapse to the midpoint of one semantic mask).
     const seen = new Uint8Array(pixels),
       stack = new Int32Array(pixels);
-    const types = {
+    const types: Record<number, string> = {
       7: 'Bed',
       8: 'Window',
       14: 'Door',
@@ -213,7 +236,7 @@ export const RoomScan = (() => {
       10: 'Wardrobe',
       75: 'Chair',
     };
-    const surfacesRGB = {};
+    const surfacesRGB: Partial<Record<SurfaceName, SurfaceSample>> = {};
     for (let seed = 0; seed < pixels; seed++) {
       const key = ids[seed];
       if (seen[seed] || (!types[key] && key !== 0 && key !== 3)) continue;
@@ -257,7 +280,7 @@ export const RoomScan = (() => {
         (Math.round(red / count) << 16) | (Math.round(green / count) << 8) | Math.round(blue / count);
       if (key === 0 || key === 3) {
         const name = key === 0 ? 'wall' : 'floor';
-        if (!surfacesRGB[name] || area > surfacesRGB[name].area) surfacesRGB[name] = { area, color };
+        if (!surfacesRGB[name] || area > surfacesRGB[name]!.area) surfacesRGB[name] = { area, color };
         continue;
       }
       const aspect = canvas.width / canvas.height;
@@ -300,43 +323,49 @@ export const RoomScan = (() => {
       image: canvas.toDataURL('image/jpeg', 0.8),
     };
   }
-  async function scan(file, progress, signal) {
+  async function scan(file: File, progress: (message: string) => void, signal: AbortSignal) {
     const video = file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name);
-    const el = document.createElement(video ? 'video' : 'img');
+    const el: Media = document.createElement(video ? 'video' : 'img');
+    // Video members are only read when `video` is true. Setting muted, playsInline
+    // and preload on an image adds inert properties, as before.
+    const player = el as HTMLVideoElement;
     const url = URL.createObjectURL(file);
-    const frames = [];
+    const frames: ScanFrame[] = [];
     const network = new Worker(new URL('../../workers/vision.worker.ts', import.meta.url), {
       type: 'module',
     });
     try {
-      el.muted = true;
-      el.playsInline = true;
-      el.preload = 'auto';
+      player.muted = true;
+      player.playsInline = true;
+      player.preload = 'auto';
       const loaded = mediaEvent(el, video ? 'loadeddata' : 'load', signal);
       el.src = url;
       await loaded;
       signal.throwIfAborted();
-      if (video && el.duration === Infinity) {
+      if (video && player.duration === Infinity) {
         const end = mediaEvent(el, 'seeked', signal);
-        el.currentTime = 1e9;
+        player.currentTime = 1e9;
         await end;
       }
-      if (video && (!Number.isFinite(el.duration) || el.duration <= 0))
+      if (video && (!Number.isFinite(player.duration) || player.duration <= 0))
         throw new Error('Please use a saved video with a known duration.');
       progress('Starting on-device vision…');
 
-      const n = video ? Math.min(36, Math.max(6, Math.ceil(el.duration * 1.8))) : 1;
+      const n = video ? Math.min(36, Math.max(6, Math.ceil(player.duration * 1.8))) : 1;
       for (let i = 0; i < n; i++) {
         signal.throwIfAborted();
         progress('Analysing frame ' + (i + 1) + ' of ' + n);
         if (video) {
           const seek = mediaEvent(el, 'seeked', signal);
-          el.currentTime = Math.min(el.duration * 0.99, el.duration * (0.01 + (0.98 * i) / (n - 1)));
+          player.currentTime = Math.min(
+            player.duration * 0.99,
+            player.duration * (0.01 + (0.98 * i) / (n - 1)),
+          );
           await seek;
         }
         signal.throwIfAborted();
         const frame = await analyse(capture(el), network);
-        frame.time = video ? el.currentTime : 0;
+        frame.time = video ? player.currentTime : 0;
         frames.push(frame);
         await new Promise((resolve) => setTimeout(resolve, 10));
       }
@@ -344,16 +373,16 @@ export const RoomScan = (() => {
     } finally {
       network.terminate();
       el.removeAttribute('src');
-      if (video) el.load();
+      if (video) player.load();
       URL.revokeObjectURL(url);
     }
   }
-  function suggest(frames) {
+  function suggest(frames: ScanFrame[]): ScanSuggestion {
     const types = frames.map((f) => f.type).filter((t) => t !== 'Room');
-    const votes = (t) => types.filter((v) => v === t).length;
+    const votes = (t: string) => types.filter((v) => v === t).length;
     const type = types.sort((a, b) => votes(b) - votes(a))[0] || 'Room';
     const room = Thermal.baseRoom(type);
-    const presets = {
+    const presets: Record<string, [number, number, number, number]> = {
       Kitchen: [4, 3, 500, 2],
       Study: [4, 3, 190, 1],
       Bedroom: [4.5, 4, 90, 2],
