@@ -4,7 +4,7 @@ A responsive web prototype for the Tatweer Hackathon, focused on homes in Al Dha
 
 ## Try it
 
-- **In the browser, no install.** Open the [guest demo](https://fadilimran.github.io/TatweerHackathon/). Every cooling, scanning and design tool runs in your browser. Accounts, sync and the online advisor need the full system.
+- **In the browser, no install.** Open the [guest demo](https://fadilimran.github.io/TatweerHackathon/) and choose **Take the guided tour**. The tour walks you through each feature in about two minutes. Every cooling, scanning and design tool runs in your browser. Accounts, sync and the online advisor need the full system.
 - **The full system on your computer.** Install the [Node.js 22 LTS](https://nodejs.org), then double-click the start file in the project folder: `Start_Riwaq.cmd` on Windows or `Start_Riwaq.command` on macOS. The first run installs packages, which takes a few minutes. The file then starts the database, API and web app and opens http://localhost:5173. See [Local startup and accounts](LOCAL_SETUP.md).
 
 In the full system, on your first visit, sign in with a username and password or an emailed code, or select **Continue as guest**. Guests can sign in later through **Account & sync** in the footer.

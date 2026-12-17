@@ -39,6 +39,7 @@ import { SchedulePanel } from '../../features/schedule';
 import { openLargeCode, openRecorder } from '../../features/scan/capture';
 import { ToolStrip } from '../../features/impact/ToolStrip';
 import { city, current, evaluate, useProject, useStudio, type Entry, type Stats } from '../../app/store';
+import { useTour } from '../../features/tour/Tour';
 import { CoolingSettings } from './Controls';
 import { Curve } from './Curve';
 import { ImpactPanel } from './ImpactPanel';
@@ -188,6 +189,8 @@ function Brief({ r, summary }: { r: Room; summary: Stats }) {
 export function StudioPage() {
   const project = useProject();
   const view = useStudio((s) => s.view);
+  // The first-run guide steps aside while the demo tour is open.
+  const touring = useTour((s) => s.step) !== null;
   const renderSeq = useStudio((s) => s.renderSeq);
   const entry = current();
   const r = entry.plan;
@@ -197,7 +200,7 @@ export function StudioPage() {
   const Visual = entry.reconstruction || entry.sample || !entry.image ? ScanVisual : PhotoVisual;
   return (
     <main className="wrap" id="main">
-      {project.guide !== 3 && <Guide step={project.guide || 0} />}
+      {project.guide !== 3 && !touring && <Guide step={project.guide || 0} />}
       <TitleBar entry={entry} r={r} />
       <div className="workspace">
         <Visual key={renderSeq} entry={entry} r={r} summary={summary} />

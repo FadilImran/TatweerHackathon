@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, guestOnly, type User } from '../../lib/api';
 import { SignInForm } from './SignInForm';
+import { startTour } from '../../features/tour/Tour';
 import './welcome.css';
 
 export function Welcome({ onEnter }: { onEnter: () => void }) {
@@ -54,7 +55,19 @@ export function Welcome({ onEnter }: { onEnter: () => void }) {
             <SignInForm onSignIn={onEnter} />
           </>
         )}
-        <button className={guestOnly ? 'btn primary' : 'btn'} type="button" onClick={onEnter}>
+        {guestOnly && (
+          <button
+            className="btn primary"
+            type="button"
+            onClick={() => {
+              startTour();
+              onEnter();
+            }}
+          >
+            {ar ? 'ابدأ الجولة الإرشادية' : 'Take the guided tour'}
+          </button>
+        )}
+        <button className="btn" type="button" onClick={onEnter}>
           {ar ? 'المتابعة كضيف' : 'Continue as guest'}
         </button>
       </section>

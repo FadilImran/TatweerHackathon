@@ -70,6 +70,8 @@ The [Pages workflow](../.github/workflows/pages.yml) runs on every push to `riwa
 
 **What the guest build changes.** `api()` in `apps/web/src/lib/api.ts` fails immediately instead of calling a server. The welcome screen and the account dialog explain that accounts, sync and the online advisor need the full system. All local tools work as they do offline: the cooling model, scanning, bill reading, design lab, rooms, the advisor's local mode, place search and the bundled weather.
 
+**Guided demo tour.** The guest build's welcome screen offers **Take the guided tour**. [`features/tour/Tour.tsx`](../apps/web/src/features/tour/Tour.tsx) defines the steps. Each step can switch pages, highlights an element and explains it. The tour is also available from **Demo tour** in the footer of every build, and from `?tour` in the URL. The browser test `e2e/tour.spec.ts` goes through every step.
+
 **One-time setup in the repository settings.**
 1. In **Settings → Pages**, set **Source** to **GitHub Actions**.
 2. In **Settings → Environments → github-pages**, allow deployments from `riwaq-system`. By default only the default branch can deploy.

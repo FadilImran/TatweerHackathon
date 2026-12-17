@@ -155,3 +155,14 @@ This log starts with the local startup and accounts request. Add a new task sect
   - **Checks:** typecheck, lint, 88 of 88 unit tests and 50 of 50 browser tests pass.
 - **Not committed.** This waits for the owner's approval, together with Task 9.
 
+## Task 11. Guided demo tour for the GitHub Pages demo
+
+- **Done.** [`features/tour/Tour.tsx`](../apps/web/src/features/tour/Tour.tsx) is a 13-card walkthrough: an introduction, 11 feature stops and a closing card that links to the full system.
+  - **Feature stops:** the 3D room, room scanning, cooling settings, impact, ranked recommendations, AC sizing, the daily schedule, the tool strip, the whole-home rooms page, the design lab and Arabic.
+  - **How each stop works.** It switches page when needed, scrolls to the feature and highlights it with a gold outline over a dimmed page. The page stays clickable, so visitors can try each feature. The card sits in a corner that doesn't cover the feature, or becomes a bottom sheet on phones.
+  - **How to start it.** On the guest build, the welcome screen offers **Take the guided tour**. Every build has **Demo tour** in the footer, and `?tour` in the URL starts it too. The old first-run guide is hidden while the tour is open.
+- **Verified.**
+  - **Tests:** the new browser test `e2e/tour.spec.ts` goes through every step and page, plus Back, Finish and Close.
+  - **By eye:** I looked at screenshots of the guest build on desktop and a phone, with no page errors.
+  - **Checks:** typecheck, lint, 88 of 88 unit tests, the build and 51 of 51 browser tests pass.
+

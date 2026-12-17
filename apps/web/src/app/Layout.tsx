@@ -20,6 +20,7 @@ import { DialogHost } from './dialog';
 import { help, scrollToImpact, startGuide, toggleLanguage, undo } from './commands';
 import { digits, periodLabel, periodView } from './format';
 import { city, current, evaluate, project, useProject, useStudio } from './store';
+import { Tour, startTour } from '../features/tour/Tour';
 
 /** Mobile impact bar (#mobile-impact). */
 function MobileImpact() {
@@ -134,6 +135,9 @@ export function Layout({ children }: { children?: ReactNode }) {
         <button data-action="guide" onClick={startGuide}>
           Quick tour
         </button>
+        <button data-action="demo-tour" onClick={startTour}>
+          Demo tour
+        </button>
         <button data-action="install" onClick={installApp}>
           Install app
         </button>
@@ -143,6 +147,7 @@ export function Layout({ children }: { children?: ReactNode }) {
       </div>
       <MobileImpact />
       <DialogHost />
+      <Tour />
       <div id="toast" role="status">
         {toast}
       </div>
