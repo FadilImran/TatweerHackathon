@@ -5,7 +5,7 @@ import { describeError } from '../../lib/errors';
 import { accountEmail, passwordCredentials, profileUpdate, verifyCode } from '@riwaq/shared';
 import type { Database } from '@riwaq/db';
 import { type App, type Context, type Handler, fail } from '../../lib/context';
-import nodemailer from 'nodemailer';
+import { mailer } from '../../lib/mail';
 import type { FastifyReply } from 'fastify';
 import * as oidc from 'openid-client';
 import { hashPassword, verifyPassword } from './passwords';
@@ -41,25 +41,19 @@ export function authentication(
       .digest('hex');
   const secure = c.NODE_ENV === 'production' || c.WEB_ORIGIN.startsWith('https://');
   const cookie = { secure, path: '/', httpOnly: true, sameSite: 'lax' as const };
+  const transport = mailer(c);
   const send =
     delivery ??
     (async (email: string, code: string) => {
-      if (c.SMTP_URL) {
-        await nodemailer
-          .createTransport(c.SMTP_URL, {
-            connectionTimeout: 15_000,
-            greetingTimeout: 15_000,
-            socketTimeout: 30_000,
-          })
-          .sendMail({
-            from: c.MAIL_FROM,
-            to: email,
-            subject: 'Riwaq sign-in code',
-            text: 'Your Riwaq code is ' + code + '. It expires in 10 minutes.',
-          });
+      if (transport) {
+        await transport({
+          to: email,
+          subject: 'Riwaq sign-in code',
+          text: 'Your Riwaq code is ' + code + '. It expires in 10 minutes.',
+        });
         return;
       }
-      if (c.NODE_ENV !== 'development' || c.HOST !== '127.0.0.1') fail(503, 'Configure SMTP');
+      if (c.NODE_ENV !== 'development' || c.HOST !== '127.0.0.1') fail(503, 'Configure email delivery');
       console.info('Local Riwaq sign-in code (development only) · ' + code);
     });
   async function issueSession(reply: FastifyReply, user: typeof users.$inferSelect) {
@@ -149,7 +143,7 @@ export function authentication(
   app.get('/auth/options', async () => ({
     uaepass: !!(c.UAE_PASS_ISSUER && c.UAE_PASS_ID && c.UAE_PASS_SECRET),
     // Without SMTP, local development prints sign-in codes in the Riwaq window instead.
-    localCodes: !delivery && !c.SMTP_URL && c.NODE_ENV === 'development' && c.HOST === '127.0.0.1',
+    localCodes: !delivery && !transport && c.NODE_ENV === 'development' && c.HOST === '127.0.0.1',
   }));
   if (c.UAE_PASS_ISSUER && c.UAE_PASS_ID && c.UAE_PASS_SECRET) {
     const callback = c.WEB_ORIGIN + '/v1/auth/uaepass/callback';

@@ -89,6 +89,8 @@ describe('the production server', () => {
     // The reconstruction worker fetches scanned frames from data: and blob: URLs.
     expect(policy).toMatch(/connect-src 'self' data: blob:/);
     expect(policy).not.toContain('upgrade-insecure-requests');
+    // OpenStreetMap's tile servers refuse requests that carry no Referer.
+    expect(home.headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
     const deep = await app.inject('/design');
     expect(deep.statusCode).toBe(200);
     expect(deep.headers['content-type']).toContain('text/html');

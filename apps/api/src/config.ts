@@ -17,6 +17,9 @@ export const configuration = z
     REDIS_URL: z.url().optional(),
     SMTP_URL: opt,
     MAIL_FROM: opt,
+    // HTTPS email APIs, used before SMTP: Railway blocks outbound SMTP below its Pro plan.
+    BREVO_API_KEY: opt,
+    RESEND_API_KEY: opt,
     SESSION_SECRET: z.string().min(32).optional(),
     KMS_KEY_ID: opt,
     AI_PROVIDER: providerId.or(z.literal('auto')).default('auto'),
@@ -43,14 +46,14 @@ export const configuration = z
     UAE_PASS_SECRET: opt,
   })
   .superRefine((c, ctx) => {
-    if (c.SMTP_URL && !c.MAIL_FROM)
-      ctx.addIssue({ code: 'custom', message: 'MAIL_FROM is required when SMTP_URL is configured' });
+    if ((c.SMTP_URL || c.BREVO_API_KEY || c.RESEND_API_KEY) && !c.MAIL_FROM)
+      ctx.addIssue({ code: 'custom', message: 'MAIL_FROM is required when email delivery is configured' });
     if (c.NODE_ENV === 'production') {
       const missing = [
         !c.DATABASE_URL && 'DATABASE_URL',
         !c.SESSION_SECRET && 'SESSION_SECRET (at least 32 characters)',
         !c.WEB_ORIGIN.startsWith('https://') && 'an https:// WEB_ORIGIN',
-        !c.SMTP_URL && 'SMTP_URL',
+        !c.SMTP_URL && !c.BREVO_API_KEY && !c.RESEND_API_KEY && 'BREVO_API_KEY, RESEND_API_KEY or SMTP_URL',
         !c.MAIL_FROM && 'MAIL_FROM',
       ].filter(Boolean);
       // Redis, S3, Web Push, KMS and UAE PASS stay optional: the features that need them stay off.

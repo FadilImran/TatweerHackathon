@@ -105,7 +105,12 @@ export async function buildApp(ctx: Context, deliver?: (email: string, code: str
               : 'Request rejected',
     });
   });
-  await app.register(helmet, { contentSecurityPolicy, crossOriginEmbedderPolicy: false });
+  await app.register(helmet, {
+    contentSecurityPolicy,
+    crossOriginEmbedderPolicy: false,
+    // OpenStreetMap's tile servers refuse requests without a Referer, so send the origin only.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  });
   const origins = allowedOrigins(c.WEB_ORIGIN, c.NODE_ENV);
   await app.register(cors, {
     origin: [...origins],

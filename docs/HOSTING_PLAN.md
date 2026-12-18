@@ -173,6 +173,9 @@ Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` 
 
 ## Part 2. Email for sign-in codes (SMTP)
 
+> **Railway blocks SMTP below its Pro plan** ("SMTP is only available on the Pro plan and above", [Railway docs](https://docs.railway.com/reference/outbound-networking)). The first deploy's code requests timed out with `ETIMEDOUT`. The API now also sends through HTTPS email APIs: set `MAIL_FROM` and `BREVO_API_KEY` (works with a single verified sender, no domain needed) or `RESEND_API_KEY` (needs a verified domain to email other people). They are tried before `SMTP_URL`. The map also needed `Referrer-Policy: strict-origin-when-cross-origin`, because OpenStreetMap's tile servers refuse requests without a `Referer`.
+
+
 The API sends codes with Nodemailer through any SMTP server.
 
 1. **Choose a transactional email provider** with SMTP access, for example Resend, Brevo, Mailgun, SendGrid or Postmark. Free tiers usually cover a hackathon's volume. Check current limits.
@@ -227,7 +230,7 @@ Not set up: Railway was chosen. These steps also need a `render.yaml`, which the
 | `WEB_ORIGIN` | the public `https://` URL, no trailing slash | Yes |
 | `DATABASE_URL` | from the managed PostgreSQL | Yes |
 | `SESSION_SECRET` | 48+ random characters: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` | Yes |
-| `SMTP_URL`, `MAIL_FROM` | from Part 2 | Yes (email sign-in) |
+| `MAIL_FROM` and one of `BREVO_API_KEY`, `RESEND_API_KEY`, `SMTP_URL` | from Part 2; on Railway below Pro, use an API key | Yes (email sign-in) |
 | `LOCAL_SERVICES` | `false`, or unset | Yes |
 | `DEMO_USER_PASSWORD` | 10 to 128 characters, for the optional `demo` account | Optional |
 | `SERVE_WEB`, `WEB_DIST` | leave unset: production serves the web app from `apps/web/dist` | No |
