@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
 import { and, eq, gt, lt, sql } from 'drizzle-orm';
 import { codes, passwords, sessions, users } from '@riwaq/db';
+import { describeError } from '../../lib/errors';
 import { accountEmail, passwordCredentials, profileUpdate, verifyCode } from '@riwaq/shared';
 import type { Database } from '@riwaq/db';
 import { type App, type Context, type Handler, fail } from '../../lib/context';
@@ -116,7 +117,8 @@ export function authentication(
     await db.insert(codes).values(data).onConflictDoUpdate({ target: codes.email, set: data });
     try {
       await send(email, code);
-    } catch {
+    } catch (err) {
+      req.log.error({ error: describeError(err) }, 'Email delivery failed');
       await db.delete(codes).where(and(eq(codes.email, email), eq(codes.hash, data.hash)));
       fail(503, 'Email delivery unavailable');
     }

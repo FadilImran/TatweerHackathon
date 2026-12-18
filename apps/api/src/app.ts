@@ -21,6 +21,7 @@ import { chatRoutes, providerRoutes } from './modules/chat';
 import { deviceRoutes, relay } from './modules/devices';
 import { services } from './modules/services';
 import { type Context, fail } from './lib/context';
+import { describeError } from './lib/errors';
 import { defaultWebDist, serveWeb, servesWeb } from './web';
 const loopback = ['localhost', '127.0.0.1', '[::1]'];
 /**
@@ -91,7 +92,8 @@ export async function buildApp(ctx: Context, deliver?: (email: string, code: str
   app.setErrorHandler((err, req, reply) => {
     const e = err as { statusCode?: number; code?: string };
     const status = err instanceof ZodError ? 400 : e.code === '23505' ? 409 : (e.statusCode ?? 500);
-    if (status >= 500) req.log.error({ status, route: req.routeOptions.url }, 'Request failed');
+    if (status >= 500)
+      req.log.error({ status, route: req.routeOptions.url, error: describeError(err) }, 'Request failed');
     reply.code(status).send({
       error:
         status >= 500

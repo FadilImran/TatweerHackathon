@@ -1,6 +1,6 @@
 import { config, localSystem } from './config';
 import { buildApp } from './app';
-import { openDatabase, sessions } from '@riwaq/db';
+import { openDatabase, seedDemo, sessions } from '@riwaq/db';
 import { jobQueue } from '@riwaq/shared';
 import { Redis } from 'ioredis';
 import { Queue } from 'bullmq';
@@ -10,7 +10,11 @@ import { mkdir } from 'node:fs/promises';
 const c = config(process.env);
 const dir = resolve(import.meta.dirname, '../../..', c.LOCAL_DB_DIR ?? '.local/postgres');
 if (!c.DATABASE_URL) await mkdir(dir, { recursive: true });
-const database = await openDatabase(c.DATABASE_URL, dir);
+// In production the server applies migrations and the seed itself on every start. Both are
+// idempotent, so a missed pre-deploy step cannot leave the database without tables.
+const database = await openDatabase(c.DATABASE_URL, dir, c.NODE_ENV === 'production');
+if (c.NODE_ENV === 'production' && process.env.DEMO_USER_PASSWORD)
+  await seedDemo(database.db, process.env.DEMO_USER_PASSWORD);
 const redis = c.REDIS_URL ? new Redis(c.REDIS_URL, { maxRetriesPerRequest: 1 }) : undefined;
 const queue = c.REDIS_URL ? new Queue(jobQueue, { connection: { url: c.REDIS_URL } }) : undefined;
 // Without Redis, reports and retention clean-up run in this process, in production too.

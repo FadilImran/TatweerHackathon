@@ -122,6 +122,8 @@ Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` 
 - **Command:** run `pnpm db:migrate` as the pre-deploy command. Render calls it the *Pre-Deploy Command* and Railway the *Pre-deploy Command*.
 - **What it does:** applies the Drizzle migrations and the seed against `DATABASE_URL`.
 - **Check:** the seed is idempotent, so a second run changes nothing.
+- **Also on start (added after the first Railway deploy):** in production the server applies the migrations, the seed and the demo account itself on every start. The first deploy had no tables, so sign-up, email codes and background jobs failed while the health check passed. The pre-deploy command is now a safety net, not a requirement.
+- **Logs:** failed requests, email delivery and background jobs log the error code and first message line, for example `42P01 relation "users" does not exist` or `EAUTH`, without request bodies or credentials.
 - **Demo account:** when `DEMO_USER_PASSWORD` is set (10 to 128 characters), the same command creates the `demo` account or resets its password.
 - **SSL:** if the platform's internal database URL needs SSL, add `?sslmode=require` to the URL, or pass `ssl` to the `pg` `Pool` in `packages/db/src/index.ts`.
 

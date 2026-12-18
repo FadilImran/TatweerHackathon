@@ -2,6 +2,7 @@ import { and, eq, gt } from 'drizzle-orm';
 import { reports, type Database } from '@riwaq/db';
 import { render } from '@riwaq/worker/reports';
 import { cleanup } from '@riwaq/worker/cleanup';
+import { describeError } from './lib/errors';
 
 export function startLocalJobs(db: Database) {
   let running: Promise<void> | undefined;
@@ -23,7 +24,8 @@ export function startLocalJobs(db: Database) {
           if (stopped) break;
           try {
             await render(db, id, true);
-          } catch {
+          } catch (err) {
+            console.error('Report rendering failed.', describeError(err));
             await db.update(reports).set({ status: 'failed' }).where(eq(reports.id, id));
           }
         }
@@ -33,7 +35,7 @@ export function startLocalJobs(db: Database) {
         }
       }
     })()
-      .catch(() => console.error('Local background processing failed.'))
+      .catch((err) => console.error('Background processing failed.', describeError(err)))
       .finally(() => {
         running = undefined;
         if (requested && !stopped) wake();
