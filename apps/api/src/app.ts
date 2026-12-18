@@ -14,7 +14,7 @@ import {
 } from 'fastify-type-provider-zod';
 import { randomBytes } from 'node:crypto';
 import { ZodError } from 'zod';
-import { authentication, account } from './modules/auth';
+import { authentication, account, linking } from './modules/auth';
 import { homeRoutes } from './modules/homes';
 import { weatherRoutes } from './modules/weather';
 import { chatRoutes, providerRoutes } from './modules/chat';
@@ -91,7 +91,9 @@ export async function buildApp(ctx: Context, deliver?: (email: string, code: str
   app.setSerializerCompiler(serializerCompiler);
   app.setErrorHandler((err, req, reply) => {
     const e = err as { statusCode?: number; code?: string };
-    const status = err instanceof ZodError ? 400 : e.code === '23505' ? 409 : (e.statusCode ?? 500);
+    // Drizzle wraps driver errors, so a unique violation's SQLSTATE sits in the cause.
+    const unique = describeError(err).code === '23505';
+    const status = err instanceof ZodError ? 400 : unique ? 409 : (e.statusCode ?? 500);
     if (status >= 500)
       req.log.error({ status, route: req.routeOptions.url, error: describeError(err) }, 'Request failed');
     reply.code(status).send({
@@ -152,6 +154,7 @@ export async function buildApp(ctx: Context, deliver?: (email: string, code: str
         const secured = instance.withTypeProvider<ZodTypeProvider>();
         secured.addHook('onRequest', authorize);
         account(secured, ctx);
+        linking(secured, ctx, deliver);
         homeRoutes(secured, ctx);
         chatRoutes(secured, ctx);
         deviceRoutes(secured, ctx);

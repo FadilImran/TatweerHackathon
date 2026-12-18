@@ -811,6 +811,36 @@ nav a {
   font-size: 12.5px;
   color: #a23b22;
 }
+.profile-link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #2f7a68;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: end;
+  cursor: pointer;
+}
+.profile-link:hover {
+  text-decoration: underline;
+}
+.profile-edit .profile-hint,
+.profile-edit .profile-error {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: start;
+  white-space: normal;
+}
+.profile-hint {
+  color: #78664f;
+}
+.profile-notice {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: #106f5e;
+}
 .profile-signout {
   display: flex;
   align-items: center;

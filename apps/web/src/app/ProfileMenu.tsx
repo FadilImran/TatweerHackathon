@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, guestOnly, type User } from '../lib/api';
 import { signOut } from '../lib/sync';
+import { AddEmail, SetPassword } from './AccountLinking';
 
 /** Friendly label for an account: the chosen name, or the part of an email before the @. */
 export function displayName(name?: string | null) {
@@ -57,6 +58,7 @@ function ProfileDetails({ user, name }: { user: User; name: string }) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState<'' | 'save' | 'signout'>('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const method =
     user.authProvider === 'password'
@@ -158,17 +160,21 @@ function ProfileDetails({ user, name }: { user: User; name: string }) {
             </dd>
           )}
         </div>
-        {user.email && (
+        {user.email ? (
           <div>
             <dt>{tr('Email', 'البريد الإلكتروني')}</dt>
             <dd dir="ltr">{user.email}</dd>
           </div>
+        ) : (
+          <AddEmail tr={tr} onLinked={setNotice} />
         )}
-        {user.username && (
+        {user.username ? (
           <div>
             <dt>{tr('Username', 'اسم المستخدم')}</dt>
             <dd dir="ltr">{user.username}</dd>
           </div>
+        ) : (
+          <SetPassword tr={tr} onLinked={setNotice} />
         )}
         <div>
           <dt>{tr('Signed in with', 'طريقة الدخول')}</dt>
@@ -182,6 +188,11 @@ function ProfileDetails({ user, name }: { user: User; name: string }) {
         )}
       </dl>
 
+      {notice && (
+        <p className="profile-notice" role="status">
+          {notice}
+        </p>
+      )}
       {error && (
         <p className="profile-error" role="alert">
           {error}

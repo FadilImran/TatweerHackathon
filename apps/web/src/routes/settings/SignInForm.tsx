@@ -135,6 +135,14 @@ export function SignInForm({ onSignIn }: { onSignIn: (user: User) => void }) {
         </form>
       ) : (
         <form onSubmit={submitPassword}>
+          {method === 'register' && (
+            <p className="sub">
+              {tr(
+                'Signed in with an email code before? Sign in with your email, then set a username and password in your profile to keep your projects.',
+                'هل سجّلت الدخول برمز البريد الإلكتروني من قبل؟ سجّل الدخول ببريدك، ثم عيّن اسم مستخدم وكلمة مرور في ملفك الشخصي لتحتفظ بمشاريعك.',
+              )}
+            </p>
+          )}
           <label>
             {tr('Username', 'اسم المستخدم')}{' '}
             <input
