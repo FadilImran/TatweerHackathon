@@ -105,3 +105,25 @@ test('an email account sets a username and password and then signs in with them'
   await expect(detail(panel, username)).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Set username and password' })).toHaveCount(0);
 });
+
+test('an account can be deleted from the profile panel after confirming', async ({ page }) => {
+  await passwordForm(page, 'delete_me', true);
+  let panel = await openProfile(page);
+  await panel.getByRole('button', { name: 'Delete account' }).click();
+  await expect(panel.getByText('It cannot be undone.', { exact: false })).toBeVisible();
+  // Cancel keeps the account.
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+  await expect(panel.getByText('It cannot be undone.', { exact: false })).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Delete account' }).click();
+  await panel.locator('.profile-delete').getByRole('button', { name: 'Delete account' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in to Riwaq' })).toBeVisible();
+  // The account is gone: its username and password no longer sign in.
+  await page.getByRole('button', { name: 'Username and password' }).first().click();
+  await page.getByLabel('Username', { exact: true }).fill('delete_me');
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.locator('form').getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.locator('#temp')).toHaveCount(0);
+  panel = page.locator('.profile-panel');
+  await expect(panel).toHaveCount(0);
+});

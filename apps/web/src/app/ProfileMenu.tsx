@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, guestOnly, type User } from '../lib/api';
-import { signOut } from '../lib/sync';
+import { deleteAccount, signOut } from '../lib/sync';
 import { AddEmail, SetPassword } from './AccountLinking';
 
 /** Friendly label for an account: the chosen name, or the part of an email before the @. */
@@ -56,7 +56,8 @@ function ProfileDetails({ user, name }: { user: User; name: string }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
-  const [busy, setBusy] = useState<'' | 'save' | 'signout'>('');
+  const [busy, setBusy] = useState<'' | 'save' | 'signout' | 'delete'>('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -90,6 +91,18 @@ function ProfileDetails({ user, name }: { user: User; name: string }) {
       setError(tr('Could not save your name. Try again.', 'تعذر حفظ الاسم. حاول مرة أخرى.'));
     } finally {
       setBusy('');
+    }
+  }
+  async function remove() {
+    setBusy('delete');
+    setError('');
+    try {
+      await deleteAccount(user.id);
+    } catch {
+      setBusy('');
+      setError(
+        tr('Could not delete your account. Check your connection.', 'تعذر حذف حسابك. تحقق من الاتصال.'),
+      );
     }
   }
   async function leave() {
@@ -203,6 +216,38 @@ function ProfileDetails({ user, name }: { user: User; name: string }) {
         <LogOut size={16} aria-hidden="true" />
         {busy === 'signout' ? tr('Signing out…', 'جارٍ تسجيل الخروج…') : tr('Sign out', 'تسجيل الخروج')}
       </button>
+      {confirmDelete ? (
+        <div className="profile-delete" role="group" aria-label={tr('Delete account', 'حذف الحساب')}>
+          <p>
+            {tr(
+              'Delete your account? This permanently removes your projects, rooms, scans, chats and reports. It cannot be undone.',
+              'هل تريد حذف حسابك؟ سيؤدي ذلك إلى إزالة مشاريعك وغرفك ومسوحاتك ومحادثاتك وتقاريرك نهائيًا. لا يمكن التراجع عن ذلك.',
+            )}
+          </p>
+          <div className="profile-delete-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setConfirmDelete(false)}
+              disabled={busy === 'delete'}
+            >
+              {tr('Cancel', 'إلغاء')}
+            </button>
+            <button
+              type="button"
+              className="btn profile-delete-confirm"
+              onClick={remove}
+              disabled={busy === 'delete'}
+            >
+              {busy === 'delete' ? tr('Deleting…', 'جارٍ الحذف…') : tr('Delete account', 'حذف الحساب')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="profile-delete-link" onClick={() => setConfirmDelete(true)}>
+          {tr('Delete account', 'حذف الحساب')}
+        </button>
+      )}
     </>
   );
 }

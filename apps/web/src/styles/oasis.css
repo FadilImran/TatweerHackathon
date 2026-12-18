@@ -861,6 +861,50 @@ nav a {
 .profile-signout:hover {
   background: #f7e2d6;
 }
+.profile-delete-link {
+  display: block;
+  margin: 10px auto 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: #9a3b25;
+  font: inherit;
+  font-size: 13px;
+  opacity: 0.8;
+  cursor: pointer;
+}
+.profile-delete-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+.profile-delete {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #ecd2c4;
+  border-radius: 12px;
+  background: #fbf1ea;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.profile-delete p {
+  margin: 0 0 10px;
+  color: #6e3424;
+}
+.profile-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* More specific than the general .btn:not(.primary):not(.warning) rule. */
+.profile-delete .btn.profile-delete-confirm {
+  border-color: #9a3b25;
+  background: #9a3b25;
+  color: #fff;
+}
+.profile-delete .btn.profile-delete-confirm:hover {
+  border-color: #7f2f1d;
+  background: #7f2f1d;
+}
 .profile-save:disabled,
 .profile-signout:disabled {
   opacity: 0.6;

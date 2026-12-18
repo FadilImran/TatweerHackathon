@@ -262,6 +262,25 @@ export async function deleteProjects(ids?: string[]) {
   }
 }
 
+/**
+ * Deletes the signed-in account and everything it owns on the server, clears this device's queued
+ * edits and remembered project for it, and returns to the sign-in page.
+ */
+export async function deleteAccount(userId: string) {
+  // Stop saving: queued edits must not recreate projects for the deleted account.
+  switching = true;
+  clearTimeout(timer);
+  try {
+    await api('/account', 'DELETE');
+  } catch (error) {
+    switching = false;
+    throw error;
+  }
+  await queue.filter((entry) => entry.owner === userId).delete();
+  await preferences.delete(userId);
+  window.location.reload();
+}
+
 /** Saves any queued edits for this user, ends the server session and returns to the sign-in page. */
 export async function signOut(userId: string) {
   if (get().user?.id === userId) await flush();
