@@ -5,10 +5,14 @@ export const configuration = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().max(65535).default(3000),
-    HOST: z.string().default('127.0.0.1'),
+    // Defaults to 0.0.0.0 in production (behind the platform's proxy) and 127.0.0.1 elsewhere.
+    HOST: z.string().min(1).optional(),
     WEB_ORIGIN: z.url().default('http://localhost:5173'),
     LOCAL_SERVICES: z.enum(['true', 'false']).default('false'),
     LOCAL_DB_DIR: opt,
+    // Serve the built web app (apps/web/dist) from the API. Defaults to on in production.
+    SERVE_WEB: z.enum(['true', 'false']).optional(),
+    WEB_DIST: opt,
     DATABASE_URL: z.url().optional(),
     REDIS_URL: z.url().optional(),
     SMTP_URL: opt,
@@ -41,21 +45,22 @@ export const configuration = z
   .superRefine((c, ctx) => {
     if (c.SMTP_URL && !c.MAIL_FROM)
       ctx.addIssue({ code: 'custom', message: 'MAIL_FROM is required when SMTP_URL is configured' });
-    if (
-      c.NODE_ENV === 'production' &&
-      (!c.DATABASE_URL ||
-        !c.REDIS_URL ||
-        !c.SMTP_URL ||
-        !c.MAIL_FROM ||
-        !c.SESSION_SECRET ||
-        !c.WEB_ORIGIN.startsWith('https://'))
-    )
-      ctx.addIssue({
-        code: 'custom',
-        message:
-          'Production requires PostgreSQL, Redis, SMTP, MAIL_FROM, SESSION_SECRET and an HTTPS WEB_ORIGIN',
-      });
-  });
+    if (c.NODE_ENV === 'production') {
+      const missing = [
+        !c.DATABASE_URL && 'DATABASE_URL',
+        !c.SESSION_SECRET && 'SESSION_SECRET (at least 32 characters)',
+        !c.WEB_ORIGIN.startsWith('https://') && 'an https:// WEB_ORIGIN',
+        !c.SMTP_URL && 'SMTP_URL',
+        !c.MAIL_FROM && 'MAIL_FROM',
+      ].filter(Boolean);
+      // Redis, S3, Web Push, KMS and UAE PASS stay optional: the features that need them stay off.
+      if (missing.length)
+        ctx.addIssue({ code: 'custom', message: 'Production requires ' + missing.join(', ') });
+    }
+  })
+  .transform((c) => ({ ...c, HOST: c.HOST ?? (c.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1') }));
 export type Config = z.infer<typeof configuration>;
 export const config = (env: NodeJS.ProcessEnv) =>
   configuration.parse(Object.fromEntries(Object.entries(env).filter(([, v]) => v !== '')));
+/** The one-click local system: it runs background jobs in-process and signs everyone out on each launch. */
+export const localSystem = (c: Config) => c.NODE_ENV === 'development' && c.LOCAL_SERVICES === 'true';

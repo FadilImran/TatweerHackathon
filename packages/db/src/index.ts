@@ -34,3 +34,4 @@ export async function openDatabase(url?: string, dir?: string, initialize = fals
 }
 
 export * from './secrets';
+export { seedDemo, demoUsername } from '../seed';

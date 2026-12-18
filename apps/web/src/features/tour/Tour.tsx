@@ -9,7 +9,9 @@ import './tour.css';
 type Page = 'studio' | 'rooms' | 'design';
 type Step = { page?: Page; target?: string; title: string; body: string; tip?: string };
 
-const repo = 'https://github.com/FadilImran/TatweerHackathon/tree/riwaq-system';
+// The guest demo's build sets VITE_FULL_SYSTEM_URL to the hosted full system; other builds link to the code.
+const fullSystem: string =
+  import.meta.env.VITE_FULL_SYSTEM_URL || 'https://github.com/FadilImran/TatweerHackathon/tree/riwaq-system';
 /** The guided demo: an introduction, one stop per major feature, and a closing card. */
 export const steps: Step[] = [
   {
@@ -225,7 +227,7 @@ export function Tour() {
           )}
           {last ? (
             <>
-              <a className="btn" href={repo} target="_blank" rel="noopener">
+              <a className="btn" href={fullSystem} target="_blank" rel="noopener">
                 Get the full system
                 <Icon icon={ExternalLink} size={16} />
               </a>

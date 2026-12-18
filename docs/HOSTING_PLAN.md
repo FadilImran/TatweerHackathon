@@ -2,6 +2,21 @@
 
 This plan puts the **full Riwaq system** online, so judges and visitors can create accounts, sign in with an email code, sync projects across devices and use every tool.
 
+## Status (18 December 2026)
+
+**Part 1 is implemented for Railway.** Render was not set up: there is no `render.yaml`, and the Render steps below are kept for reference. The live URL is added after the first deploy.
+
+What differs from the original plan:
+- **CSP `connect-src` also allows `data:` and `blob:`.** The reconstruction worker fetches scanned frames from `data:` and `blob:` URLs.
+- **CSP `img-src` also allows `https://tile.openstreetmap.org`.** The map uses the apex host as well as `*.tile.openstreetmap.org`.
+- **`upgrade-insecure-requests` is off.** It would rewrite the Smart home bridge's `http://127.0.0.1` address to `https`.
+- **The web app sets zod to jitless** (`apps/web/src/zod-config.ts`), so zod does not probe `new Function()` under the CSP.
+- **The global rate limit (120 per minute) applies only to `/v1`.** Loading the web app fetches dozens of files at once, and a production browser run was being rate-limited.
+- **Built with Docker.** Railway builds the `site` target of `infra/docker/Dockerfile`, which is the API plus the built web app.
+- **Optional demo account.** `pnpm db:migrate` creates the `demo` account, or resets its password, when `DEMO_USER_PASSWORD` is set (10 to 128 characters).
+- **Config as code is deprecated on Railway.** `railway.json` still works for existing services until 1 January 2027, but Railway's docs mark it as deprecated. Set the same values in the dashboard as well (Part 3B).
+- **Production test result:** 51 of 52 browser tests pass against the Docker image with `postgres:16`, Mailpit and a Caddy HTTPS proxy. `sync.spec.ts` needs the fixture's code lookup server, so it runs only against the test fixture. Email codes over SMTP, sessions surviving a restart, the demo login and the PDF report download were checked by hand.
+
 ## The setup
 
 - **Platforms.** Either [Render](https://render.com) or [Railway](https://railway.com) works. The code changes are the same for both, and Part 3 gives the steps for each.
@@ -58,14 +73,17 @@ Helmet is registered with its defaults, which would block parts of the web app o
 | `default-src` | `'self'` | everything else |
 | `script-src` | `'self' 'wasm-unsafe-eval'` | ONNX Runtime and Tesseract WebAssembly |
 | `worker-src` | `'self' blob:` | vision, OCR and reconstruction workers; the service worker |
-| `img-src` | `'self' data: blob: https://*.tile.openstreetmap.org` | frames, previews, QR code and map tiles |
+| `img-src` | `'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org` | frames, previews, QR code and map tiles |
 | `media-src` | `'self' blob:` | recorded or uploaded video previews |
-| `connect-src` | `'self' https://geocoding-api.open-meteo.com https: http://127.0.0.1:* http://localhost:*` | place search; the Smart home tool's user-entered bridge URL |
+| `connect-src` | `'self' data: blob: https://geocoding-api.open-meteo.com https: http://127.0.0.1:* http://localhost:*` | place search; the Smart home tool's user-entered bridge URL; the reconstruction worker reading scanned frames |
 | `style-src` | `'self' 'unsafe-inline'` | React inline styles and Leaflet |
 | `font-src` | `'self'` | DM Sans |
 | `frame-ancestors` | `'none'` | clickjacking protection |
+| `upgrade-insecure-requests` | off | keeps the bridge's `http://127.0.0.1` address working |
 
-- **Also set** `crossOriginEmbedderPolicy: false`, or check that ONNX/WASM still loads with it on.
+- **Built:** the policy is `contentSecurityPolicy` in `apps/api/src/app.ts`.
+- **Also set** `crossOriginEmbedderPolicy: false`. This is done.
+- **zod:** the web app sets `z.config({ jitless: true })` in `apps/web/src/zod-config.ts`, so zod does not try `new Function()`.
 - **Check:** the full browser suite against the production server (1.9) passes with no CSP errors in the console.
 
 ### 1.3 Production configuration rules
@@ -92,6 +110,7 @@ Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` 
 ### 1.5 Trust the platform's proxy
 - **Problem:** Render and Railway sit behind a proxy. Without `trustProxy`, every visitor appears to come from the proxy's IP, so the sign-in rate limit (6 per 10 minutes) and the global limit (120 per minute) would apply to everyone together.
 - **Fix:** set `Fastify({ trustProxy: true })` in production, or the platform's hop count.
+- **Also built:** the global limit applies only to `/v1`, so loading the web app's files is not limited.
 - **Check:** a test that sends `X-Forwarded-For` shows separate limits per client.
 
 ### 1.6 Listen on the platform's address and port
@@ -103,15 +122,18 @@ Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` 
 - **Command:** run `pnpm db:migrate` as the pre-deploy command. Render calls it the *Pre-Deploy Command* and Railway the *Pre-deploy Command*.
 - **What it does:** applies the Drizzle migrations and the seed against `DATABASE_URL`.
 - **Check:** the seed is idempotent, so a second run changes nothing.
+- **Demo account:** when `DEMO_USER_PASSWORD` is set (10 to 128 characters), the same command creates the `demo` account or resets its password.
 - **SSL:** if the platform's internal database URL needs SSL, add `?sslmode=require` to the URL, or pass `ssl` to the `pg` `Pool` in `packages/db/src/index.ts`.
 
 ### 1.8 Build and runtime
-- **Node version:** pin it with a `.node-version` file containing `22`, which matches `engines` in `package.json`. pnpm comes from `packageManager` (`pnpm@10.32.1`) through Corepack.
-- **Build command:**
-  `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @riwaq/web build`
-  The web build reads `VITE_*` variables. The defaults are right: `VITE_BASE=/`, and `VITE_API_URL` and `VITE_GUEST_ONLY` left unset.
+- **Node version:** `.node-version` contains `22`, which matches `engines` in `package.json`.
+- **Built with Docker** (what Railway uses):
+  - `infra/docker/Dockerfile` has a `web` stage that builds `apps/web`, and a final `site` stage that copies `dist` into the API image. `site` is the last stage, so it is the default target.
+  - `.dockerignore` no longer excludes `apps/web`.
+  - The web build's `VITE_*` defaults are right: `VITE_BASE=/`, and `VITE_API_URL` and `VITE_GUEST_ONLY` left unset.
 - **Start command:** `pnpm --filter @riwaq/api start`. It runs TypeScript through `tsx`, so the API needs no compile step.
-- **Docker, if you prefer it:** add a `web` build stage to `infra/docker/Dockerfile` that builds `apps/web` and copies `dist` into the `api` image.
+- **Without Docker** (for example a Node build on Render): `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @riwaq/web build`, then the same start command.
+- **If `dist` is missing,** the API stops at startup with a message saying to build the web app.
 
 ### 1.9 Production test before deploying
 - **Local production run:** start the API with `NODE_ENV=production` against:
@@ -123,17 +145,24 @@ Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` 
   - sign-up and sign-in by password and by email code (the code arrives in the SMTP catcher);
   - sync, the scan flow (camera needs HTTPS), reports, the advisor (offline), Arabic and the tour;
   - no CSP or console errors.
+- **Built:** `E2E_BASE_URL` points the suite at a running server, and `E2E_IGNORE_HTTPS_ERRORS=true` accepts a local self-signed certificate. The recipe is in the [development guide](DEVELOPMENT.md#hosting-the-full-system). Result: 51 of 52 tests pass; `sync.spec.ts` runs only against the test fixture.
 
 ### 1.10 Platform configuration in the repository
-- **Render:** `render.yaml` (a Blueprint) defining:
+- **Railway (built):** `railway.json` (config as code):
+  - builder `DOCKERFILE` with `dockerfilePath` `infra/docker/Dockerfile`;
+  - pre-deploy command `pnpm db:migrate`;
+  - start command `pnpm --filter @riwaq/api start`;
+  - health check `/v1/health`, with a 120-second timeout, and restart on failure.
+  - **Deprecation:** Railway's docs mark config as code as deprecated. Existing files keep working for legacy services until 1 January 2027. Set the same values in the dashboard too: **Settings → Build** (Dockerfile path, or the `RAILWAY_DOCKERFILE_PATH` variable) and **Settings → Deploy** (pre-deploy command, start command, health check path).
+  - The database is added in the dashboard (Part 3B).
+- **Render (not set up):** a `render.yaml` Blueprint would define:
   - the web service: build and start commands, pre-deploy `pnpm db:migrate`, health check `/v1/health`, env vars;
   - a PostgreSQL 16 database, wired to `DATABASE_URL`.
-- **Railway:** `railway.json` (config as code) with the build command, start command, pre-deploy command and health check. The database is added in the dashboard (Part 3B).
 
 ### 1.11 After the first deploy
 - **README:** add the live URL to the "Try it" section next to the Pages guest demo.
-- **Tour:** point the closing card's **Get the full system** button at the live site for the guest build. The local build keeps the GitHub link.
-- **Optional demo account for judges:** a seeded `demo` account with a password from an env var. It is created by the seed only when `DEMO_USER_PASSWORD` is set.
+- **Tour:** the closing card's **Get the full system** button uses `VITE_FULL_SYSTEM_URL` when it is set, and the GitHub link otherwise. This is built. After the first deploy, set `VITE_FULL_SYSTEM_URL` to the live URL in `.github/workflows/pages.yml`.
+- **Optional demo account for judges:** built. `pnpm db:migrate` creates the `demo` account only when `DEMO_USER_PASSWORD` is set (see 1.7).
 - **Docs:** update `IMPLEMENTATION_STATUS.md`, `DEVELOPMENT.md` (hosting section), `PRODUCTION_PLAN.md` and the architecture diagram (deploy box), and add a task-log entry.
 
 **Effort for Part 1:** about half a day including tests.
@@ -160,6 +189,8 @@ The API sends codes with Nodemailer through any SMTP server.
 
 ## Part 3A. Deploying on Render
 
+Not set up: Railway was chosen. These steps also need a `render.yaml`, which the repository does not have.
+
 1. **Commit** the Part 1 changes and `render.yaml` to `riwaq-system`.
 2. **Create the Blueprint.** In Render, choose **New → Blueprint**, connect the GitHub repository, pick branch `riwaq-system`, and apply `render.yaml`. This creates the web service and the PostgreSQL database.
 3. **Choose plans.**
@@ -175,6 +206,7 @@ The API sends codes with Nodemailer through any SMTP server.
 
 1. **Commit** the Part 1 changes and `railway.json` to `riwaq-system`.
 2. **Create the project.** In Railway, choose **New Project → Deploy from GitHub repo**, pick the repository and branch `riwaq-system`. Railway reads `railway.json` for build, start, pre-deploy and health check.
+   - **Also set them in the dashboard,** because config as code is deprecated. **Settings → Build:** Dockerfile path `infra/docker/Dockerfile`, or the variable `RAILWAY_DOCKERFILE_PATH=infra/docker/Dockerfile`. **Settings → Deploy:** pre-deploy command `pnpm db:migrate`, start command `pnpm --filter @riwaq/api start`, health check path `/v1/health`.
 3. **Add PostgreSQL:** **New → Database → PostgreSQL**. Reference its connection string in the web service as `DATABASE_URL=${{Postgres.DATABASE_URL}}`, using the private network URL.
 4. **Set the environment variables** (Part 4).
 5. **Domain:** under **Settings → Networking**, generate a public domain (`https://<name>.up.railway.app`) or add a custom domain. Set `WEB_ORIGIN` to it and redeploy.
@@ -188,14 +220,15 @@ The API sends codes with Nodemailer through any SMTP server.
 | Variable | Value | Required |
 |---|---|---|
 | `NODE_ENV` | `production` | Yes |
-| `HOST` | `0.0.0.0` | Yes |
+| `HOST` | `0.0.0.0` (the default in production) | No |
 | `PORT` | set by the platform | Automatic |
 | `WEB_ORIGIN` | the public `https://` URL, no trailing slash | Yes |
 | `DATABASE_URL` | from the managed PostgreSQL | Yes |
 | `SESSION_SECRET` | 48+ random characters: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` | Yes |
 | `SMTP_URL`, `MAIL_FROM` | from Part 2 | Yes (email sign-in) |
 | `LOCAL_SERVICES` | `false`, or unset | Yes |
-| `DEMO_USER_PASSWORD` | a password for the optional judges' account | Optional |
+| `DEMO_USER_PASSWORD` | 10 to 128 characters, for the optional `demo` account | Optional |
+| `SERVE_WEB`, `WEB_DIST` | leave unset: production serves the web app from `apps/web/dist` | No |
 | `AI_PROVIDER`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `*_MODEL`, `AI_FALLBACK_ORDER`, `AI_MAX_OUTPUT_TOKENS`, `AI_DAILY_TOKEN_BUDGET_PER_USER` | Part 5 | Later |
 | `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID`, `UAE_PASS_*` | leave unset | No |
 

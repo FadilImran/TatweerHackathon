@@ -1,3 +1,5 @@
+// First, so it runs before any module parses with zod.
+import './zod-config';
 import { createRoot } from 'react-dom/client';
 import {
   RouterProvider,

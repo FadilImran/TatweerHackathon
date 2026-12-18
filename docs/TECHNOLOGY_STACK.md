@@ -161,7 +161,7 @@ Each entry below gives the reason for the choice and the main alternatives that 
   - **Why:** Home Assistant already connects to thousands of AC units and meters. Riwaq talks to one open hub instead of each brand's cloud. The bridge runs in the home and only connects outward.
   - **Not per-brand AC cloud APIs:** each needs its own account, approval and integration.
 - **Vitest and Playwright.**
-  - **Why Vitest:** fast, TypeScript-native, and the same configuration style as Vite. It runs 91 unit and integration tests.
+  - **Why Vitest:** fast, TypeScript-native, and the same configuration style as Vite. It runs 106 unit and integration tests.
   - **Why Playwright:** drives real Chromium and Edge with a fake camera, a fixed clock and mocked APIs. It covers 52 browser tests, including the full scan, sync and tour flows.
   - **Not Jest:** slower, with awkward ESM and TypeScript setup.
   - **Not Cypress:** weaker multi-tab, camera and parallel support.

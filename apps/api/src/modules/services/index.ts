@@ -71,7 +71,9 @@ export function services(app: App, { db, queue, config: c, localJobs }: Context)
       .where(eq(consents.purpose, 'scan:' + row.id));
     return { ok: true };
   });
-  if (localJobs) app.get('/local/services', async () => ({ testNotification: true }));
+  // The in-process job runner also runs in production without Redis; the test notification stays local.
+  if (localJobs && c.NODE_ENV !== 'production')
+    app.get('/local/services', async () => ({ testNotification: true }));
   app.get('/push/key', async () => ({ key: c.VAPID_PUBLIC_KEY ?? fail(503, 'Push unavailable') }));
   app.post(
     '/push/subscribe',

@@ -243,8 +243,8 @@
 <rect x="1696.6" y="526" width="55.4" height="16" rx="8" fill="#C62828"/>
 <text x="1724.3" y="537.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">PARTIAL</text>
 <text x="1382" y="539" font-size="14" font-weight="700" fill="#1F2933">Deploy web app</text>
-<text x="1382" y="558" font-size="12" fill="#3E4C59">Pages workflow publishes a guest demo from riwaq-system;</text>
-<text x="1382" y="573" font-size="12" fill="#3E4C59">full-stack host next</text>
+<text x="1382" y="558" font-size="12" fill="#3E4C59">Pages guest demo live; Railway full system built</text>
+<text x="1382" y="573" font-size="12" fill="#3E4C59">(one Docker service + Postgres), first deploy next</text>
 <rect x="1370" y="588" width="390" height="62" rx="8" fill="#FDEDED" stroke="#C62828" stroke-width="1.8" stroke-dasharray="2 4"/>
 <rect x="1709" y="596" width="43" height="16" rx="8" fill="#C62828"/>
 <text x="1730.5" y="607.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">TO DO</text>

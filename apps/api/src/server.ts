@@ -1,4 +1,4 @@
-import { config } from './config';
+import { config, localSystem } from './config';
 import { buildApp } from './app';
 import { openDatabase, sessions } from '@riwaq/db';
 import { jobQueue } from '@riwaq/shared';
@@ -13,13 +13,11 @@ if (!c.DATABASE_URL) await mkdir(dir, { recursive: true });
 const database = await openDatabase(c.DATABASE_URL, dir);
 const redis = c.REDIS_URL ? new Redis(c.REDIS_URL, { maxRetriesPerRequest: 1 }) : undefined;
 const queue = c.REDIS_URL ? new Queue(jobQueue, { connection: { url: c.REDIS_URL } }) : undefined;
-const localJobs =
-  c.NODE_ENV === 'development' && c.LOCAL_SERVICES === 'true' && !queue
-    ? startLocalJobs(database.db)
-    : undefined;
+// Without Redis, reports and retention clean-up run in this process, in production too.
+const localJobs = queue ? undefined : startLocalJobs(database.db);
 // The local system signs everyone out when it stops: each launch starts from the sign-in page.
-// A page refresh keeps the session, because the API keeps running.
-if (localJobs) await database.db.delete(sessions);
+// A page refresh keeps the session, because the API keeps running. A hosted deploy keeps sessions.
+if (localSystem(c)) await database.db.delete(sessions);
 const server = await buildApp({ config: c, db: database.db, redis, queue, localJobs });
 for (const signal of ['SIGTERM', 'SIGINT'] as const)
   process.once(signal, async () => {
