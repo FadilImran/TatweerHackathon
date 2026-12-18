@@ -15,11 +15,11 @@ The current stack is described below, followed by [why each technology was chose
 | API | Fastify, Zod, OpenAPI, WebSockets, Server-Sent Events | Validates API requests and exposes data and identity routes. WebSockets carry bridge traffic. Server-Sent Events stream advisor responses. |
 | Database | PostgreSQL 16 in Compose, Drizzle ORM, PGlite | Persists account and application data. Drizzle defines tables and migrations. Embedded PostgreSQL supports development and tests. |
 | Jobs | Redis, BullMQ, PDFKit, Web Push with VAPID | Schedules jobs, refreshes forecasts, creates reports, sends configured notifications and runs retention cleanup. |
-| Identity | Username and password accounts, email one-time codes, Nodemailer for SMTP, openid-client for OIDC | Username and password accounts use salted password hashing (`apps/api/src/modules/auth/passwords.ts`). Delivers email codes through the configured SMTP server. The optional UAE PASS integration is implemented through OIDC. |
+| Identity | Username and password accounts, email one-time codes, the Brevo and Resend HTTPS APIs, Nodemailer for SMTP, openid-client for OIDC | Username and password accounts use salted password hashing (`apps/api/src/modules/auth/passwords.ts`). Delivers email codes through Brevo or Resend over HTTPS, or the configured SMTP server (`apps/api/src/lib/mail.ts`). One account can hold both sign-in methods. The optional UAE PASS integration is implemented through OIDC. |
 | AI | Anthropic SDK, OpenAI SDK, Google Gen AI SDK | Offers Claude, OpenAI and Gemini through server-side adapters. The local advisor has its own scenario matcher and uses the shared model. |
 | Files and secrets | AWS SDK for S3 and KMS, MinIO for local development | Uses presigned object URLs and stores selected encrypted secrets through KMS. |
 | Device integration | Node.js, ws, Home Assistant HTTP API | Runs a separate bridge that manages its connection and makes Home Assistant calls on the home network. |
-| Quality and delivery | Vitest, Playwright, ESLint, Prettier, GitHub Actions, Docker Compose, Terraform | Verifies and builds the workspace. Containers and Terraform are building blocks for deployment. |
+| Quality and delivery | Vitest, Playwright, ESLint, Prettier, GitHub Actions, Docker, Docker Compose, Terraform, Railway | Verifies and builds the workspace. Railway builds the Docker image and hosts the live system with its managed PostgreSQL. Compose and Terraform are building blocks for other deployments. |
 
 See the [root manifest](../package.json), [web manifest](../apps/web/package.json), [API manifest](../apps/api/package.json), [worker manifest](../apps/worker/package.json), [bridge manifest](../apps/bridge/package.json) and [AI manifest](../packages/ai/package.json).
 
@@ -145,7 +145,7 @@ Each entry below gives the reason for the choice and the main alternatives that 
   - **Why:** the browser standard for notifications, with no app store or vendor SDK. It is off unless configured.
 - **Username and password with Node's built-in `scrypt`, email codes through Nodemailer, and UAE PASS through `openid-client`.**
   - **Why passwords:** they need no outside service, which matters for local runs and demos. `scrypt` is a memory-hard password hash in Node's standard library, used with a random salt and constant-time comparison, so no native add-on is needed.
-  - **Why email codes:** passwordless sign-in for people who'd rather not have a password. Nodemailer speaks plain SMTP, so any email provider works.
+  - **Why email codes:** passwordless sign-in for people who'd rather not have a password. Nodemailer speaks plain SMTP, so any email provider works. Brevo's and Resend's HTTPS APIs are tried first, because Railway blocks outbound SMTP below its Pro plan; they are plain `fetch` calls with no SDK.
   - **Why UAE PASS:** it is the UAE national digital identity, built on standard OpenID Connect, and `openid-client` is the certified Node library for that.
   - **Not Auth0, Clerk or Firebase Auth:** user data would sit with a third party, a free demo would need an outside account, and local runs would depend on the internet.
 - **Server-side adapters for Anthropic, OpenAI and Google.**
@@ -161,8 +161,8 @@ Each entry below gives the reason for the choice and the main alternatives that 
   - **Why:** Home Assistant already connects to thousands of AC units and meters. Riwaq talks to one open hub instead of each brand's cloud. The bridge runs in the home and only connects outward.
   - **Not per-brand AC cloud APIs:** each needs its own account, approval and integration.
 - **Vitest and Playwright.**
-  - **Why Vitest:** fast, TypeScript-native, and the same configuration style as Vite. It runs 106 unit and integration tests.
-  - **Why Playwright:** drives real Chromium and Edge with a fake camera, a fixed clock and mocked APIs. It covers 52 browser tests, including the full scan, sync and tour flows.
+  - **Why Vitest:** fast, TypeScript-native, and the same configuration style as Vite. It runs 119 unit and integration tests.
+  - **Why Playwright:** drives real Chromium and Edge with a fake camera, a fixed clock and mocked APIs. It covers 56 browser tests, including the full scan, sync, account linking and tour flows.
   - **Not Jest:** slower, with awkward ESM and TypeScript setup.
   - **Not Cypress:** weaker multi-tab, camera and parallel support.
 - **ESLint and Prettier.**
@@ -170,7 +170,7 @@ Each entry below gives the reason for the choice and the main alternatives that 
 - **GitHub Actions.**
   - **Why:** CI and the Pages deploy live next to the code, are free for public repositories and need no other account.
 - **Docker Compose, a Dockerfile and Terraform.**
-  - **Why:** standard building blocks for anyone hosting Riwaq outside the hackathon set-up. Compose starts PostgreSQL, Redis and MinIO for local testing, and the Dockerfile and Terraform sketch a cloud deployment. For the hackathon, the simpler [hosting plan](HOSTING_PLAN.md) on Render or Railway is used instead of AWS or Azure.
+  - **Why:** standard building blocks for anyone hosting Riwaq outside the hackathon set-up. Compose starts PostgreSQL, Redis and MinIO for local testing, and the Dockerfile and Terraform sketch a cloud deployment. For the hackathon, the simpler [hosting plan](HOSTING_PLAN.md) is used instead of AWS or Azure: the default `site` image runs on Railway.
 
 ### External services
 
@@ -179,9 +179,15 @@ Each entry below gives the reason for the choice and the main alternatives that 
   - **Not paid weather APIs:** keys and costs for no gain here.
 - **Open-Meteo geocoding and OpenStreetMap tiles.**
   - **Why:** free place search and maps with no key, matching the free public demo.
+- **Railway.**
+  - **Why:** hosts the [live full system](https://tatweerhackathon-production.up.railway.app) as one Docker service plus managed PostgreSQL, built from the repository with no servers to manage.
+  - **Not Render:** it would also have worked; the [hosting plan](HOSTING_PLAN.md) keeps its steps for reference.
+  - **Not AWS:** the Terraform sketch needs far more set-up than a hackathon deployment.
+- **Brevo (and Resend as an alternative) for email.**
+  - **Why:** sends sign-in codes over an HTTPS API, which works on Railway's plans that block SMTP. Brevo can send from a single verified sender address without a domain. Resend needs a verified domain to email other people.
 
 ## External dependencies
 
 - Open-Meteo provides the weather series and live weather inputs. Map tiles and place search are used when selecting a site. See the [climate package](../packages/climate/src) and [site picker](../apps/web/src/features/location/SitePicker.tsx).
-- Email delivery, UAE PASS and cloud AI require service configuration. Supported provider and server options are described in the [development guide](DEVELOPMENT.md) and [API config](../apps/api/src/config.ts).
+- Email delivery (Brevo, Resend or SMTP), UAE PASS and cloud AI require service configuration. Supported provider and server options are described in the [development guide](DEVELOPMENT.md) and [API config](../apps/api/src/config.ts).
 - Review provenance and distribution terms for shipped models, weather data, fonts and trained data. The repository identifies the current PP-MobileSeg-Base export and its resize modification. See the [model notice](../apps/web/public/models/mobileseg-notice.txt), [third-party notices](../apps/web/public/licenses), and [data and artwork credits](README.md#sources-and-credits).

@@ -15,9 +15,9 @@ A realistic first release is a cooling-planning product for residents and design
 
 ## 2. Deploy a complete staging system
 
-- **Hackathon hosting.** The [hosting plan](HOSTING_PLAN.md) runs the whole system as one Railway service plus managed PostgreSQL. The API serves the web app and runs background jobs in-process, so Redis, object storage and the separate worker are optional.
+- **Hackathon hosting.** The [hosting plan](HOSTING_PLAN.md) runs the whole system as one Railway service plus managed PostgreSQL, [live](https://tatweerhackathon-production.up.railway.app) since 18 December 2026. The API serves the web app and runs background jobs in-process, so Redis, object storage and the separate worker are optional.
 - Finish infrastructure for the chosen provider. The AWS example covers parts of the data tier and an ECS cluster. Complete the networking, workload identity, image registry, API and worker compute, ingress with DNS and TLS, and static web hosting or CDN.
-- Deploy the web, API and worker from a compatible release. Verify SPA routing, `/v1`, WebSocket upgrades and unbuffered chat streaming through real ingress. Supply the production API settings. Startup requires `DATABASE_URL`, a `SESSION_SECRET` of at least 32 characters, an `https://` `WEB_ORIGIN`, `SMTP_URL` and `MAIL_FROM`, and names any that are missing. Redis, S3, VAPID, KMS and UAE PASS are optional; without Redis, jobs run in the API process. Use the [development guide](DEVELOPMENT.md) and [infrastructure files](../infra) as starting points.
+- Deploy the web, API and worker from a compatible release. Verify SPA routing, `/v1`, WebSocket upgrades and unbuffered chat streaming through real ingress. Supply the production API settings. Startup requires `DATABASE_URL`, a `SESSION_SECRET` of at least 32 characters, an `https://` `WEB_ORIGIN`, `MAIL_FROM` and one of `BREVO_API_KEY`, `RESEND_API_KEY` or `SMTP_URL`, and names any that are missing. Redis, S3, VAPID, KMS and UAE PASS are optional; without Redis, jobs run in the API process. Use the [development guide](DEVELOPMENT.md) and [infrastructure files](../infra) as starting points.
 - Run versioned migrations as part of deployment and exercise rollback against existing records and PWA caches. Set up backups and private object lifecycle rules. Restore into a clean environment to verify recovery of application data and jobs.
 
 **Exit check.** Versioned files can provision staging, and the team has demonstrated deployment, rollback and restore.
@@ -38,7 +38,7 @@ A realistic first release is a cooling-planning product for residents and design
 | --- | --- |
 | Cooling and cost modeling | Reviewed assumptions and expected ranges, illustrative cases and comparisons with representative buildings or readings. Verify where the UI differentiates modeled savings and measured use. |
 | Web and offline | Supported desktop and phone matrix, Arabic and English journeys, keyboard and assistive technology tests, low storage, photo and video quality, slow connections, PWA cache upgrades. |
-| Accounts and sync | Live OTP delivery, deployed session behavior, update conflicts across devices, retry and reconnect, and both conflict resolution choices. Test actual UAE PASS login if included. |
+| Accounts and sync | Live OTP delivery, linking both sign-in methods to one account, account deletion, deployed session behavior, update conflicts across devices, retry and reconnect, and both conflict resolution choices. Test actual UAE PASS login if included. |
 | AI advisor | Real provider calls and bilingual questions, model tool results, fallback, limits, request privacy and representative provider spend. |
 | Hardware and push | Pair and reconnect supported physical devices, observe schedule updates and stop behavior, validate meter readings, and receive notifications on supported devices. |
 | Reports | Generate and download reports through the worker and storage, and recover failed jobs. |

@@ -16,6 +16,7 @@ flowchart LR
     API --> AI["Configured AI provider"]
     API --> Weather["Open-Meteo"]
     API --> Objects["Private object storage"]
+    API --> Mail["Email: Brevo, Resend or SMTP"]
     Worker --> Objects
     Bridge["Home Assistant bridge"] -->|"Outbound WebSocket"| API
     Bridge --> HA["Home Assistant"]
@@ -36,11 +37,11 @@ flowchart LR
 | [packages/db](../packages/db) | Drizzle schema, SQL migration, seeds, database adapters and secret helpers |
 | [packages/ai](../packages/ai) | Provider adapters, shared model tools and the bilingual local advisor |
 | [infra](../infra) | Local Compose dependencies, container targets (the default `site` target is the hosted API and web app) and partial AWS Terraform definitions |
-| [railway.json](../railway.json) | Railway build, pre-deploy, start and health-check settings for the hosted system |
+| [railway.json](../railway.json) | Railway build, pre-deploy, start and health-check settings for the [live system](https://tatweerhackathon-production.up.railway.app) |
 
 ## Browser entry and feature code
 
-[main.tsx](../apps/web/src/main.tsx) creates the React root and TanStack router, initializes providers and gates the studio behind the first-visit screen. [Welcome.tsx](../apps/web/src/routes/settings/Welcome.tsx) checks for an existing session and offers guest entry. [SignInForm.tsx](../apps/web/src/routes/settings/SignInForm.tsx) is shared with the [account panel](../apps/web/src/routes/settings/Account.tsx). Guest entry is temporary, while account authentication is a server session.
+[main.tsx](../apps/web/src/main.tsx) creates the React root and TanStack router, initializes providers and gates the studio behind the first-visit screen. [Welcome.tsx](../apps/web/src/routes/settings/Welcome.tsx) checks for an existing session and offers guest entry. [SignInForm.tsx](../apps/web/src/routes/settings/SignInForm.tsx) is shared with the [account panel](../apps/web/src/routes/settings/Account.tsx). Guest entry is temporary, while account authentication is a server session. The [profile menu](../apps/web/src/app/ProfileMenu.tsx) in the header shows the account, the display name, sign-out and account deletion. It uses [AccountLinking.tsx](../apps/web/src/app/AccountLinking.tsx) to add the missing sign-in method: an email confirmed by a code, or a username and password.
 
 The web interface is React throughout. The [store](../apps/web/src/app/store.ts) holds the single project object and its `commit()`/`render()`/`save()` path. [Commands](../apps/web/src/app/commands.tsx) hold the studio actions, and [dialog.tsx](../apps/web/src/app/dialog.tsx) hosts every dialog. Each page and feature is a component:
 
@@ -63,7 +64,7 @@ Three.js, Leaflet, the camera and the vision pipeline stay imperative behind ref
 
 ## Storage, identity and sync
 
-[db.ts](../apps/web/src/lib/db.ts) defines the account-scoped Dexie queue and project binding. Guest projects stay in memory. Scan media (videos, photos, sampled frames, fixture crops, panoramas and projected wall photos) stays in memory for every user and is never written to the account or IndexedDB. [sync.ts](../apps/web/src/lib/sync.ts) saves the project, creates a filtered sync snapshot, queues eligible edits in IndexedDB and checks that the current session matches the sync binding before sending them.
+[db.ts](../apps/web/src/lib/db.ts) defines the account-scoped Dexie queue and project binding. Guest projects stay in memory. Scan media (videos, photos, sampled frames, fixture crops, panoramas and projected wall photos) stays in memory for every user and is never written to the account or IndexedDB. [sync.ts](../apps/web/src/lib/sync.ts) saves the project, creates a filtered sync snapshot, queues eligible edits in IndexedDB and checks that the current session matches the sync binding before sending them. Its `deleteAccount()` stops saving, deletes the account through the API and clears this device's queued edits for it.
 
 For signed-in users the project workspace also carries `workspace.twins`, keyed by room ID. Each entry is an image-free 3D layout: detected object types, bearings, distances from the room centre, sizes, scale, colours, user-moved positions, wall and floor colours, scan sweep direction, frame count and AC confirmation. The [shared schema](../packages/shared/src/index.ts) strips any image fields from it. After a reload the room is rebuilt as a 3D model from this layout, without the photo-based views.
 
@@ -71,7 +72,7 @@ For signed-in users the project workspace also carries `workspace.twins`, keyed 
 2. A queued change includes the home ID and version. The server validates the payload and checks ownership before applying eligible changes inside a database transaction.
 3. An edit with an outdated version yields a conflict. **Keep mine** submits the local copy against the latest known version. **Keep server** loads the server snapshot. The conflict covers the home as a whole.
 
-[app.ts](../apps/api/src/app.ts) assembles the Fastify plugins, the Content Security Policy and route groups under `/v1`. In production, [web.ts](../apps/api/src/web.ts) also serves the built web app at `/`, with deep links falling back to `index.html`. [Authentication](../apps/api/src/modules/auth/index.ts) handles username and password accounts, email codes, the optional UAE PASS login, profiles and session cookies. [Home routes](../apps/api/src/modules/homes/index.ts) handle homes, room settings, scenarios, bills, simulation and account data operations. [Schema](../packages/db/schema/index.ts) and [migrations](../packages/db/migrations) define the underlying relational records. Use the [generated OpenAPI reference](api/openapi.json) for HTTP paths and schemas.
+[app.ts](../apps/api/src/app.ts) assembles the Fastify plugins, the Content Security Policy and route groups under `/v1`. In production, [web.ts](../apps/api/src/web.ts) also serves the built web app at `/`, with deep links falling back to `index.html`. [Authentication](../apps/api/src/modules/auth/index.ts) handles username and password accounts, email codes, the optional UAE PASS login, profiles and session cookies. Its `linking()` routes add an email (`POST /v1/account/email/code`, then `POST /v1/account/email`) or a username and password (`POST /v1/account/password`) to the signed-in account. They refuse an email or username that belongs to another account. Linking codes are bound to the account and cannot sign in. [mail.ts](../apps/api/src/lib/mail.ts) sends codes through Brevo's or Resend's HTTPS API, or SMTP, in that order. [errors.ts](../apps/api/src/lib/errors.ts) turns an error into a short code and message for the logs; the error handler in `app.ts` maps unique-constraint violations to 409. [Home routes](../apps/api/src/modules/homes/index.ts) handle homes, room settings, scenarios, bills, simulation and account data operations, including account export and `DELETE /v1/account`. In production, [server.ts](../apps/api/src/server.ts) applies the migrations, the seed and the optional demo account on every start. [Schema](../packages/db/schema/index.ts) and [migrations](../packages/db/migrations) define the underlying relational records. Use the [generated OpenAPI reference](api/openapi.json) for HTTP paths and schemas.
 
 ## AI, jobs and equipment
 

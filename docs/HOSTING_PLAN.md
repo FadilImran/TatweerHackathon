@@ -13,9 +13,12 @@ What differs from the original plan:
 - **The web app sets zod to jitless** (`apps/web/src/zod-config.ts`), so zod does not probe `new Function()` under the CSP.
 - **The global rate limit (120 per minute) applies only to `/v1`.** Loading the web app fetches dozens of files at once, and a production browser run was being rate-limited.
 - **Built with Docker.** Railway builds the `site` target of `infra/docker/Dockerfile`, which is the API plus the built web app.
-- **Optional demo account.** `pnpm db:migrate` creates the `demo` account, or resets its password, when `DEMO_USER_PASSWORD` is set (10 to 128 characters).
+- **Optional demo account.** `pnpm db:migrate`, and the server on each production start, creates the `demo` account, or resets its password, when `DEMO_USER_PASSWORD` is set (10 to 128 characters).
+- **Migrations on every start.** In production the server applies the migrations, the seed and the demo account itself, so the pre-deploy command is a safety net (1.7).
+- **Email over HTTPS APIs.** Railway blocks outbound SMTP below its Pro plan, so the API also sends codes through Brevo or Resend. The live site uses Brevo (Part 2).
+- **`Referrer-Policy: strict-origin-when-cross-origin`.** OpenStreetMap's tile servers refuse requests without a `Referer`. `index.html` sets the same policy in a `<meta name="referrer">` tag, and the Leaflet tile layer sets `referrerPolicy`.
 - **Config as code is deprecated on Railway.** `railway.json` still works for existing services until 1 January 2027, but Railway's docs mark it as deprecated. Set the same values in the dashboard as well (Part 3B).
-- **Production test result:** 51 of 52 browser tests pass against the Docker image with `postgres:16`, Mailpit and a Caddy HTTPS proxy. `sync.spec.ts` needs the fixture's code lookup server, so it runs only against the test fixture. Email codes over SMTP, sessions surviving a restart, the demo login and the PDF report download were checked by hand.
+- **Production test result (18 December 2026):** 51 of the 52 browser tests at that date passed against the Docker image with `postgres:16`, Mailpit and a Caddy HTTPS proxy. `sync.spec.ts` needs the fixture's code lookup server, so it runs only against the test fixture. Email codes over SMTP, sessions surviving a restart, the demo login and the PDF report download were checked by hand.
 
 ## The setup
 
@@ -32,7 +35,7 @@ Browser ──HTTPS──► Riwaq web service (one Node.js process)
                     ├─ serves the API under /v1
                     ├─ runs background jobs in-process (reports, clean-up)
                     └─► Managed PostgreSQL 16
-                    └─► SMTP provider (email sign-in codes)
+                    └─► Email API: Brevo, Resend or SMTP (sign-in codes)
                     └─► AI provider (later, optional)
                     └─► Open-Meteo weather (public, no key)
 ```
@@ -95,6 +98,8 @@ Helmet is registered with its defaults, which would block parts of the web app o
 
 Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` and the UAE PASS settings. When they're absent, the features that need them stay off, as they already do.
 
+**Built, with one change:** `SMTP_URL` can be replaced by `BREVO_API_KEY` or `RESEND_API_KEY`. Production requires `MAIL_FROM` and one of the three (Part 2).
+
 **Check:** a new unit test in `apps/api/test` for the production rules.
 
 ### 1.4 Background jobs without Redis
@@ -124,7 +129,7 @@ Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` 
 - **Check:** the seed is idempotent, so a second run changes nothing.
 - **Also on start (added after the first Railway deploy):** in production the server applies the migrations, the seed and the demo account itself on every start. The first deploy had no tables, so sign-up, email codes and background jobs failed while the health check passed. The pre-deploy command is now a safety net, not a requirement.
 - **Logs:** failed requests, email delivery and background jobs log the error code and first message line, for example `42P01 relation "users" does not exist` or `EAUTH`, without request bodies or credentials.
-- **Demo account:** when `DEMO_USER_PASSWORD` is set (10 to 128 characters), the same command creates the `demo` account or resets its password.
+- **Demo account:** when `DEMO_USER_PASSWORD` is set (10 to 128 characters), the same command, and the server on each production start, creates the `demo` account or resets its password.
 - **SSL:** if the platform's internal database URL needs SSL, add `?sslmode=require` to the URL, or pass `ssl` to the `pg` `Pool` in `packages/db/src/index.ts`.
 
 ### 1.8 Build and runtime
@@ -147,7 +152,7 @@ Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` 
   - sign-up and sign-in by password and by email code (the code arrives in the SMTP catcher);
   - sync, the scan flow (camera needs HTTPS), reports, the advisor (offline), Arabic and the tour;
   - no CSP or console errors.
-- **Built:** `E2E_BASE_URL` points the suite at a running server, and `E2E_IGNORE_HTTPS_ERRORS=true` accepts a local self-signed certificate. The recipe is in the [development guide](DEVELOPMENT.md#hosting-the-full-system). Result: 51 of 52 tests pass; `sync.spec.ts` runs only against the test fixture.
+- **Built:** `E2E_BASE_URL` points the suite at a running server, and `E2E_IGNORE_HTTPS_ERRORS=true` accepts a local self-signed certificate. The recipe is in the [development guide](DEVELOPMENT.md#hosting-the-full-system). Result on 18 December 2026: 51 of the then 52 tests passed; `sync.spec.ts` runs only against the test fixture. The account linking tests added since also read codes from the fixture, so two of them run only there too.
 
 ### 1.10 Platform configuration in the repository
 - **Railway (built):** `railway.json` (config as code):
@@ -164,27 +169,25 @@ Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` 
 ### 1.11 After the first deploy
 - **README:** done. The "Try it" section links to the live site next to the Pages guest demo.
 - **Tour:** the closing card's **Get the full system** button uses `VITE_FULL_SYSTEM_URL` when it is set, and the GitHub link otherwise. Done: `.github/workflows/pages.yml` sets `VITE_FULL_SYSTEM_URL` to the live URL, and the button reads **Try the full system**.
-- **Optional demo account for judges:** built. `pnpm db:migrate` creates the `demo` account only when `DEMO_USER_PASSWORD` is set (see 1.7).
+- **Tour on the live site:** done. The sign-in page offers **Take the guided tour** in every build, and the full system's tour has an extra stop, **Save and sync your projects**.
+- **Optional demo account for judges:** built. The `demo` account is created only when `DEMO_USER_PASSWORD` is set (see 1.7).
 - **Docs:** update `IMPLEMENTATION_STATUS.md`, `DEVELOPMENT.md` (hosting section), `PRODUCTION_PLAN.md` and the architecture diagram (deploy box), and add a task-log entry.
 
 **Effort for Part 1:** about half a day including tests.
 
 ---
 
-## Part 2. Email for sign-in codes (SMTP)
+## Part 2. Email for sign-in codes
 
-> **Railway blocks SMTP below its Pro plan** ("SMTP is only available on the Pro plan and above", [Railway docs](https://docs.railway.com/reference/outbound-networking)). The first deploy's code requests timed out with `ETIMEDOUT`. The API now also sends through HTTPS email APIs: set `MAIL_FROM` and `BREVO_API_KEY` (works with a single verified sender, no domain needed) or `RESEND_API_KEY` (needs a verified domain to email other people). They are tried before `SMTP_URL`. The map also needed `Referrer-Policy: strict-origin-when-cross-origin`, because OpenStreetMap's tile servers refuse requests without a `Referer`.
+> **Railway blocks SMTP below its Pro plan** ("SMTP is only available on the Pro plan and above", [Railway docs](https://docs.railway.com/reference/outbound-networking)). The first deploy's code requests timed out with `ETIMEDOUT`. The API now also sends through HTTPS email APIs (`apps/api/src/lib/mail.ts`): `BREVO_API_KEY` (works with a single verified sender, no domain needed) or `RESEND_API_KEY` (needs a verified domain to email other people). They are tried in that order, before `SMTP_URL`. The live site uses Brevo.
 
-
-The API sends codes with Nodemailer through any SMTP server.
-
-1. **Choose a transactional email provider** with SMTP access, for example Resend, Brevo, Mailgun, SendGrid or Postmark. Free tiers usually cover a hackathon's volume. Check current limits.
+1. **Choose a transactional email provider.** On Railway below Pro, use Brevo or Resend, which the API calls over HTTPS. Elsewhere, any provider with SMTP access works, for example Brevo, Resend, Mailgun, SendGrid or Postmark. Free tiers usually cover a hackathon's volume. Check current limits.
 2. **Verify a sender.**
    - **Best:** verify a domain you control by adding the provider's SPF and DKIM DNS records, so codes don't land in spam.
-   - **Without a domain:** some providers allow single-sender verification of one email address. Deliverability is weaker.
-3. **Create SMTP credentials,** then set:
-   - `SMTP_URL=smtps://USERNAME:PASSWORD@smtp.provider.example:465`, with special characters in the password percent-encoded, or `smtp://…:587` for STARTTLS;
-   - `MAIL_FROM=Riwaq <codes@your-domain.example>`.
+   - **Without a domain:** some providers, Brevo among them, allow single-sender verification of one email address. Deliverability is weaker.
+3. **Create an API key or SMTP credentials,** then set:
+   - `BREVO_API_KEY` or `RESEND_API_KEY`; or `SMTP_URL=smtps://USERNAME:PASSWORD@smtp.provider.example:465`, with special characters in the password percent-encoded, or `smtp://…:587` for STARTTLS;
+   - `MAIL_FROM=Riwaq <codes@your-domain.example>`, using the verified sender.
 4. **Test:**
    - request a code on the live site and sign in with it;
    - check the spam folder and the provider's logs;
@@ -210,7 +213,7 @@ Not set up: Railway was chosen. These steps also need a `render.yaml`, which the
 ## Part 3B. Deploying on Railway
 
 1. **Commit** the Part 1 changes and `railway.json` to `riwaq-system`.
-2. **Create the project.** In Railway, choose **New Project → Deploy from GitHub repo**, pick the repository and branch `riwaq-system`. Railway reads `railway.json` for build, start, pre-deploy and health check.
+2. **Create the project.** In Railway, choose **New Project → Deploy from GitHub repo**, pick the repository and branch `riwaq-system`. Railway reads `railway.json` for build, start, pre-deploy and health check. The server also migrates on start, so a missed pre-deploy step does not leave the database empty.
    - **Also set them in the dashboard,** because config as code is deprecated. **Settings → Build:** Dockerfile path `infra/docker/Dockerfile`, or the variable `RAILWAY_DOCKERFILE_PATH=infra/docker/Dockerfile`. **Settings → Deploy:** pre-deploy command `pnpm db:migrate`, start command `pnpm --filter @riwaq/api start`, health check path `/v1/health`.
 3. **Add PostgreSQL:** **New → Database → PostgreSQL**. Reference its connection string in the web service as `DATABASE_URL=${{Postgres.DATABASE_URL}}`, using the private network URL.
 4. **Set the environment variables** (Part 4).
@@ -267,6 +270,8 @@ The advisor already works offline in English and Arabic. Adding a key turns on o
 - [ ] Opening `/design` and `/rooms` directly works, and an unknown path opens the studio.
 - [ ] **Create account** with a username and password, sign out, and sign in again.
 - [ ] **Email code:** the code arrives within a minute, sign-in works, and the profile shows the email.
+- [ ] **Linking:** from the profile, a password account adds an email with a code, and an email account sets a username and password. Both sign-in methods then open the same account. An email or username used by another account is refused.
+- [ ] **Delete account:** **Delete account** in the profile, after confirming, removes the account and returns to the sign-in page.
 - [ ] Refreshing keeps you signed in. Restarting or redeploying the service also keeps you signed in in production.
 - [ ] Edit a room, then open the site in a second browser with the same account: the project syncs. Resolve a sync conflict.
 - [ ] **Scan on a phone** over HTTPS: the camera opens, the scan completes, and after a reload the image-free 3D twin returns.
@@ -284,7 +289,7 @@ The advisor already works offline in English and Arabic. Adding a key turns on o
 - **Backups:** take a manual database backup or export before judging. Managed PostgreSQL plans include backups on paid tiers.
 - **Logs:** use the platform log view. The API logs requests without bodies or credentials.
 - **Costs:** set usage or billing alerts on the platform and every AI provider, and downgrade or delete the services after the event.
-- **Secrets:** rotate `SESSION_SECRET` (this signs everyone out), SMTP credentials and AI keys if any leak.
+- **Secrets:** rotate `SESSION_SECRET` (this signs everyone out), the email API key or SMTP credentials, and AI keys if any leak.
 
 ## Order of work
 

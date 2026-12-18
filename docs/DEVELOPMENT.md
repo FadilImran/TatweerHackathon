@@ -78,13 +78,16 @@ The hosted system is one service on Railway plus a managed PostgreSQL database. 
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL`, `SESSION_SECRET` (32+ characters), `WEB_ORIGIN` (`https://`), `SMTP_URL`, `MAIL_FROM` | Required in production. Startup names any that are missing. |
+| `DATABASE_URL`, `SESSION_SECRET` (32+ characters), `WEB_ORIGIN` (`https://`), `MAIL_FROM` | Required in production. Startup names any that are missing. |
+| `BREVO_API_KEY`, `RESEND_API_KEY` or `SMTP_URL` | One is required in production, to send sign-in codes. They are tried in that order. Railway blocks outbound SMTP below its Pro plan, so the live site uses Brevo's HTTPS API ([mail.ts](../apps/api/src/lib/mail.ts)). |
 | `SERVE_WEB` | `true` or `false`. Serves the web app from the API. Defaults to on in production only. |
 | `WEB_DIST` | An absolute path to another folder to serve instead of `apps/web/dist`. |
-| `DEMO_USER_PASSWORD` | When set (10 to 128 characters), `pnpm db:migrate` creates the `demo` account or resets its password. |
+| `DEMO_USER_PASSWORD` | When set (10 to 128 characters), `pnpm db:migrate`, and the server on each production start, creates the `demo` account or resets its password. |
 | `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID`, `UAE_PASS_*` | Optional. The features that need them stay off without them. |
 
-**Deploying.** Each deploy runs `pnpm db:migrate` as the pre-deploy command, then `pnpm --filter @riwaq/api start`. The health check is `/v1/health`.
+**Deploying.** Each deploy runs `pnpm db:migrate` as the pre-deploy command, then `pnpm --filter @riwaq/api start`. The health check is `/v1/health`. In production the server also applies the migrations, the seed and the optional `demo` account on every start ([server.ts](../apps/api/src/server.ts)), so the pre-deploy command is only a safety net.
+
+**Logs.** Failed requests, email delivery and background jobs log an error code and the first line of the message ([errors.ts](../apps/api/src/lib/errors.ts)), without request bodies or credentials. A unique-constraint violation, such as registering a username that is taken, returns 409.
 
 **Production test on this machine.** This runs the image with PostgreSQL, the Mailpit email catcher and a Caddy HTTPS proxy in Docker. Keep the env file under the ignored `.local/` folder. Avoid ports 3000 and 5173.
 
@@ -116,7 +119,7 @@ The hosted system is one service on Railway plus a managed PostgreSQL database. 
    ```
    - **`E2E_BASE_URL`** makes Playwright test that server instead of starting its own fixtures.
    - **`E2E_IGNORE_HTTPS_ERRORS=true`** accepts Caddy's self-signed certificate and starts the browser with `--ignore-certificate-errors`, so the service worker registers. Never set it for the live site.
-   - **Expected result:** 51 of 52 tests pass. `sync.spec.ts` needs the fixture's code lookup server, so it runs only against the fixture.
+   - **Expected result:** every test passes except the three that read email codes from the fixture's code lookup server: `sync.spec.ts` and the two sign-in linking tests in `account-linking.spec.ts`. They run only against the fixture. On 18 December 2026, before the linking tests existed, 51 of the then 52 tests passed.
 5. Remove the containers with `docker rm -f app proxy mail db` and `docker network rm riwaq-prod`.
 
 ## Guest demo on GitHub Pages
@@ -127,7 +130,7 @@ The [Pages workflow](../.github/workflows/pages.yml) runs on every push to `riwa
 
 **What the guest build changes.** `api()` in `apps/web/src/lib/api.ts` fails immediately instead of calling a server. The welcome screen and the account dialog explain that accounts, sync and the online advisor need the full system. All local tools work as they do offline: the cooling model, scanning, bill reading, design lab, rooms, the advisor's local mode, place search and the bundled weather.
 
-**Guided demo tour.** The welcome screen offers **Take the guided tour** in every build; it starts the tour as a guest. [`features/tour/Tour.tsx`](../apps/web/src/features/tour/Tour.tsx) defines the steps. Each step can switch pages, highlights an element and explains it. The tour is also available from **Demo tour** in the footer of every build, and from `?tour` in the URL. The browser test `e2e/tour.spec.ts` goes through every step. The full system adds a stop on **Account & sync** (saving, sync, linking sign-in methods and deleting the account); the guest build skips it. In the guest build, the closing card's **Try the full system** button opens `VITE_FULL_SYSTEM_URL`, which the Pages workflow sets to the [live site](https://tatweerhackathon-production.up.railway.app); without it the button reads **Get the full system** and opens the GitHub repository. In the full system, the closing card invites guests to **Create an account** on the sign-in page.
+**Guided demo tour.** The welcome screen offers **Take the guided tour** in every build; it starts the tour as a guest. [`features/tour/Tour.tsx`](../apps/web/src/features/tour/Tour.tsx) defines the steps. Each step can switch pages, highlights an element and explains it. The tour is also available from **Demo tour** in the footer of every build, and from `?tour` in the URL. The browser test `e2e/tour.spec.ts` goes through every step. The full system adds a centred stop, **Save and sync your projects** (saving, sync, linking sign-in methods and deleting the account), so it has 14 cards; the guest build skips it and has 13. In the guest build, the closing card's **Try the full system** button opens `VITE_FULL_SYSTEM_URL`, which the Pages workflow sets to the [live site](https://tatweerhackathon-production.up.railway.app); without it the button reads **Get the full system** and opens the GitHub repository. In the full system, the closing card invites guests to **Create an account** on the sign-in page.
 
 **One-time setup in the repository settings.**
 1. In **Settings → Pages**, set **Source** to **GitHub Actions**.

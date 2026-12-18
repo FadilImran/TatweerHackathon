@@ -167,5 +167,6 @@
 <rect x="0" y="1574" width="1800" height="86" fill="#164e47"/>
 <g transform="translate(80 1605) scale(1)" fill="none" stroke="#f0b46a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g>
 <text x="114" y="1623" font-size="16" fill="#e7f1ec">Room photos, videos and bills are analysed on your device. Estimates are modelled from 2024 weather; check sizing with a professional.</text>
-<text x="1720" y="1623" font-size="16" font-weight="800" fill="#f0b46a" text-anchor="end">Try it · fadilimran.github.io/TatweerHackathon</text>
+<text x="1720" y="1610" font-size="14.5" font-weight="800" fill="#f0b46a" text-anchor="end">Guest demo · fadilimran.github.io/TatweerHackathon</text>
+<text x="1720" y="1636" font-size="14.5" font-weight="800" fill="#f0b46a" text-anchor="end">Full system · tatweerhackathon-production.up.railway.app</text>
 </svg>
