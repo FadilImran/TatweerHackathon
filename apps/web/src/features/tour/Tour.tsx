@@ -4,6 +4,8 @@ import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight, ExternalLink, X } from 'lucide-react';
 import { create } from 'zustand';
 import { Icon } from '../../app/Icon';
+import { guestOnly } from '../../lib/api';
+import { useSync } from '../../lib/sync';
 import './tour.css';
 
 type Page = 'studio' | 'rooms' | 'design';
@@ -90,10 +92,22 @@ export const steps: Step[] = [
     body: 'The whole interface switches to Arabic with a right-to-left layout.',
     tip: 'Press العربية to try it, and again to switch back.',
   },
+  // The guest demo has no accounts, so only the full system stops here.
+  ...(guestOnly
+    ? []
+    : [
+        {
+          title: 'Save and sync your projects',
+          body: 'With a free account, your projects save automatically and sync across devices, and the online AI advisor and PDF reports turn on. Sign in with an email code or a username and password, and link both to one account from your profile. You can delete the account and its data at any time.',
+          tip: 'Sign in or see your saved projects from Account & sync at the bottom of the page.',
+        },
+      ]),
   {
     page: 'studio',
     title: 'That’s Riwaq',
-    body: 'This demo runs entirely in your browser. The full system adds accounts, sync across devices, the online AI advisor, PDF reports and smart-home control, and it starts with one double-click from the repository.',
+    body: guestOnly
+      ? 'This demo runs entirely in your browser. The full system adds accounts, sync across devices, the online AI advisor and PDF reports. Try it online, or run it yourself with one double-click from the repository.'
+      : 'Every tool you saw works now, as a guest or signed in.',
   },
 ];
 
@@ -165,6 +179,7 @@ export function Tour() {
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const current = step === null ? null : steps[step];
+  const signedIn = useSync((s) => !!s.user);
 
   useEffect(() => {
     if (new URLSearchParams(location.search).has('tour')) startTour();
@@ -210,6 +225,13 @@ export function Tour() {
         {!first && !last && <p className="tour-count">{`${step} of ${steps.length - 2}`}</p>}
         <h2 id="tour-title">{current.title}</h2>
         <p>{current.body}</p>
+        {last && !guestOnly && (
+          <p>
+            {signedIn
+              ? 'Your projects save to your account and sync across your devices.'
+              : 'As a guest, your changes stay on this page until you reload it. Create a free account to keep your projects and sync them across devices.'}
+          </p>
+        )}
         {current.tip && <p className="tour-tip">{current.tip}</p>}
         <div className="tour-progress" aria-hidden="true">
           <span style={{ width: `${(step / (steps.length - 1)) * 100}%` }} />
@@ -227,10 +249,19 @@ export function Tour() {
           )}
           {last ? (
             <>
-              <a className="btn" href={fullSystem} target="_blank" rel="noopener">
-                Get the full system
-                <Icon icon={ExternalLink} size={16} />
-              </a>
+              {guestOnly ? (
+                <a className="btn" href={fullSystem} target="_blank" rel="noopener">
+                  {import.meta.env.VITE_FULL_SYSTEM_URL ? 'Try the full system' : 'Get the full system'}
+                  <Icon icon={ExternalLink} size={16} />
+                </a>
+              ) : (
+                !signedIn && (
+                  // Back to the sign-in page. A guest's changes are not kept, as the closing text says.
+                  <a className="btn" href={import.meta.env.BASE_URL}>
+                    Create an account
+                  </a>
+                )
+              )}
               <button type="button" className="btn primary" onClick={stopTour}>
                 Start exploring
               </button>

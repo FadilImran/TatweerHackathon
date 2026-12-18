@@ -4,7 +4,7 @@ This plan puts the **full Riwaq system** online, so judges and visitors can crea
 
 ## Status (18 December 2026)
 
-**Part 1 is implemented for Railway.** Render was not set up: there is no `render.yaml`, and the Render steps below are kept for reference. The live URL is added after the first deploy.
+**Part 1 is implemented for Railway.** Render was not set up: there is no `render.yaml`, and the Render steps below are kept for reference. It is live at https://tatweerhackathon-production.up.railway.app (first deployed 18 December 2026); the GitHub Pages demo's tour links to it.
 
 What differs from the original plan:
 - **CSP `connect-src` also allows `data:` and `blob:`.** The reconstruction worker fetches scanned frames from `data:` and `blob:` URLs.
@@ -162,8 +162,8 @@ Make these optional in production: `REDIS_URL`, `S3_*`, `VAPID_*`, `KMS_KEY_ID` 
   - a PostgreSQL 16 database, wired to `DATABASE_URL`.
 
 ### 1.11 After the first deploy
-- **README:** add the live URL to the "Try it" section next to the Pages guest demo.
-- **Tour:** the closing card's **Get the full system** button uses `VITE_FULL_SYSTEM_URL` when it is set, and the GitHub link otherwise. This is built. After the first deploy, set `VITE_FULL_SYSTEM_URL` to the live URL in `.github/workflows/pages.yml`.
+- **README:** done. The "Try it" section links to the live site next to the Pages guest demo.
+- **Tour:** the closing card's **Get the full system** button uses `VITE_FULL_SYSTEM_URL` when it is set, and the GitHub link otherwise. Done: `.github/workflows/pages.yml` sets `VITE_FULL_SYSTEM_URL` to the live URL, and the button reads **Try the full system**.
 - **Optional demo account for judges:** built. `pnpm db:migrate` creates the `demo` account only when `DEMO_USER_PASSWORD` is set (see 1.7).
 - **Docs:** update `IMPLEMENTATION_STATUS.md`, `DEVELOPMENT.md` (hosting section), `PRODUCTION_PLAN.md` and the architecture diagram (deploy box), and add a task-log entry.
 

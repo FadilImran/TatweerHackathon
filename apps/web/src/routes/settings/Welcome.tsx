@@ -55,18 +55,17 @@ export function Welcome({ onEnter }: { onEnter: () => void }) {
             <SignInForm onSignIn={onEnter} />
           </>
         )}
-        {guestOnly && (
-          <button
-            className="btn primary"
-            type="button"
-            onClick={() => {
-              startTour();
-              onEnter();
-            }}
-          >
-            {ar ? 'ابدأ الجولة الإرشادية' : 'Take the guided tour'}
-          </button>
-        )}
+        {/* The demo tour runs as a guest, here and in the GitHub Pages demo. */}
+        <button
+          className={guestOnly ? 'btn primary' : 'btn'}
+          type="button"
+          onClick={() => {
+            startTour();
+            onEnter();
+          }}
+        >
+          {ar ? 'ابدأ الجولة الإرشادية' : 'Take the guided tour'}
+        </button>
         <button className="btn" type="button" onClick={onEnter}>
           {ar ? 'المتابعة كضيف' : 'Continue as guest'}
         </button>

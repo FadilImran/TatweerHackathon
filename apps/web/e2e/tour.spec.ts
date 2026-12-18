@@ -25,12 +25,17 @@ test('the demo tour walks through every feature and finishes', async ({ page }) 
     ['The whole home', /^\/rooms$/],
     ['Design before you build', /^\/design$/],
     ['In Arabic and English', /^\/design$/],
+    // The full system adds a stop on accounts; the GitHub Pages guest demo has none.
+    ['Save and sync your projects', /^\/design$/],
   ];
   for (const [i, [heading, path]] of expected.entries()) {
     await expect(title).toHaveText(heading);
     await expect(card.locator('.tour-count')).toHaveText(`${i + 1} of ${expected.length}`);
     await expect.poll(() => new URL(page.url()).pathname).toMatch(path);
-    await expect(page.locator('.tour-spot')).toBeVisible();
+    // The accounts stop is a centred card; every other stop highlights an element.
+    await expect(
+      page.locator(heading === 'Save and sync your projects' ? '.tour-dim' : '.tour-spot'),
+    ).toBeVisible();
     if (i === 3) {
       await card.getByRole('button', { name: 'Back' }).click();
       await expect(title).toHaveText(expected[2][0]);
@@ -40,10 +45,9 @@ test('the demo tour walks through every feature and finishes', async ({ page }) 
     await card.getByRole('button', { name: 'Next' }).click();
   }
   await expect(title).toHaveText('That’s Riwaq');
-  await expect(card.getByRole('link', { name: 'Get the full system' })).toHaveAttribute(
-    'href',
-    /github\.com/,
-  );
+  // A guest on the full system is invited to create an account on the sign-in page.
+  await expect(card.getByText('Create a free account to keep your projects', { exact: false })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/');
   await card.getByRole('button', { name: 'Start exploring' }).click();
   await expect(card).toHaveCount(0);
   await expect(page.locator('#temp')).toBeVisible();
@@ -53,4 +57,12 @@ test('the demo tour walks through every feature and finishes', async ({ page }) 
   await card.getByRole('button', { name: 'Close the tour' }).click();
   await expect(card).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('the sign-in page offers the guided tour as a guest', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Sign in to Riwaq' })).toBeVisible();
+  await page.getByRole('button', { name: 'Take the guided tour' }).click();
+  await expect(page.locator('#tour-title')).toHaveText('Welcome to Riwaq');
+  await expect(page.locator('#temp')).toBeVisible();
 });
