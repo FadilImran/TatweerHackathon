@@ -37,7 +37,11 @@ export function SiteMap({
     }
     new CoordinateGrid({ tileSize: 142, maxZoom: 19, zIndex: 0 }).addTo(map);
     L.control.scale({ imperial: false }).addTo(map);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 })
+    // OpenStreetMap's tile usage policy requires a Referer; send the site's origin.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      referrerPolicy: 'strict-origin-when-cross-origin',
+    })
       .once('tileerror', () => selected.current.onTileError())
       .addTo(map);
     const icon = L.divIcon({
