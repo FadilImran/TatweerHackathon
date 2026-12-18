@@ -7,7 +7,7 @@
 
 This page plans a version worth showing to utilities, municipalities and planners.
 
-The removed code is in git history: commit `e9c2db7` on `riwaq-system` is the last commit that has it. It includes:
+The removed code is in git history: commit `a39bb08` on `riwaq-system` is the last commit that has it. It includes:
 - `apps/worker/src/jobs/analytics-rollup.ts`, the monthly roll-up;
 - `GET /v1/analytics/regions` in `apps/api/src/modules/services/index.ts`;
 - `apps/web/src/routes/dashboard/Dashboard.tsx`;
