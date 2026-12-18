@@ -186,6 +186,9 @@ export async function activate(user: User) {
     set({ status: 'Could not load saved projects. Try again in Account & sync.' });
   } finally {
     switching = false;
+    // persist() skips edits while the account's projects load. Queue the current state now: it is
+    // a no-op when nothing changed, or when it is the project that just loaded.
+    persist(studio.snapshot(get().binding?.name ?? 'My home'));
     void flush();
   }
 }
