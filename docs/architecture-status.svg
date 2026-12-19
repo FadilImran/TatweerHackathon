@@ -100,13 +100,13 @@
 <text x="77" y="638" font-size="12" fill="#3E4C59">Signed pairing, schedules, meter</text>
 <text x="77" y="653" font-size="12" fill="#3E4C59">reads. Socket registry is</text>
 <text x="77" y="668" font-size="12" fill="#3E4C59">single-process only</text>
-<rect x="335" y="598" width="255" height="85" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
-<rect x="508" y="606" width="74" height="16" rx="8" fill="#B26A00"/>
-<text x="545" y="617.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<rect x="335" y="598" width="255" height="85" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="545.2" y="606" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="563.6" y="617.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
 <text x="347" y="619" font-size="14" font-weight="700" fill="#1F2933">AI gateway</text>
 <text x="347" y="638" font-size="12" fill="#3E4C59">Claude / OpenAI / Gemini adapters,</text>
-<text x="347" y="653" font-size="12" fill="#3E4C59">tools, fallback, budgets. No live</text>
-<text x="347" y="668" font-size="12" fill="#3E4C59">key tested</text>
+<text x="347" y="653" font-size="12" fill="#3E4C59">tools, fallback, budgets. Tested</text>
+<text x="347" y="668" font-size="12" fill="#3E4C59">with real provider keys</text>
 <rect x="605" y="598" width="255" height="85" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
 <rect x="778" y="606" width="74" height="16" rx="8" fill="#B26A00"/>
 <text x="815" y="617.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
@@ -154,12 +154,12 @@
 <text x="1310" y="864" font-size="12" font-style="italic" fill="#52606D" text-anchor="end">outbound calls</text>
 <rect x="30" y="880" width="1300" height="135" rx="12" fill="#F7F9FB" stroke="#9AA5B1" stroke-width="1.2"/>
 <text x="46" y="906" font-size="15" font-weight="800" fill="#323F4B" letter-spacing="0.8">EXTERNAL SERVICES</text>
-<rect x="50" y="918" width="236" height="80" rx="8" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.8" stroke-dasharray="7 4"/>
-<rect x="204" y="926" width="74" height="16" rx="8" fill="#B26A00"/>
-<text x="241" y="937.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">UNVERIFIED</text>
+<rect x="50" y="918" width="236" height="80" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
+<rect x="241.2" y="926" width="36.8" height="16" rx="8" fill="#2E7D32"/>
+<text x="259.6" y="937.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
 <text x="62" y="939" font-size="14" font-weight="700" fill="#1F2933">AI providers</text>
-<text x="62" y="958" font-size="12" fill="#3E4C59">Claude, OpenAI, Gemini. No API</text>
-<text x="62" y="973" font-size="12" fill="#3E4C59">keys in .env yet</text>
+<text x="62" y="958" font-size="12" fill="#3E4C59">Claude, OpenAI, Gemini. Keys</text>
+<text x="62" y="973" font-size="12" fill="#3E4C59">tested; all three work</text>
 <rect x="306" y="918" width="236" height="80" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8" />
 <rect x="497.2" y="926" width="36.8" height="16" rx="8" fill="#2E7D32"/>
 <text x="515.6" y="937.5" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.4">DONE</text>
@@ -278,9 +278,9 @@
 <rect x="1370" y="995" width="390" height="35" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6" />
 <text x="1382" y="1018" font-size="13.5" font-weight="700" fill="#1F2933">3  Backend + database</text>
 <text x="1748" y="1018" font-size="12" font-weight="700" fill="#2E7D32" text-anchor="end">done, live</text>
-<rect x="1370" y="1038" width="390" height="35" rx="6" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.6" stroke-dasharray="7 4"/>
+<rect x="1370" y="1038" width="390" height="35" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6" />
 <text x="1382" y="1061" font-size="13.5" font-weight="700" fill="#1F2933">4  AI gateway</text>
-<text x="1748" y="1061" font-size="12" font-weight="700" fill="#B26A00" text-anchor="end">needs live key</text>
+<text x="1748" y="1061" font-size="12" font-weight="700" fill="#2E7D32" text-anchor="end">done, keys tested</text>
 <rect x="1370" y="1081" width="390" height="35" rx="6" fill="#FFF6E5" stroke="#B26A00" stroke-width="1.6" stroke-dasharray="7 4"/>
 <text x="1382" y="1104" font-size="13.5" font-weight="700" fill="#1F2933">5  Server features</text>
 <text x="1748" y="1104" font-size="12" font-weight="700" fill="#B26A00" text-anchor="end">needs live svcs</text>

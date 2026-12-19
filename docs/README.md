@@ -1,6 +1,6 @@
 # Riwaq · Cooling studio
 
-A responsive web prototype for the Tatweer Hackathon, focused on homes in Al Dhafra. See [what Riwaq does](riwaq-overview.png) for a one-page overview.
+A responsive web prototype for the Tatweer Hackathon (Track 1, Environment), focused on cutting the electricity and emissions of cooling homes in Al Dhafra. See [what Riwaq does](riwaq-overview.png) for a one-page overview.
 
 ## Try it
 
@@ -11,6 +11,60 @@ A responsive web prototype for the Tatweer Hackathon, focused on homes in Al Dha
 In the full system, on your first visit, sign in with a username and password or an emailed code, or select **Continue as guest**. Guests can sign in later through **Account & sync** in the footer. Once signed in, select your name at the top of the page to add the other sign-in method to the same account (an email to a password account, or a username and password to an email account), or to delete the account and its data.
 
 See [Development and deployment](DEVELOPMENT.md). The [original architecture plan](ARCHITECTURE_PLAN.md) and [original roadmap](ROADMAP.md) are kept for reference.
+
+## The problem
+
+Air conditioning uses about 60–70% of the electricity in UAE buildings, and AC systems are often oversized by 25–35% (Abu Dhabi Department of Energy, 2025). Al Dhafra's heat is extreme. Riwaq's own 2024 hourly weather for Liwa shows a peak of 49.3 °C, 2,374 hours at or above 35 °C (27% of the year) and 2,577 hours of strong direct sun.
+
+Most families and small contractors cannot tell which change would actually help: shading, a new AC, insulation, better glass or a different setpoint. Professional simulation tools exist, but they need trained engineers and detailed drawings.
+
+**Who it is for:**
+
+- **Households** living in, buying or renovating a home who want a cooler room and a lower bill.
+- **Contractors and installers** who need to show a client why a change is worth paying for.
+- **Building designers** choosing orientation, glazing and shading before a villa is built.
+
+## Evidence from real users
+
+Two people used Riwaq on their own, then talked us through what was confusing and what was missing.
+
+- **A homebuyer** planning the AC system for a new house scanned rooms and explored the recommendations: "I could see the savings, but I didn't understand why it was suggesting these things. Recording on my phone and then uploading separately was annoying."
+- **A construction contractor** used the design lab for a new project: "I'd need the reasoning before showing this to a client. I shouldn't have to type the site location every time, and the 3D model needs to be more accurate for real planning."
+
+| Feedback | What we changed |
+| --- | --- |
+| "Why is it suggesting this?" (both) | Every recommendation shows a plain-language reason beside its kWh and CO₂ savings |
+| Recording and uploading separately (homebuyer) | Phone recording inside the app, plus a desktop QR code that opens the recorder on the phone |
+| Typing the location every time (contractor) | Automatic location detection, with manual adjustment |
+| 3D accuracy (contractor) | A Refine 3D editor to correct the room model; more accurate automatic reconstruction is next |
+
+Both testers asked for the reasoning first: trust matters as much as the savings figure.
+
+## How Riwaq differs
+
+| | Bill calculators | Professional simulation (EnergyPlus, DesignBuilder) | Room-scanning apps | Riwaq |
+| --- | --- | --- | --- | --- |
+| Works from a phone video | No | No | Yes | Yes |
+| Hourly simulation on local weather | No | Yes | No | Yes |
+| Usable without an engineer | Yes | No | Yes | Yes |
+| Ranked upgrades with reasons and AED savings | Limited | Needs expert reading | No | Yes |
+| Emirati passive design options, Arabic interface | No | No | No | Yes |
+
+## Feasibility and impact
+
+- **Market.** Al Dhafra has 325,735 residents, up 6.2% in 2024, and about 51,700 housing units (6.6% of Abu Dhabi's 783,970) (SCAD, 2024). Abu Dhabi's Demand Side Management Strategy 2030 targets a 22% cut in electricity use, and every new Abu Dhabi villa has needed at least a 1 Pearl Estidama rating since 2010, so contractors already plan for energy at design time.
+- **Running cost.** The full system runs today on Railway's free plan, with no other paid services. The heavy work (vision, OCR and simulation) runs on users' devices, so a pilot of hundreds of homes fits Railway's Hobby (USD 5/month) or Pro (USD 20/month) plan. The optional online AI advisor would add per-question API costs.
+- **Who saves what.** The example Liwa room saves about 3,100 kWh a year: about AED 840 for an expatriate household (26.8 fils/kWh) but about AED 210 for a UAE national household (6.7 fils/kWh). For subsidised households the case is comfort, a correctly sized AC and a lower government subsidy, so the long-term payer is most likely a utility or government efficiency programme.
+- **Business model.** Free for households; a paid contractor tier (saved projects, branded reports, design exports); then a programme licence for a utility or the Department of Energy, with anonymised savings data by district.
+- **Who runs it.** The team during a 2027 pilot; the team with a local partner (municipality, utility or contractor network) to scale up; long term, a utility or government programme as licensee, with the team as technology provider.
+- **Impact (illustrative).** If 2,500 homes, about 5% of Al Dhafra's units, applied the example room's changes to one room each, they would save about 7.8 GWh and 2,350 t of CO₂ a year. This is a projection from one modelled room, not a measurement.
+
+## Road to implementation
+
+1. **Hackathon MVP (to 27 Dec 2026).** Fix known model issues, test with 3–5 more users, record a demo video and approach an Al Dhafra entity for a letter of interest.
+2. **Liwa pilot (Jan–Apr 2027).** 20–30 homes in Liwa, Madinat Zayed and Ghayathi scan their main rooms and share past TAQA bills to calibrate the model. Success: within ±20% of actual cooling-season bills for most homes.
+3. **Summer validation (May–Sep 2027).** Homes apply at least one recommendation; compare summer bills with the prediction and with last summer. 3–5 contractors use the design lab and reports on real projects, and AC sizing is checked against Abu Dhabi's Cooling Load Manual.
+4. **Programme partnership (Q4 2027–2028).** Use measured results to pitch a residential cooling programme to TAQA Distribution or the Department of Energy under DSM 2030, add an anonymised district view ([future work](FUTURE_WORK.md)), then expand across the UAE with each emirate's tariffs.
 
 ## Documentation
 
@@ -90,4 +144,5 @@ See [Development and deployment](DEVELOPMENT.md) for local development, tests, o
 - [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) and [forecast service](https://open-meteo.com/en/docs), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled series contain hourly temperature, humidity, direct normal irradiance and diffuse solar radiation, reformatted into arrays. Locations include Liwa, Al Mirfa, Jebel Dhanna, Madinat Zayed, Abu Dhabi, Al Ain, Dubai and Sharjah.
 - [PP-MobileSeg Base](https://github.com/PaddlePaddle/PaddleSeg) with [srom5's ONNX export](https://huggingface.co/srom5/pp-mobileseg-base-ade20k-onnx), Apache 2.0. The revision, file checksum and resolution adjustment are in [the model notice](../apps/web/public/models/mobileseg-notice.txt).
 - [Tesseract.js](https://github.com/naptha/tesseract.js) and its WASM core use the bundled Apache licenses. The English and Arabic [trained data](https://github.com/tesseract-ocr/tessdata_fast) run in a local worker.
+- Problem, market and feasibility figures: SCAD Abu Dhabi population and real estate statistics (2024); Abu Dhabi Department of Energy Cooling Load Manual, DSM 2030 strategy and DSM regulations; TAQA Distribution 2025 tariffs; DMT Estidama villa guide; [Railway pricing](https://railway.com/pricing). Liwa heat and sun figures come from the bundled Open-Meteo 2024 series.
 - Third-party notices are in [licenses](../apps/web/public/licenses), [models](../apps/web/public/models) and [assets](../apps/web/public/assets). The starter room is a generated illustration.

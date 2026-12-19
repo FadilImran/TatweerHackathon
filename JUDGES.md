@@ -2,6 +2,8 @@
 
 Riwaq helps households and building designers in Al Dhafra understand cooling demand and compare practical ways to reduce electricity bills, peak demand and operating emissions. Residents can explore changes to an existing home, and designers can compare alternatives before construction.
 
+This file follows the judging criteria: the [working MVP](#1-see-the-working-application), [problem and fit](#2-the-problem-and-who-it-is-for), [evidence from real users](#3-evidence-from-real-users), [novelty](#6-novelty-and-relevance-to-al-dhafra) and [feasibility and impact](#8-feasibility-and-impact).
+
 ## 1. See the working application
 
 | Demonstration       | Open                                                                       |
@@ -14,15 +16,15 @@ Select **Continue as guest** for immediate access or **Take the guided tour** fo
 
 ### Demonstration itinerary
 
-| What to try                                                                      | What should happen                                                                                                                                                                                                                                 |
-| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home cooling                                                                     | Start with the example room in Liwa. Increase the thermostat setting and compare the electricity, AED cost, CO₂ and condensate estimates with the original plan. Try shading or the recommended upgrade package.                                   |
-| Scan my room                                                                     | Upload a room photo or record a short, slow camera pan. Review the suggested inputs, confirm them and explore the 3D representation. Edit the geometry or furniture placement if needed.                                                           |
-| My rooms                                                                         | Add a second room, set its relationship to the first, then open the whole-home plan and compare combined cooling demand.                                                                                                                           |
-| [Building Design Lab](https://tatweerhackathon-production.up.railway.app/design) | Select a site in Al Dhafra, compare the four building orientations, modify glazing or shading, move the sunlight slider and save a design alternative.                                                                                             |
-| Cooling tools                                                                    | Open Monthly use, Solar, Upgrade costs, Bills & rates or Heat & peaks. Change an input and observe the recalculated results.                                                                                                                       |
-| Ask Riwaq                                                                        | Ask “What if I set the AC to 26°C?” in English or Arabic. Review the suggested scenario and apply it to see its effect. The local advisor works in guest mode. Online provider answers require a signed-in, synced room and provider availability. |
-| Accounts and reports                                                             | Sign in, edit a room, open the account's saved projects, and sign in using a second browser to retrieve it. Chat history can be deleted selectively or cleared. Download or print a report.                                                        |
+| What to try                                                                      | What should happen                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home cooling                                                                     | Start with the example room in Liwa. Increase the thermostat setting and compare the electricity, AED cost, CO₂ and condensate estimates with the original plan. Try shading or the recommended upgrade package.                                                                                                 |
+| Scan my room                                                                     | Upload a room photo or record a short, slow camera pan. Review the suggested inputs, confirm them and explore the 3D representation. Edit the geometry or furniture placement if needed.                                                                                                                         |
+| My rooms                                                                         | Add a second room, set its relationship to the first, then open the whole-home plan and compare combined cooling demand.                                                                                                                                                                                         |
+| [Building Design Lab](https://tatweerhackathon-production.up.railway.app/design) | Select a site in Al Dhafra, compare the four building orientations, modify glazing or shading, move the sunlight slider and save a design alternative.                                                                                                                                                           |
+| Cooling tools                                                                    | Open Monthly use, Solar, Upgrade costs, Bills & rates or Heat & peaks. Change an input and observe the recalculated results.                                                                                                                                                                                     |
+| Ask Riwaq                                                                        | Ask “What if I set the AC to 26°C?” in English or Arabic. Review the suggested scenario and apply it to see its effect. The local advisor works in guest mode. Online provider answers require a signed-in, synced room and provider availability.                                                               |
+| Accounts and reports                                                             | Sign in, edit a room, open the account's saved projects, and sign in using a second browser to retrieve it. Chat history can be deleted selectively or cleared. Download or print a report. In the profile panel (your name, top right), add the other sign-in method to the same account or delete the account. |
 
 ### Visual evidence
 
@@ -40,7 +42,33 @@ The scan used the repository's [example room image](apps/web/public/assets/livin
 
 These screenshots were taken from the deployed Railway application on 19 December 2026, using the supplied example data. The interactive demo lets judges reproduce the changes themselves. The MVP is browser-based software and needs only a phone or computer. Smart-home controls are optional, and physical Home Assistant equipment is outside the demonstrated deployment.
 
-## 2. How it works
+## 2. The problem and who it is for
+
+Air conditioning uses about 60–70% of the electricity in UAE buildings, and AC systems are often oversized by 25–35% (Abu Dhabi Department of Energy, 2025). Riwaq's own 2024 hourly weather for Liwa shows a peak of 49.3 °C, 2,374 hours at or above 35 °C (27% of the year) and 2,577 hours of strong direct sun. Most families and small contractors cannot tell which change would actually help: shading, a new AC, insulation, better glass or a different setpoint. Professional simulation tools exist, but they need trained engineers and detailed drawings.
+
+- **Households** living in, buying or renovating a home who want a cooler room and a lower bill.
+- **Contractors and installers** who need to show a client why a change is worth paying for.
+- **Building designers** choosing orientation, glazing and shading before a villa is built.
+
+**Track fit: Track 1, Environment.** Cooling is the largest share of electricity use in Al Dhafra's homes, and Riwaq turns each proposed change into its estimated electricity, cost and CO₂ impact, so households, contractors and designers can cut emissions where it matters most. Because every recommendation uses the site's own hourly climate, the same tools work elsewhere in the UAE with that location's weather and tariffs.
+
+## 3. Evidence from real users
+
+We pivoted from optimising farm water use to reducing the electricity needed to cool homes and buildings: in Al Dhafra's extreme heat, cooling drives much of the electricity demand and carbon emissions. Two people then tested the working prototype on their own.
+
+- **A homebuyer** planning the HVAC system for a new house scanned rooms and explored the recommendations: "I could see the savings, but I didn't understand why it was suggesting these things. Recording on my phone and then uploading separately was annoying."
+- **A construction contractor** used the designer mode for a new project: "I'd need the reasoning before showing this to a client. I shouldn't have to type the site location every time, and the 3D model needs to be more accurate for real planning."
+
+Based on their feedback, we:
+
+- added in-app phone recording, with a QR code on desktop to open the recorder on a phone;
+- added automatic location detection using local weather data, with manual adjustment;
+- added a plain-language explanation to every recommendation, alongside its kWh and CO₂ savings;
+- added a Refine 3D editor so users can correct the room model.
+
+Both testers wanted clearer reasoning, showing us that trust matters as much as the savings figure. Next, we are improving automatic 3D reconstruction accuracy for professional use, and testing with 3–5 more users.
+
+## 4. How it works
 
 ![Riwaq overview](docs/riwaq-overview.png)
 
@@ -68,7 +96,7 @@ flowchart TD
 
 Guests keep their work in memory for the visit. Signed-in users save and sync validated project data through the API. Camera media and bill images are processed on the user's device. The saved scan representation contains labels and approximate object geometry and colours, with no original images.
 
-## 3. Technical notes
+## 5. Technical notes
 
 | Component               | Implementation and entry point                                                                                                                                                                                                                                                        |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -96,7 +124,7 @@ pnpm local
 
 The default local configuration needs no API keys or Docker. It supports password authentication and provides local email codes in the terminal. For real email or online AI, configure the relevant server credentials in the ignored root `.env` using [.env.example](.env.example).
 
-## 4. Novelty and relevance to Al Dhafra
+## 6. Novelty and relevance to Al Dhafra
 
 Our contribution combines existing computer-vision and web technologies with a shared cooling model and practical design tools.
 
@@ -105,7 +133,15 @@ Our contribution combines existing computer-vision and web technologies with a s
 - **Recommendations backed by calculations.** The local advisor and the online tool-backed advisor use the same model as the studio. Upgrade packages rerun the combined scenario, and the financial tools compare estimated energy savings against editable costs.
 - **Privacy and accessibility.** Arabic and English, guest access, browser-side media processing and an installable app reduce barriers to trying the system. The model can run offline after its assets have been cached.
 
-## 5. What is real and what uses sample or simulated data
+|                                                  | Bill calculators | Professional simulation (EnergyPlus, DesignBuilder) | Room-scanning apps | Riwaq |
+| ------------------------------------------------ | ---------------- | --------------------------------------------------- | ------------------ | ----- |
+| Works from a phone video                         | No               | No                                                  | Yes                | Yes   |
+| Hourly simulation on local weather               | No               | Yes                                                 | No                 | Yes   |
+| Usable without an engineer                       | Yes              | No                                                  | Yes                | Yes   |
+| Ranked upgrades with reasons and AED savings     | Limited          | Needs expert reading                                | No                 | Yes   |
+| Emirati passive design options, Arabic interface | No               | No                                                  | No                 | Yes   |
+
+## 7. What is real and what uses sample or simulated data
 
 | Capability                   | Evidence and scope                                                                                                                                                                                                                                          |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -117,19 +153,26 @@ Our contribution combines existing computer-vision and web technologies with a s
 | Smart home and notifications | A Home Assistant bridge and simulator are implemented. Real hardware, remote device control and live push delivery require separate setup and validation. UAE PASS is optional and requires issuer credentials.                                             |
 | Estimated impact             | The MVP compares engineering scenarios. Measured energy savings, construction-grade dimensions and verified HVAC sizing require a field study and professional review. Regional analytics are [future work](docs/FUTURE_WORK.md).                           |
 
-## 6. Test evidence and feasibility
+## 8. Feasibility and impact
 
-The team tested the first-visit experience and real email-code delivery during development. That experience informed the dedicated sign-in screen, guest entry, automatic saving and retrieval, and history controls. Wider household testing and a monitored field pilot are the next validation steps.
+- **What it costs today.** The full system runs on Railway's free plan, and the other services it uses cost nothing at current volume. The heavy work (vision, OCR and simulation) runs on users' devices, so a pilot of hundreds of homes fits Railway's Hobby (USD 5/month) or Pro (USD 20/month) plan. The optional online AI advisor would add per-question API costs.
+- **Who benefits.** The example Liwa room saves about 3,100 kWh a year (6,253.7 kWh at the start, 3,124.9 kWh after the changes shown above): about AED 840 for an expatriate household (26.8 fils/kWh) and about AED 210 for a UAE national household (6.7 fils/kWh). For subsidised households the case is comfort, a correctly sized AC and a lower government subsidy, so the long-term payer is most likely a utility or government efficiency programme.
+- **Who runs it.** The team during a 2027 pilot in Liwa, Madinat Zayed and Ghayathi; the team with a local partner (municipality, utility or contractor network) to scale up; long term, a utility or government programme as licensee, with the team as technology provider. Households stay free; contractors would pay for saved projects and branded reports.
+- **Impact (illustrative).** If 2,500 homes, about 5% of Al Dhafra's roughly 51,700 housing units (SCAD, 2024), applied the example room's changes to one room each, they would save about 7.8 GWh and 2,350 t of CO₂ a year. This is a projection from one modelled room, not a measurement; the pilot replaces it with bill-calibrated savings.
+- **Partnership.** No Al Dhafra partnership is in place yet. Approaching one for a letter of interest is part of the [road to implementation](docs/README.md#road-to-implementation).
+
+## 9. Automated test evidence
 
 The documented release checks as of 19 December 2026 passed **119 unit and integration tests and 56 browser tests**, plus type checking, lint and the production web build. An earlier production-container test also passed 51 of 52 browser tests, with the remaining sync test requiring the independent OTP fixture. See the [implementation status](docs/IMPLEMENTATION_STATUS.md) for the environments used.
 
-| Verification                               | Reproducible evidence                                                                                    |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Mathematical model and reference cases     | [Model tests](packages/model/test)                                                                       |
-| Authentication, email and API              | [API tests](apps/api/test)                                                                               |
-| Account save, deletion and reconciliation  | [Account storage](apps/web/e2e/account-storage.spec.ts), [cross-browser sync](apps/web/e2e/sync.spec.ts) |
-| Studio, design, scanning and cooling tools | [Browser test suite](apps/web/e2e)                                                                       |
-| AI tools and fallback                      | [AI tests](packages/ai/evals)                                                                            |
+| Verification                                 | Reproducible evidence                                                                                    |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Mathematical model and reference cases       | [Model tests](packages/model/test)                                                                       |
+| Authentication, email and API                | [API tests](apps/api/test)                                                                               |
+| Account save, deletion and reconciliation    | [Account storage](apps/web/e2e/account-storage.spec.ts), [cross-browser sync](apps/web/e2e/sync.spec.ts) |
+| Linking sign-in methods and account deletion | [API tests](apps/api/test/linking.test.ts), [browser tests](apps/web/e2e/account-linking.spec.ts)        |
+| Studio, design, scanning and cooling tools   | [Browser test suite](apps/web/e2e)                                                                       |
+| AI tools and fallback                        | [AI tests](packages/ai/evals)                                                                            |
 
 Run checks from the repository root:
 
@@ -141,6 +184,4 @@ pnpm --filter @riwaq/web build
 pnpm --filter @riwaq/web e2e
 ```
 
-The initial hosted system runs as one application service plus PostgreSQL, and a guest demo can be used free of charge. Most computation is performed on the user's device. Cloud hosting and AI usage are the main operating expenses, so a small team can maintain a pilot with provider limits and a modest hosting plan. Residents and designers benefit from more accessible cooling decisions. A local housing or energy organisation could support a future pilot with representative buildings, bills and domain expertise.
-
-For deeper technical detail, see the [product guide](docs/PRODUCT_GUIDE.md), [code guide](docs/CODE_GUIDE.md), [technology stack](docs/TECHNOLOGY_STACK.md), [hosting plan](docs/HOSTING_PLAN.md) and [production plan](docs/PRODUCTION_PLAN.md).
+For the market figures, sources and full roadmap, see the [README](docs/README.md). For deeper technical detail, see the [product guide](docs/PRODUCT_GUIDE.md), [code guide](docs/CODE_GUIDE.md), [technology stack](docs/TECHNOLOGY_STACK.md), [hosting plan](docs/HOSTING_PLAN.md) and [production plan](docs/PRODUCTION_PLAN.md).

@@ -24,7 +24,7 @@ On 18 December 2026 the hosting image ran in production mode against `postgres:1
 | Capability | Evidence still needed |
 | --- | --- |
 | Email codes and UAE PASS | The live site delivers codes through Brevo. Confirm expiry, retries and deliverability over time, deployed cookie behavior, and optional UAE PASS issuer and callbacks. |
-| Online AI | Verify the selected live provider, model and credentials. Evaluate response quality in both languages, privacy behavior, latency, failover and cost. |
+| Online AI | Keys for Anthropic, OpenAI and Gemini have been tested and all three work. Still to do: evaluate response quality in both languages, privacy behavior, latency, failover and cost on the hosted site. |
 | Postgres, Redis and object storage | Run the full stack from a clean setup. Verify service recovery, object access and expiry on the intended deployment. |
 | Push, PDF and Home Assistant | Deliver push on supported devices, download a worker-generated cloud report, and complete a schedule and meter cycle on actual hardware. |
 
